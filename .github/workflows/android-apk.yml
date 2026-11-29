@@ -1,10 +1,10 @@
-name: BasaNova QA and Android APK
+name: BasaNova QA and standalone Android APK
 
 on:
   workflow_dispatch:
     inputs:
       build_android_apk:
-        description: "Build an Android debug APK after content QA passes"
+        description: "Build a standalone Android APK after content QA passes"
         required: false
         default: false
         type: boolean
@@ -37,8 +37,8 @@ jobs:
       - name: Run content and regression QA
         run: npm run qa:content
 
-  android-debug-apk:
-    name: Build installable Android debug APK
+  android-standalone-apk:
+    name: Build and verify standalone Android APK
     needs: content-qa
     if: ${{ inputs.build_android_apk == true }}
     runs-on: ubuntu-latest
@@ -59,18 +59,30 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install JavaScript dependencies
         run: npm ci --no-audit --no-fund
-      - name: Generate native Android project
+      - name: Check Expo dependency compatibility
+        run: npx expo install --check
+      - name: Generate clean native Android project
         run: npx expo prebuild --platform android --no-install --clean
-      - name: Build signed debug APK
+      - name: Build standalone release APK
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
-          test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload installable APK
+          ./gradlew --no-daemon --stacktrace assembleRelease
+          test -s app/build/outputs/apk/release/app-release.apk
+      - name: Verify embedded JavaScript bundle
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          unzip -Z1 "$APK" | grep -Fx "assets/index.android.bundle"
+      - name: Verify APK signature
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+      - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
-          name: basanova-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: basanova-android-standalone-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
