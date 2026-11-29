@@ -67,3 +67,12 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - GitHub artifact: `basanova-android-debug-apk`, ID `15161592583`, expires 2026-12-11.
 - Extracted local APK: `/mnt/data/BasaNova-debug.apk`, 113,112,449 bytes. ZIP integrity passed and file is recognized as Android APK. SHA-256 `e83efe4d0b414c6472cf4e2abc14244f387085983caba5684b9caa555979ab30`.
 - Remaining: install on an Android device and smoke-test onboarding, language switching, lessons, assessment, progress persistence, and TTS/audio. Do not claim device verification until actually tested.
+
+
+## 2026-11-29 — standalone Android bundle startup fix
+- Diagnosed the installed app's red-screen error: `Unable to load script` / Metro connection instructions. The app was being delivered through the Debug APK workflow; the Debug variant expects Metro and is not the correct standalone install artifact.
+- Updated `.github/workflows/android-apk.yml` and `.github/workflows/one-time-release.yml` to build the Release variant with `assembleRelease`, then fail the job unless `assets/index.android.bundle` is present and `apksigner verify` succeeds.
+- Changed the artifact to `basanova-android-standalone-apk` containing `app-release.apk`; updated `BUILD.md` with correct install instructions and explicit Metro-free startup expectation.
+- Commits: `0f866acd7e1d4af1447cd51a1cce827fe9a8f46c` (manual QA/build workflow), `ccd47b34f0c79938bcbe41e76bf18e9ef2418d91` (one-time workflow, triggers the validation/build run), `930f3a1ca65254750a0e633a02ada26758956299` (build documentation).
+- GitHub Actions run [46312443129](https://github.com/madu011/BasaNova/actions/runs/46312443129) started on `ccd47b34f0c79938bcbe41e76bf18e9ef2418d91`. At handoff, content QA was still running; no Release APK or bundle/signature verification has yet been confirmed.
+- Physical-device verification remains required: install the new APK (uninstall the older debug build first if Android reports a signing conflict), turn Metro off, launch BasaNova, and smoke-test lessons, navigation, local progress and speech.
