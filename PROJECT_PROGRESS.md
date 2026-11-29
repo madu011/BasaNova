@@ -189,3 +189,13 @@
 - Uploaded artifact: `basanova-android-debug-apk` (artifact ID `15161592583`, 38,944,879 bytes ZIP; expires 2026-12-11).
 - Retrieved and extracted APK: `BasaNova-debug.apk` (113,112,449 bytes). ZIP integrity check passed; file identifies as an Android package. SHA-256: `e83efe4d0b414c6472cf4e2abc14244f387085983caba5684b9caa555979ab30`.
 - No Android device installation or runtime smoke test has been performed yet. Keep device verification marked pending.
+
+
+## 2026-11-29 — standalone Android APK startup packaging correction
+- Root cause of the reported red screen: the available install artifact was a Debug APK. React Native Debug builds expect Metro; installing one without a running Metro server produces the `Unable to load script` message.
+- Both Android workflows now generate a clean Expo native project and run Gradle `assembleRelease`, not `assembleDebug`.
+- Added hard build gates requiring `assets/index.android.bundle` inside the APK and a successful Android APK signature verification with `apksigner`.
+- Artifact name is now `basanova-android-standalone-apk`; documentation points to `app-release.apk` and explains Metro-free startup.
+- Commits: `0f866acd7e1d4af1447cd51a1cce827fe9a8f46c`, `ccd47b34f0c79938bcbe41e76bf18e9ef2418d91`, `930f3a1ca65254750a0e633a02ada26758956299`.
+- Validation run [46312443129](https://github.com/madu011/BasaNova/actions/runs/46312443129) is in progress. Do not claim a successful APK until Release assembly, embedded-bundle check, signature check and artifact upload all pass.
+- Android physical-device launch with Metro stopped remains pending. Implementation baseline remains 90%; release verification is tracked separately.
