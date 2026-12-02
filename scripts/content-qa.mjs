@@ -375,10 +375,12 @@ assert.ok(appSource.includes('const choose=lang=>{setLanguage(lang);setActiveCou
 
 assert.match(appSource, /fetch\(url,\{signal:controller\.signal\}\)/u,
   "Translator requests must support cancellation when leaving the translator screen");
-assert.match(appSource, /setTimeout\(\(\)=>controller\.abort\(\),15000\)/u,
+assert.match(appSource, /setTimeout\(\(\)=>\{timedOut=true;controller\.abort\(\);\},15000\)/u,
   "Translator requests must time out instead of running indefinitely");
 assert.match(appSource, /maxLength=\{500\}/u,
   "Translator input must be bounded to 500 characters");
+assert.ok((appSource.match(/if\(translateAbortRef\.current\)\{translateAbortRef\.current\.abort\(\);translateAbortRef\.current=null;setTranslateLoading\(false\);\}setTranslateDirection/gu) || []).length >= 2,
+  "Changing translator direction must cancel any in-flight request");
 assert.match(appSource, /response\.ok\)throw new Error/u,
   "Translator must handle non-success HTTP responses");
 assert.match(appSource, /data\?\.responseStatus!==200\|\|!result/u,
