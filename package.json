@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "build:android:debug": "expo prebuild --platform android --no-install --clean && cd android && ./gradlew assembleDebug",
     "build:android:release": "expo prebuild --platform android --no-install --clean && cd android && ./gradlew assembleRelease",
-    "qa:content": "node scripts/content-qa.mjs"
+    "qa:content": "node scripts/content-qa.mjs",
+    "qa:lesson-loading": "node scripts/lesson-loading-qa.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",

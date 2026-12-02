@@ -1,6 +1,9 @@
 name: BasaNova QA and standalone Android APK
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       build_android_apk:
@@ -36,11 +39,13 @@ jobs:
         run: npx expo install --check
       - name: Run content and regression QA
         run: npm run qa:content
+      - name: Verify lazy lesson loading and app icon configuration
+        run: npm run qa:lesson-loading
 
   android-standalone-apk:
     name: Build and verify standalone Android APK
     needs: content-qa
-    if: ${{ inputs.build_android_apk == true }}
+    if: ${{ github.event_name == 'push' || inputs.build_android_apk == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

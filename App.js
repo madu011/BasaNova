@@ -5,42 +5,15 @@ import * as Speech from "expo-speech";
 import * as Clipboard from "expo-clipboard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { COURSE_LEVELS, LESSON_METHOD } from "./curriculum";
-import { SERBIAN_A1_LESSONS } from "./serbianLessons";
+import { getCourseLesson, getCourseLessonCount, forEachCourseLesson } from "./lessonRegistry";
 import { SERBIAN_A1_LISTENING, SERBIAN_A1_MIXED_REVISION } from "./serbianRevision";
-import { ENGLISH_A1_LESSONS } from "./englishLessons";
 import { SERBIAN_A1_FINAL_EXAM, ENGLISH_A1_FINAL_EXAM } from "./a1FinalExams";
 import { buildA2Assessments } from "./a2FinalExams";
 import { alignSerbianAssessmentWords } from "./assessmentAlignment";
-import { SERBIAN_A2_LESSONS } from "./serbianA2Lessons";
-import { ENGLISH_A2_LESSONS } from "./englishA2Lessons";
 
 
-import { SERBIAN_B1_LESSONS } from "./serbianB1Lessons";
-import { ENGLISH_B1_LESSONS } from "./englishB1Lessons";
-import { SERBIAN_B2_LESSONS } from "./serbianB2Lessons";
-import { ENGLISH_B2_LESSONS } from "./englishB2Lessons";
-import { SERBIAN_C1_LESSONS } from "./serbianC1Lessons";
-import { ENGLISH_C1_LESSONS } from "./englishC1Lessons";
-import { SERBIAN_C1_LESSONS_11_20 } from "./serbianC1Lessons11_20";
-import { ENGLISH_C1_LESSONS_11_20 } from "./englishC1Lessons11_20";
-import { SERBIAN_C1_LESSONS_21_30 } from "./serbianC1Lessons21_30";
-import { ENGLISH_C1_LESSONS_21_30 } from "./englishC1Lessons21_30";
-import { SERBIAN_C1_LESSONS_31_40 } from "./serbianC1Lessons31_40";
-import { ENGLISH_C1_LESSONS_31_40 } from "./englishC1Lessons31_40";
-import { SERBIAN_C1_LESSONS_41_50 } from "./serbianC1Lessons41_50";
-import { ENGLISH_C1_LESSONS_41_50 } from "./englishC1Lessons41_50";
 import { SERBIAN_C1_MIXED_REVISION, ENGLISH_C1_MIXED_REVISION, SERBIAN_C1_FINAL_EXAM, ENGLISH_C1_FINAL_EXAM } from "./c1FinalExams";
 import { SERBIAN_C2_MIXED_REVISION, ENGLISH_C2_MIXED_REVISION, SERBIAN_C2_FINAL_EXAM, ENGLISH_C2_FINAL_EXAM } from "./c2FinalExams";
-import { SERBIAN_C2_LESSONS } from "./serbianC2Lessons";
-import { ENGLISH_C2_LESSONS } from "./englishC2Lessons";
-import { SERBIAN_C2_LESSONS_11_20 } from "./serbianC2Lessons11_20";
-import { ENGLISH_C2_LESSONS_11_20 } from "./englishC2Lessons11_20";
-import { SERBIAN_C2_LESSONS_21_30 } from "./serbianC2Lessons21_30";
-import { ENGLISH_C2_LESSONS_21_30 } from "./englishC2Lessons21_30";
-import { SERBIAN_C2_LESSONS_31_40 } from "./serbianC2Lessons31_40";
-import { ENGLISH_C2_LESSONS_31_40 } from "./englishC2Lessons31_40";
-import { SERBIAN_C2_LESSONS_41_50 } from "./serbianC2Lessons41_50";
-import { ENGLISH_C2_LESSONS_41_50 } from "./englishC2Lessons41_50";
 import { SERBIAN_B2_FINAL_EXAM, ENGLISH_B2_FINAL_EXAM, SERBIAN_B2_MIXED_REVISION, ENGLISH_B2_MIXED_REVISION } from "./b2FinalExams";
 
 import { SERBIAN_B1_FINAL_EXAM, ENGLISH_B1_FINAL_EXAM, SERBIAN_B1_MIXED_REVISION, ENGLISH_B1_MIXED_REVISION } from "./b1FinalExams";
@@ -59,25 +32,17 @@ import { SERBIAN_VOCAB_PACK_12, ENGLISH_VOCAB_PACK_12 } from "./vocabularyPack12
 import { SERBIAN_VOCAB_PACK_13, ENGLISH_VOCAB_PACK_13 } from "./vocabularyPack13";
 import { SLANG_VOCAB } from "./slangVocabulary";
 
-const { SERBIAN_A2_MIXED_REVISION, ENGLISH_A2_MIXED_REVISION, SERBIAN_A2_FINAL_EXAM, ENGLISH_A2_FINAL_EXAM } = buildA2Assessments(SERBIAN_A2_LESSONS, ENGLISH_A2_LESSONS);
-
-const COURSE_LESSONS = {
- Serbian: {
-  A1: SERBIAN_A1_LESSONS, A2: SERBIAN_A2_LESSONS, B1: SERBIAN_B1_LESSONS, B2: SERBIAN_B2_LESSONS,
-  C1: [...SERBIAN_C1_LESSONS, ...SERBIAN_C1_LESSONS_11_20, ...SERBIAN_C1_LESSONS_21_30, ...SERBIAN_C1_LESSONS_31_40, ...SERBIAN_C1_LESSONS_41_50],
-  C2: [...SERBIAN_C2_LESSONS, ...SERBIAN_C2_LESSONS_11_20, ...SERBIAN_C2_LESSONS_21_30, ...SERBIAN_C2_LESSONS_31_40, ...SERBIAN_C2_LESSONS_41_50]
- },
- English: {
-  A1: ENGLISH_A1_LESSONS, A2: ENGLISH_A2_LESSONS, B1: ENGLISH_B1_LESSONS, B2: ENGLISH_B2_LESSONS,
-  C1: [...ENGLISH_C1_LESSONS, ...ENGLISH_C1_LESSONS_11_20, ...ENGLISH_C1_LESSONS_21_30, ...ENGLISH_C1_LESSONS_31_40, ...ENGLISH_C1_LESSONS_41_50],
-  C2: [...ENGLISH_C2_LESSONS, ...ENGLISH_C2_LESSONS_11_20, ...ENGLISH_C2_LESSONS_21_30, ...ENGLISH_C2_LESSONS_31_40, ...ENGLISH_C2_LESSONS_41_50]
+let cachedA2Assessments = null;
+const getA2Assessments = () => {
+ if (!cachedA2Assessments) {
+  const compactLessons = language => { const result=[]; forEachCourseLesson(language,"A2",lesson=>result.push({vocabulary:lesson.vocabulary||[]})); return result; };
+  cachedA2Assessments = buildA2Assessments(compactLessons("Serbian"),compactLessons("English"));
  }
+ return cachedA2Assessments;
 };
 
-alignSerbianAssessmentWords(SERBIAN_B1_MIXED_REVISION, SERBIAN_B1_LESSONS);
-alignSerbianAssessmentWords(SERBIAN_B1_FINAL_EXAM, SERBIAN_B1_LESSONS);
-alignSerbianAssessmentWords(SERBIAN_B2_MIXED_REVISION, SERBIAN_B2_LESSONS);
-alignSerbianAssessmentWords(SERBIAN_B2_FINAL_EXAM, SERBIAN_B2_LESSONS);
+
+
 
 
 const PALETTES={dark:{bg:"#071426",panel:"#10243D",panel2:"#142D49",teal:"#35D6C5",gold:"#F5C66A",white:"#F5F8FC",muted:"#9DB0C5",line:"#24415F",nav:"#0A1B30"},light:{bg:"#F3F7FA",panel:"#FFFFFF",panel2:"#E5EFF4",teal:"#087F78",gold:"#A96808",white:"#142638",muted:"#526779",line:"#C9D8E2",nav:"#E5EFF4"}};
@@ -502,7 +467,7 @@ export default function App(){
  const [c1ExamSubmitted,setC1ExamSubmitted]=useState(false);
  const [c2ExamSubmitted,setC2ExamSubmitted]=useState(false);
  const [lessonChecked,setLessonChecked]=useState({});
- const [expandedLessonId,setExpandedLessonId]=useState(SERBIAN_A1_LESSONS[0]?.id||null);
+ const [expandedLessonId,setExpandedLessonId]=useState(null);
  const [missionDone,setMissionDone]=useState([]);
  const missionDateRef=useRef(localDateKey());
  const [xp,setXp]=useState(0);
@@ -521,6 +486,12 @@ export default function App(){
   setXp(v=>v+10);
  };
  const [activeCourseLevel,setActiveCourseLevel]=useState("A1");
+ const [activeLessonIndex,setActiveLessonIndex]=useState(0);
+ const [placementComplete,setPlacementComplete]=useState(false);
+ const [placementStep,setPlacementStep]=useState("choose");
+ const [placementLevel,setPlacementLevel]=useState("A1");
+ const [placementAnswers,setPlacementAnswers]=useState({});
+ const [placementResult,setPlacementResult]=useState(null);
   const [language,setLanguage]=useState(null),[tab,setTab]=useState("home"),[index,setIndex]=useState(0),[learned,setLearned]=useState({Serbian:[],English:[]}),[dialogIndex,setDialogIndex]=useState(0),[lineIndex,setLineIndex]=useState(0),[showSlang,setShowSlang]=useState(false),[adultLanguageAccess,setAdultLanguageAccess]=useState(false),[studyGuideOpen,setStudyGuideOpen]=useState(true);
  useEffect(()=>{const subscription=AppState.addEventListener("change",state=>{if(state==="active"){const today=localDateKey();if(missionDateRef.current!==today){missionDateRef.current=today;missionDoneRef.current.clear();setMissionDone([]);}}});return()=>subscription.remove();},[]);
  const previousLanguage=useRef(null);
@@ -534,31 +505,96 @@ export default function App(){
  const [showFavoritesOnly,setShowFavoritesOnly]=useState(false);
  const [storageReady,setStorageReady]=useState(false);
  const storageWriteQueue=useRef(Promise.resolve());
- useEffect(()=>{let active=true;(async()=>{try{const raw=await AsyncStorage.getItem("basanova-progress-v1");if(raw&&active){const saved=JSON.parse(raw);const cleanWords=value=>Array.isArray(value)?[...new Set(value.filter(item=>typeof item==="string"&&item.trim()).map(item=>item.trim()))].slice(0,2000):[];setTheme(saved.theme==="light"?"light":"dark");setLessonAnswers(cleanProgressMap(saved.lessonAnswers,item=>Number.isInteger(item)&&item>=0&&item<=30));setLessonChecked(cleanProgressMap(saved.lessonChecked,item=>typeof item==="boolean"));missionDateRef.current=localDateKey();const restoredMissions=saved.missionDate===missionDateRef.current?cleanMissionIndexes(saved.missionDone):[];missionDoneRef.current=new Set(restoredMissions);setMissionDone(restoredMissions);setXp(Number.isFinite(saved.xp)&&saved.xp>=0?Math.min(Math.floor(saved.xp),10000000):0);setLearned({Serbian:cleanLearnedWords(saved.learned?.Serbian),English:cleanLearnedWords(saved.learned?.English)});setTranslateHistory(Array.isArray(saved.translateHistory)?saved.translateHistory.filter(item=>item&&typeof item==="object"&&typeof item.source==="string"&&typeof item.result==="string").slice(0,100):[]);setFavoriteWords(isRecord(saved.favoriteWords)?{Serbian:cleanWords(saved.favoriteWords.Serbian),English:cleanWords(saved.favoriteWords.English)}:{Serbian:saved.language==="Serbian"?cleanWords(saved.favoriteWords):[],English:saved.language==="English"?cleanWords(saved.favoriteWords):[]});if(saved.language==="Serbian"||saved.language==="English")setLanguage(saved.language);setAdultLanguageAccess(saved.adultLanguageAccess===true);setA2ExamSubmitted(saved.a2ExamSubmitted===true);setB1ExamSubmitted(saved.b1ExamSubmitted===true);setB2ExamSubmitted(saved.b2ExamSubmitted===true);setC1ExamSubmitted(saved.c1ExamSubmitted===true);setC2ExamSubmitted(saved.c2ExamSubmitted===true);}}catch(error){console.warn("Could not restore BasaNova progress",error);}finally{if(active)setStorageReady(true);}})();return()=>{active=false;};},[]);
- useEffect(()=>{if(!storageReady)return;const payload={schemaVersion:2,theme,lessonAnswers,lessonChecked,missionDone,missionDate:missionDateRef.current,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted};const serialized=JSON.stringify(payload);storageWriteQueue.current=storageWriteQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem("basanova-progress-v1",serialized)).catch(error=>console.warn("Could not save BasaNova progress",error));},[storageReady,theme,lessonAnswers,lessonChecked,missionDone,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted]);
+ useEffect(()=>{let active=true;(async()=>{try{const raw=await AsyncStorage.getItem("basanova-progress-v1");if(raw&&active){const saved=JSON.parse(raw);const cleanWords=value=>Array.isArray(value)?[...new Set(value.filter(item=>typeof item==="string"&&item.trim()).map(item=>item.trim()))].slice(0,2000):[];setTheme(saved.theme==="light"?"light":"dark");setLessonAnswers(cleanProgressMap(saved.lessonAnswers,item=>Number.isInteger(item)&&item>=0&&item<=30));setLessonChecked(cleanProgressMap(saved.lessonChecked,item=>typeof item==="boolean"));missionDateRef.current=localDateKey();const restoredMissions=saved.missionDate===missionDateRef.current?cleanMissionIndexes(saved.missionDone):[];missionDoneRef.current=new Set(restoredMissions);setMissionDone(restoredMissions);setXp(Number.isFinite(saved.xp)&&saved.xp>=0?Math.min(Math.floor(saved.xp),10000000):0);setLearned({Serbian:cleanLearnedWords(saved.learned?.Serbian),English:cleanLearnedWords(saved.learned?.English)});setTranslateHistory(Array.isArray(saved.translateHistory)?saved.translateHistory.filter(item=>item&&typeof item==="object"&&typeof item.source==="string"&&typeof item.result==="string").slice(0,100):[]);setFavoriteWords(isRecord(saved.favoriteWords)?{Serbian:cleanWords(saved.favoriteWords.Serbian),English:cleanWords(saved.favoriteWords.English)}:{Serbian:saved.language==="Serbian"?cleanWords(saved.favoriteWords):[],English:saved.language==="English"?cleanWords(saved.favoriteWords):[]});if(saved.language==="Serbian"||saved.language==="English"){setLanguage(saved.language);setPlacementComplete(saved.placementComplete===true);setActiveCourseLevel(["A1","A2","B1","B2","C1","C2"].includes(saved.activeCourseLevel)?saved.activeCourseLevel:"A1");setActiveLessonIndex(Number.isInteger(saved.activeLessonIndex)&&saved.activeLessonIndex>=0&&saved.activeLessonIndex<50?saved.activeLessonIndex:0);}setAdultLanguageAccess(saved.adultLanguageAccess===true);setA2ExamSubmitted(saved.a2ExamSubmitted===true);setB1ExamSubmitted(saved.b1ExamSubmitted===true);setB2ExamSubmitted(saved.b2ExamSubmitted===true);setC1ExamSubmitted(saved.c1ExamSubmitted===true);setC2ExamSubmitted(saved.c2ExamSubmitted===true);}}catch(error){console.warn("Could not restore BasaNova progress",error);}finally{if(active)setStorageReady(true);}})();return()=>{active=false;};},[]);
+ useEffect(()=>{if(!storageReady)return;const payload={schemaVersion:3,theme,lessonAnswers,lessonChecked,missionDone,missionDate:missionDateRef.current,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted,placementComplete,activeCourseLevel,activeLessonIndex};const serialized=JSON.stringify(payload);storageWriteQueue.current=storageWriteQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem("basanova-progress-v1",serialized)).catch(error=>console.warn("Could not save BasaNova progress",error));},[storageReady,theme,lessonAnswers,lessonChecked,missionDone,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted,placementComplete,activeCourseLevel,activeLessonIndex]);
  const words=language?courses[language]:[],current=language?words[index%words.length]:null;
 
+ const placementTestLesson=useMemo(()=>{
+  if(!language||tab!=="learn"||placementComplete||placementStep!=="test")return null;
+  return getCourseLesson(language,placementLevel,0);
+ },[language,tab,placementComplete,placementStep,placementLevel]);
+ const placementQuestions=(placementTestLesson?.practice||[]).slice(0,5);
+ const activeCourseLessons=useMemo(()=>{
+  if(!language||tab!=="learn"||!placementComplete)return [];
+  const lesson=getCourseLesson(language,activeCourseLevel,activeLessonIndex);
+  return lesson?[lesson]:[];
+ },[language,tab,placementComplete,activeCourseLevel,activeLessonIndex]);
+ const activeLesson=activeCourseLessons[0]||null;
+ useEffect(()=>{if(activeLesson)setExpandedLessonId(activeLesson.id);},[activeLesson?.id]);
+ const a2Assessments=activeCourseLevel==="A2"?getA2Assessments():null;
+ const currentLessonListening=activeLesson
+  ?(activeCourseLevel==="A1"
+    ?(language==="Serbian"?(SERBIAN_A1_LISTENING[activeLessonIndex]||buildVocabularyListening(activeLesson)):(activeLesson.listeningPractice?.readings?.length===activeLesson.listeningPractice?.options?.length?activeLesson.listeningPractice:buildVocabularyListening(activeLesson)))
+    :activeLesson.listeningPractice)
+  :null;
+ const currentLessonPracticeComplete=!!activeLesson?.practice?.length&&activeLesson.practice.every((question,questionIndex)=>{
+  const key=activeLesson.id+"-"+questionIndex;
+  return lessonChecked[key]===true&&lessonAnswers[key]===question.answer;
+ });
+ const currentLessonListeningComplete=!currentLessonListening||(
+  lessonChecked[activeLesson?.id+"-listen"]===true&&
+  lessonAnswers[activeLesson?.id+"-listen"]===currentLessonListening.answer
+ );
+ const currentLessonComplete=currentLessonPracticeComplete&&currentLessonListeningComplete;
+ const completePlacement=()=>{
+  if(!placementQuestions.length)return;
+  const score=placementQuestions.reduce((total,question,questionIndex)=>total+(placementAnswers[questionIndex]===question.answer?1:0),0);
+  const passed=score>=Math.ceil(placementQuestions.length*0.7);
+  const levels=["A1","A2","B1","B2","C1","C2"];
+  const targetIndex=levels.indexOf(placementLevel);
+  const startLevel=passed?placementLevel:levels[Math.max(0,targetIndex-1)];
+  setActiveCourseLevel(startLevel);setActiveLessonIndex(0);setExpandedLessonId(null);
+  setPlacementResult({passed,score,total:placementQuestions.length,startLevel});
+  setPlacementComplete(true);
+ };
+ const startFromZero=()=>{
+  setActiveCourseLevel("A1");setActiveLessonIndex(0);setExpandedLessonId(null);
+  setPlacementResult({passed:false,score:0,total:0,startLevel:"A1",fromZero:true});
+  setPlacementComplete(true);
+ };
+ const advanceToNextLesson=()=>{
+  if(!activeLesson||!currentLessonComplete)return;
+  const total=getCourseLessonCount(language,activeCourseLevel);
+  if(activeLessonIndex+1<total){setActiveLessonIndex(value=>value+1);setExpandedLessonId(null);return;}
+  const levels=["A1","A2","B1","B2","C1","C2"];
+  const nextLevel=levels[levels.indexOf(activeCourseLevel)+1];
+  if(nextLevel){setActiveCourseLevel(nextLevel);setActiveLessonIndex(0);setExpandedLessonId(null);}
+  else setTab("progress");
+ };
+ const alignedExamLevels=useRef(new Set());
+ useEffect(()=>{
+  if(activeCourseLevel!=="B1"&&activeCourseLevel!=="B2")return;
+  if(alignedExamLevels.current.has(activeCourseLevel))return;
+  const compactLessons=[];
+  forEachCourseLesson("Serbian",activeCourseLevel,lesson=>compactLessons.push({vocabulary:lesson.vocabulary||[]}));
+  if(activeCourseLevel==="B1"){
+   alignSerbianAssessmentWords(SERBIAN_B1_MIXED_REVISION,compactLessons);
+   alignSerbianAssessmentWords(SERBIAN_B1_FINAL_EXAM,compactLessons);
+  }else{
+   alignSerbianAssessmentWords(SERBIAN_B2_MIXED_REVISION,compactLessons);
+   alignSerbianAssessmentWords(SERBIAN_B2_FINAL_EXAM,compactLessons);
+  }
+  alignedExamLevels.current.add(activeCourseLevel);
+ },[activeCourseLevel]);
+
  const courseLessonProgress=useMemo(()=>{
-  // Defer the full 600-lesson progress scan until the learner opens Progress.
-  // This keeps the first language selection responsive on lower-end Android phones.
   if(!language||tab!=="progress")return [];
-  return Object.entries(COURSE_LESSONS[language]).map(([level,lessons])=>{
-   const completed=lessons.filter((lesson,lessonIndex)=>{
+  return ["A1","A2","B1","B2","C1","C2"].map(level=>{
+   const total=getCourseLessonCount(language,level);
+   let completed=0;
+   for(let lessonIndex=0;lessonIndex<total;lessonIndex+=1){
+    const lesson=getCourseLesson(language,level,lessonIndex);
+    if(!lesson)continue;
     const practice=lesson.practice||[];
     const practiceComplete=practice.length>0&&practice.every((question,questionIndex)=>{
      const key=lesson.id+"-"+questionIndex;
      return lessonChecked[key]===true&&lessonAnswers[key]===question.answer;
     });
-    const listening=level==="A1"
-     ?(language==="Serbian"?(SERBIAN_A1_LISTENING[lessonIndex]||buildVocabularyListening(lesson)):buildVocabularyListening(lesson))
-     :lesson.listeningPractice;
-    const listeningComplete=!listening||(
-     lessonChecked[lesson.id+"-listen"]===true&&
-     lessonAnswers[lesson.id+"-listen"]===listening.answer
-    );
-    return practiceComplete&&listeningComplete;
-   }).length;
-   return {level,completed,total:lessons.length,percent:lessons.length?Math.round(completed/lessons.length*100):0};
+    const listening=level==="A1"?(language==="Serbian"?(SERBIAN_A1_LISTENING[lessonIndex]||buildVocabularyListening(lesson)):buildVocabularyListening(lesson)):lesson.listeningPractice;
+    const listeningComplete=!listening||(lessonChecked[lesson.id+"-listen"]===true&&lessonAnswers[lesson.id+"-listen"]===listening.answer);
+    if(practiceComplete&&listeningComplete)completed+=1;
+   }
+   return {level,completed,total,percent:total?Math.round(completed/total*100):0};
   });
  },[language,lessonChecked,lessonAnswers,tab]);
  const totalLessonsCompleted=courseLessonProgress.reduce((sum,item)=>sum+item.completed,0);
@@ -573,16 +609,16 @@ export default function App(){
    entries.push({word:word.trim(),meaning:meaning||"තේරුම තවම එකතු කර නැහැ",reading:reading|| (language==="Serbian"?pronounceSinhala(word):pronounceEnglishSinhala(word)),example:example||"",translation:translation||"",exampleReading:exampleReading||(example?(language==="Serbian"?pronounceSinhala(example):pronounceEnglishSinhala(example)):""),source:source||"වචන එකතුව"});
   };
   words.forEach(item=>add(item.word,item.meaning,item.sound,item.example,item.translation,null,"වචන එකතුව"));
-  const allCourseLessons=Object.values(COURSE_LESSONS[language]).flat();
-  allCourseLessons.forEach(lesson=>(lesson.vocabulary||[]).forEach(item=>add(item.word,item.meaning,item.reading,item.example,item.translation,item.exampleReading,"CEFR පාඩම")));
-  const lessons=COURSE_LESSONS[language].A1;
-  lessons.forEach(lesson=>{
-   (lesson.vocabulary||[]).forEach(item=>add(item.word,item.meaning,item.reading,item.example,item.translation,item.exampleReading,"පාඩම"));
-   (lesson.grammarTerms||[]).forEach(item=>add(item.sr||item.text,item.si||item.meaning,item.reading,"","",null,"ව්‍යාකරණය"));
-   (lesson.examples||[]).forEach(item=>add(item.sr||item.text,item.si||item.meaning,item.reading,"","",null,"උදාහරණ"));
-   (lesson.dialogue||[]).forEach(item=>add(item.sr||item.text,item.si||item.meaning,item.reading,"","",null,"සංවාදය"));
-   (lesson.practice||[]).forEach(q=>{(q.options||[]).forEach(option=>add(option,"පිළිතුරු විකල්පය",null,"","",null,"පුහුණු ප්‍රශ්න"));(q.explanation?.match(/[“"]([^”"]+)[”"]/g)||[]).forEach(quoted=>{const phrase=quoted.slice(1,-1);if(/[A-Za-z]/.test(phrase))add(phrase,q.explanation,null,"","",null,"පිළිතුරු පැහැදිලි කිරීම");});});
-   (lesson.grammar?.match(/[“"]([^”"]+)[”"]/g)||[]).forEach(quoted=>{const phrase=quoted.slice(1,-1);if(/[A-Za-z]/.test(phrase))add(phrase,lesson.grammar,null,"","",null,"ව්‍යාකරණ පැහැදිලි කිරීම");});
+  ["A1","A2","B1","B2","C1","C2"].forEach(level=>{
+   forEachCourseLesson(language,level,lesson=>{
+    (lesson.vocabulary||[]).forEach(item=>add(item.word,item.meaning,item.reading,item.example,item.translation,item.exampleReading,"CEFR පාඩම"));
+    if(level!=="A1")return;
+    (lesson.grammarTerms||[]).forEach(item=>add(item.sr||item.text,item.si||item.meaning,item.reading,"","",null,"ව්‍යාකරණය"));
+    (lesson.examples||[]).forEach(item=>add(item.sr||item.text,item.si||item.meaning,item.reading,"","",null,"උදාහරණ"));
+    (lesson.dialogue||[]).forEach(item=>add(item.sr||item.text,item.si||item.meaning,item.reading,"","",null,"සංවාදය"));
+    (lesson.practice||[]).forEach(q=>{(q.options||[]).forEach(option=>add(option,"පිළිතුරු විකල්පය",null,"","",null,"පුහුණු ප්‍රශ්න"));(q.explanation?.match(/[“"]([^”]+)[”"]/g)||[]).forEach(quoted=>{const phrase=quoted.slice(1,-1);if(/[A-Za-z]/.test(phrase))add(phrase,q.explanation,null,"","",null,"පිළිතුරු පැහැදිලි කිරීම");});});
+    (lesson.grammar?.match(/[“"]([^”]+)[”"]/g)||[]).forEach(quoted=>{const phrase=quoted.slice(1,-1);if(/[A-Za-z]/.test(phrase))add(phrase,lesson.grammar,null,"","",null,"ව්‍යාකරණ පැහැදිලි කිරීම");});
+   });
   });
   const unique=new Map();
   entries.forEach(item=>{
@@ -609,7 +645,7 @@ export default function App(){
  const count=language?learned[language].length:0,percent=language?Math.round(count/words.length*100):0;
  const dialogs=language?speakingPractice[language]:[],dialog=dialogs[dialogIndex%dialogs.length];
  const title=useMemo(()=>({home:"ආයුබෝවන්!",learn:"පාඩම්",vocabulary:"වචන පොත",progress:"ඔබේ ප්‍රගතිය",teacher:"AI ගුරුතුමා",speak:"කතා පුහුණුව",translate:"සිංහල → Serbian පරිවර්තකය",alphabet:"Serbian අකුරු"})[tab],[tab]);
- const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setIndex(0);setTab("home");setVocabSearch("");setVocabLetter("ALL");setVocabDisplayLimit(60);setShowFavoritesOnly(false);setExpandedLessonId((lang==="Serbian"?SERBIAN_A1_LESSONS:ENGLISH_A1_LESSONS)[0]?.id||null);setDialogIndex(0);setLineIndex(0);setShowSlang(false);};
+ const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setActiveLessonIndex(0);setIndex(0);setTab("learn");setPlacementComplete(false);setPlacementStep("choose");setPlacementLevel("A1");setPlacementAnswers({});setPlacementResult(null);setVocabSearch("");setVocabLetter("ALL");setVocabDisplayLimit(60);setShowFavoritesOnly(false);setExpandedLessonId(null);setDialogIndex(0);setLineIndex(0);setShowSlang(false);};
  const next=()=>setIndex(v=>(v+1)%words.length);
  const mark=()=>{setLearned(v=>({...v,[language]:v[language].includes(current.word)?v[language]:[...v[language],current.word]}));next();};
  const copySerbianTranslation=async()=>{if(!translateOutput)return;try{await Clipboard.setStringAsync(translateOutput);setTranslateCopied(true);}catch(error){setTranslateError("Copy කරන්න බැරි වුණා.");}};
@@ -624,7 +660,7 @@ export default function App(){
   <View style={s.note}><Text style={s.noteTitle}>ඔබට කැමති වෙලාවක පාඨමාලාව මාරු කළ හැකියි</Text><Text style={s.sub}>Serbian පාඩමක් අතරතුර English වචන මිශ්‍ර කරන්නේ නැහැ. භාෂා දෙකේම පාඩම් සහ ප්‍රගතිය වෙන වෙනමයි.</Text></View>
   <Text style={s.footer}>Created by Madhuranga Yasanath</Text>
  </ScrollView>:<>
-  <View style={s.courseBar}><Text style={s.courseBarText}>{language==="Serbian"?"🇷🇸":"🇬🇧"}  {language} COURSE</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="වෙනත් භාෂාවක් තෝරන්න" onPress={()=>{setLanguage(null);setTab("home");}}><Text style={s.switch}>භාෂාව මාරු කරන්න ↗</Text></TouchableOpacity></View>
+  <View style={s.courseBar}><Text style={s.courseBarText}>{language==="Serbian"?"🇷🇸":"🇬🇧"}  {language} COURSE</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="වෙනත් භාෂාවක් තෝරන්න" onPress={()=>{setLanguage(null);setTab("home");setPlacementComplete(false);setPlacementStep("choose");setPlacementResult(null);}}><Text style={s.switch}>භාෂාව මාරු කරන්න ↗</Text></TouchableOpacity></View>
   <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} overScrollMode="never" contentContainerStyle={s.content}>
    <Text style={s.greeting}>{title}</Text><Text style={s.sub}>{language} භාෂාව පමණක් ඉගෙනගන්න ඔබේ වෙනම පාඨමාලාව.</Text>
    {tab==="home"&&<><View style={s.missionPanel}><View style={s.missionTop}><Text style={s.cardTitle}>🎯 අද දවසේ පුහුණු අභියෝග</Text><Text style={s.xp}>⭐ {xp} XP</Text></View><Text style={s.sub}>කුඩා ඉලක්ක තුනක් සම්පූර්ණ කරලා අද ඉගෙනීම ජයගන්න!</Text>{MISSIONS.map((m,i)=><TouchableOpacity key={m} onPress={()=>completeMission(i)} style={s.missionRow}><Text style={s.missionCheck}>{missionDone.includes(i)?"✅":missionIcons[i]}</Text><Text style={[s.missionText,missionDone.includes(i)&&s.missionDone]}>{m}</Text><Text style={s.missionXp}>+10 XP</Text></TouchableOpacity>)}<View style={s.track}><View style={[s.fill,{width:(missionDone.length/3*100)+"%"}]}/></View><Text style={s.sub}>{missionDone.length}/3 අභියෝග සම්පූර්ණයි · {missionDone.length===3?"අද දවසේ ඉලක්කය ජයගත්තා! 🎉":"ඉදිරියට යමු!"}</Text></View><View style={s.hero}><Text style={s.eyebrow}>🌍 YOUR {language.toUpperCase()} JOURNEY</Text><Text style={s.heroTitle}>පියවරෙන් පියවර{"\n"}භාෂාව ප්‍රගුණ කරමු.</Text><Text style={s.sub}>ප්‍රධාන අරමුණ සැබෑ ජීවිතයේ විශ්වාසයෙන් කතා කිරීමයි. වචන සහ අකුරු ටික ටික ඉගෙනගමු.</Text><Action onPress={()=>setTab("speak")}>කතා පුහුණුව පටන් ගන්න →</Action><Action secondary onPress={()=>setTab("learn")}>වචන පාඩම් බලන්න</Action>{language==="Serbian"&&<TouchableOpacity onPress={()=>setTab("alphabet")}><Text style={s.link}>අකුරු මූලිකව බලන්න (අමතර පාඩමක්) →</Text></TouchableOpacity> }</View><View style={s.stats}><View style={s.stat}><Text style={s.statNum}>📚 {count}/{words.length}</Text><Text style={s.sub}>ඉගෙනගත් වචන</Text></View><View style={s.stat}><Text style={s.statNum}>📈 {percent}%</Text><Text style={s.sub}>ප්‍රගතිය</Text></View></View><TouchableOpacity style={s.teacher} onPress={()=>setTab("teacher")}><Text style={{fontSize:25}}>🤖</Text><View style={{flex:1}}><Text style={s.cardTitle}>🤖 AI ගුරුතුමා</Text><Text style={s.sub}>ඔබේ මට්ටමට ගැළපෙන පුහුණුව</Text></View><Text style={s.arrow}>›</Text></TouchableOpacity></>}
@@ -647,7 +683,30 @@ export default function App(){
     </View>)}
     {filteredVocabulary.length>visibleVocabulary.length&&<TouchableOpacity accessibilityRole="button" onPress={()=>setVocabDisplayLimit(value=>value+60)} style={s.action}><Text style={s.actionText}>තව වචන 60ක් පෙන්වන්න · {filteredVocabulary.length-visibleVocabulary.length} ඉතිරියි</Text></TouchableOpacity>}
    </View>}
-   {tab==="learn"&&<>
+   {tab==="learn"&&!placementComplete&&<View style={s.panel}>
+    <Text style={s.eyebrow}>BASANOVA · SMART LEVEL PLACEMENT</Text>
+    <Text style={s.cardTitle}>🎯 ඔබට ගැළපෙන පාඩම් මට්ටම තෝරමු</Text>
+    {placementStep==="choose"?<>
+     <Text style={s.sub}>ඔබ දැනට දන්නා මට්ටම තෝරන්න. කෙටි පරීක්ෂණය සමත් වුණොත් ඒ මට්ටමේ පළමු පාඩමෙන් ආරම්භ කරමු. නැත්නම් ඊට පහළ මට්ටමෙන් පටන් ගන්න පුළුවන්.</Text>
+     <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>
+      {["A1","A2","B1","B2","C1","C2"].map(level=><TouchableOpacity key={"placement-"+level} onPress={()=>setPlacementLevel(level)} style={[s.action,{minWidth:"29%",backgroundColor:placementLevel===level?C.teal:C.panel2}]}><Text style={[s.actionText,placementLevel===level?{color:"#071426"}:{color:C.white}]}>{level}</Text></TouchableOpacity>)}
+     </View>
+     <TouchableOpacity accessibilityRole="button" onPress={startFromZero} style={s.action}><Text style={s.actionText}>🌱 මම මුල සිට පටන් ගන්නවා · A1</Text></TouchableOpacity>
+     <TouchableOpacity accessibilityRole="button" onPress={()=>{setPlacementAnswers({});setPlacementStep("test");}} style={[s.action,s.secondary]}><Text style={[s.actionText,{color:C.teal}]}>📝 {placementLevel} මට්ටමේ කෙටි පරීක්ෂණය කරන්න</Text></TouchableOpacity>
+    </>:<>
+     <Text style={s.sub}>{placementLevel} · {placementTestLesson?.title||"පරීක්ෂණ ප්‍රශ්න සූදානම් කරනවා"} · ප්‍රශ්න {placementQuestions.length}</Text>
+     {placementQuestions.map((question,questionIndex)=><View key={"placement-question-"+questionIndex} style={s.quizCard}>
+      <Text style={s.sub}>{questionIndex+1}. {question.prompt}</Text>
+      {question.options.map((option,optionIndex)=><TouchableOpacity key={"placement-option-"+questionIndex+"-"+optionIndex} onPress={()=>setPlacementAnswers(value=>({...value,[questionIndex]:optionIndex}))} style={[s.quizOption,placementAnswers[questionIndex]===optionIndex&&s.quizSelected]}>
+       <Text style={s.quizOptionText}>{String.fromCharCode(65+optionIndex)}. {option}</Text>
+      </TouchableOpacity>)}
+     </View>)}
+     {placementQuestions.length===0&&<Text style={s.sub}>මෙම මට්ටම සඳහා පරීක්ෂණ ප්‍රශ්න නොමැත. ආපසු ගොස් A1 සිට ආරම්භ කරන්න.</Text>}
+     <TouchableOpacity accessibilityRole="button" disabled={!placementQuestions.length||placementQuestions.some((_,i)=>placementAnswers[i]===undefined)} onPress={completePlacement} style={[s.action,(!placementQuestions.length||placementQuestions.some((_,i)=>placementAnswers[i]===undefined))&&{opacity:0.45}]}><Text style={s.actionText}>ප්‍රතිඵලය බලලා පාඩම් පටන් ගන්න →</Text></TouchableOpacity>
+     <TouchableOpacity accessibilityRole="button" onPress={()=>{setPlacementStep("choose");setPlacementAnswers({});}} style={[s.action,s.secondary]}><Text style={[s.actionText,{color:C.teal}]}>← මට්ටම වෙනස් කරන්න</Text></TouchableOpacity>
+    </>}
+   </View>}
+   {tab==="learn"&&placementComplete&&<>
     <View style={s.panel}>
      <TouchableOpacity accessibilityRole="button" onPress={()=>setStudyGuideOpen(v=>!v)} style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
       <View style={{flex:1,paddingRight:10}}><Text style={s.eyebrow}>BASANOVA STUDY GUIDE</Text><Text style={s.cardTitle}>🧭 පාඩමෙන් පාඩමට ඉගෙනගන්න ක්‍රමය</Text><Text style={s.sub}>අලුතින් පටන් ගන්න කෙනෙකුටත් පහසුවෙන් අනුගමනය කළ හැකි පියවර</Text></View><Text style={s.cardTitle}>{studyGuideOpen?"⌃":"⌄"}</Text>
@@ -673,22 +732,29 @@ export default function App(){
      <Text style={s.cardTitle}>📚 පාඩම් මට්ටම තෝරන්න</Text>
      <Text style={s.sub}>එක් වරකට එක් CEFR මට්ටමක් පමණක් පූරණය වේ. මෙය දුරකථනයේ වේගය සහ මතක භාවිතය අඩු කරයි.</Text>
      <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>
-      {["A1","A2","B1","B2","C1","C2"].map(level=><TouchableOpacity key={level} accessibilityRole="button" accessibilityState={{selected:activeCourseLevel===level}} onPress={()=>{setActiveCourseLevel(level);setExpandedLessonId(null);}} style={[s.action,{minWidth:"29%",backgroundColor:activeCourseLevel===level?C.teal:C.panel2}]}><Text style={[s.actionText,activeCourseLevel===level?{color:"#071426"}:{color:C.white}]}>{level}</Text></TouchableOpacity>)}
+      {["A1","A2","B1","B2","C1","C2"].map(level=><TouchableOpacity key={level} accessibilityRole="button" accessibilityState={{selected:activeCourseLevel===level}} onPress={()=>{setActiveCourseLevel(level);setActiveLessonIndex(0);setExpandedLessonId(null);}} style={[s.action,{minWidth:"29%",backgroundColor:activeCourseLevel===level?C.teal:C.panel2}]}><Text style={[s.actionText,activeCourseLevel===level?{color:"#071426"}:{color:C.white}]}>{level}</Text></TouchableOpacity>)}
      </View>
     </View>
+    {placementResult&&<View style={s.note}><Text style={s.noteTitle}>{placementResult.fromZero?"A1 ආරම්භක මට්ටම තෝරාගත්තා":placementResult.passed?"✅ මට්ටම් පරීක්ෂණය සමත්!":"📘 තව පුහුණුව සඳහා පහළ මට්ටම තෝරාගත්තා"}</Text><Text style={s.sub}>{placementResult.total?("ලකුණු "+placementResult.score+"/"+placementResult.total+" · ආරම්භක මට්ටම "+placementResult.startLevel):"කිසිදු පරීක්ෂණයක් නොගෙන A1 සිට ආරම්භ කරයි."}</Text><TouchableOpacity onPress={()=>setPlacementResult(null)}><Text style={s.link}>හරි</Text></TouchableOpacity></View>}
+    {activeLesson&&<View style={s.panel}>
+     <Text style={s.eyebrow}>{activeCourseLevel} · LESSON {activeLessonIndex+1} / {getCourseLessonCount(language,activeCourseLevel)}</Text>
+     <Text style={s.cardTitle}>📖 {activeLesson.title}</Text>
+     <Text style={s.sub}>{currentLessonComplete?"✅ මේ පාඩමේ සියලුම පිළිතුරු නිවැරදියි. ඊළඟ පාඩමට යන්න පුළුවන්.":"පාඩමේ පුහුණු ප්‍රශ්න සහ Listening නිවැරදිව සම්පූර්ණ කළ පසු ඊළඟ පාඩම සක්‍රිය වේ."}</Text>
+     <TouchableOpacity accessibilityRole="button" disabled={!currentLessonComplete} onPress={advanceToNextLesson} style={[s.action,!currentLessonComplete&&{opacity:0.45}]}><Text style={s.actionText}>{activeLessonIndex+1<getCourseLessonCount(language,activeCourseLevel)?"ඊළඟ පාඩම පූරණය කරන්න →":activeCourseLevel!=="C2"?"මට්ටම සම්පූර්ණයි · ඊළඟ මට්ටමට යන්න →":"සම්පූර්ණ පාඨමාලාව අවසන් · ප්‍රගතිය බලන්න →"}</Text></TouchableOpacity>
+    </View>}
     {activeCourseLevel==="A1"&&(
     <>
     {language==="Serbian"?<View style={s.panel}>
     <Text style={s.eyebrow}>SERBIAN · A1 · STRUCTURED LESSONS</Text>
     <Text style={s.cardTitle}>📘 A1 සැබෑ පාඩම්</Text>
     <Text style={s.sub}>වචන පමණක් නොව, ව්‍යාකරණය, උදාහරණ, සංවාද සහ කෙටි පරීක්ෂණ සමඟ පියවරෙන් පියවර ඉගෙනගන්න.</Text>
-    {SERBIAN_A1_LESSONS.map((lesson,li)=>{
+    {activeCourseLessons.map((lesson,li)=>{
      const isExpanded=expandedLessonId===lesson.id;
-     const listening=SERBIAN_A1_LISTENING[li]||buildVocabularyListening(lesson);
+     const listening=SERBIAN_A1_LISTENING[activeLessonIndex]||buildVocabularyListening(lesson);
      const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(listening&&lessonChecked[lesson.id+"-listen"]?1:0);
      return <View key={lesson.id} style={s.lessonCard}>
       <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(isExpanded?null:lesson.id)} style={{paddingVertical:4}}>
-       <Text style={s.eyebrow}>LESSON {lesson.title.match(/(?:පාඩම|Lesson)\s*(\d+)/)?.[1]||li+1} · A1 · {checkedCount}/{lesson.practice.length+(listening?1:0)} ප්‍රශ්න පරීක්ෂා කරලා</Text>
+       <Text style={s.eyebrow}>LESSON {lesson.title.match(/(?:පාඩම|Lesson)\s*(\d+)/)?.[1]||activeLessonIndex+1} · A1 · {checkedCount}/{lesson.practice.length+(listening?1:0)} ප්‍රශ්න පරීක්ෂා කරලා</Text>
        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{isExpanded?"⌃":"⌄"}</Text></View>
        <Text style={s.link}>{isExpanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ, සංවාද සහ ප්‍රශ්න"}</Text>
       </TouchableOpacity>
@@ -753,11 +819,11 @@ export default function App(){
     <View style={s.quizCard}>
      <Text style={s.lessonHeading}>🎧 Serbian A1 · එක් එක් පාඩමේ සවන් දීම</Text>
      <Text style={s.sub}>දැනට ඇතුළත් කර ඇති පාඩම්වලින් Serbian හඬ අහලා නිවැරදි සිංහල අර්ථය තෝරන්න. අවශ්‍ය නම් වාක්‍යය සහ පිළිතුරු නැවත අහන්න.</Text>
-     {SERBIAN_A1_LESSONS.map((lesson,li)=>{
-      const q=SERBIAN_A1_LISTENING[li]||buildVocabularyListening(lesson);if(!q)return null;
+     {activeCourseLessons.map((lesson,li)=>{
+      const q=SERBIAN_A1_LISTENING[activeLessonIndex]||buildVocabularyListening(lesson);if(!q)return null;
       const key=lesson.id+"-listen";const selected=lessonAnswers[key];const checked=lessonChecked[key];
       return <View key={key} style={s.quizCard}>
-       <Text style={s.eyebrow}>LESSON {li+1} · {lesson.title}</Text>
+       <Text style={s.eyebrow}>LESSON {activeLessonIndex+1} · {lesson.title}</Text>
        <Text style={s.sub}>{q.prompt}</Text>
        <TouchableOpacity onPress={()=>speak(q.audio,"Serbian")} style={s.action}><Text style={s.actionText}>🔊 Serbian වාක්‍යය නැවත අහන්න</Text></TouchableOpacity>
        {q.options.map((option,oi)=><View key={option} style={{flexDirection:"row",alignItems:"center",gap:7}}>
@@ -796,13 +862,13 @@ export default function App(){
     <Text style={s.eyebrow}>ENGLISH · A1 · STRUCTURED LESSONS</Text>
     <Text style={s.cardTitle}>📘 English A1 සැබෑ පාඩම්</Text>
     <Text style={s.sub}>සෑම ඉංග්‍රීසි වචනයකටම සහ වාක්‍යයකටම සිංහල අකුරෙන් උච්චාරණය, සිංහල තේරුම සහ වෙනම හඬ පාලකය ඇතුළත්.</Text>
-    {ENGLISH_A1_LESSONS.map((lesson,li)=>{
+    {activeCourseLessons.map((lesson,li)=>{
      const listening=(lesson.listeningPractice?.readings?.length===lesson.listeningPractice?.options?.length)?lesson.listeningPractice:buildVocabularyListening(lesson);
      const isExpanded=expandedLessonId===lesson.id;
      const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(listening&&lessonChecked[lesson.id+"-listen"]?1:0);
      return <View key={lesson.id} style={s.lessonCard}>
       <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(isExpanded?null:lesson.id)} style={{paddingVertical:4}}>
-       <Text style={s.eyebrow}>LESSON {lesson.title.match(/(?:පාඩම|Lesson)\s*(\d+)/)?.[1]||li+1} · A1 · {checkedCount}/{lesson.practice.length+(listening?1:0)} ප්‍රශ්න පරීක්ෂා කරලා</Text>
+       <Text style={s.eyebrow}>LESSON {lesson.title.match(/(?:පාඩම|Lesson)\s*(\d+)/)?.[1]||activeLessonIndex+1} · A1 · {checkedCount}/{lesson.practice.length+(listening?1:0)} ප්‍රශ්න පරීක්ෂා කරලා</Text>
        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{isExpanded?"⌃":"⌄"}</Text></View>
        <Text style={s.link}>{isExpanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ, සංවාද සහ ප්‍රශ්න"}</Text>
       </TouchableOpacity>
@@ -901,12 +967,12 @@ export default function App(){
     <Text style={s.eyebrow}>A2 · NEXT LEVEL</Text>
     <Text style={s.cardTitle}>🚀 A2 · ඊළඟ මට්ටම</Text>
     <Text style={s.sub}>A1 අවසන් කළ පසු ඉගෙනගන්න පුළුවන් A2 පාඩම්. දෛනික පුරුදු, නිවස, සෞඛ්‍යය, වැඩ මුර සහ අතීත සිදුවීම් ගැන වැඩි විස්තර සහිතව කතා කරන්න.</Text>
-    {(language==="Serbian"?SERBIAN_A2_LESSONS:ENGLISH_A2_LESSONS).map((lesson,li)=>{
+    {activeCourseLessons.map((lesson,li)=>{
      const expanded=expandedLessonId===lesson.id;
      const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);
      return <View key={lesson.id} style={s.lessonCard}>
       <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(expanded?null:lesson.id)} style={{paddingVertical:4}}>
-       <Text style={s.eyebrow}>A2 · LESSON {li+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
+       <Text style={s.eyebrow}>A2 · LESSON {activeLessonIndex+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{expanded?"⌃":"⌄"}</Text></View>
        <Text style={s.link}>{expanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ සහ සංවාද"}</Text>
       </TouchableOpacity>
@@ -933,13 +999,13 @@ export default function App(){
     <View style={s.quizCard}>
      <Text style={s.lessonHeading}>🔁 A2 · පාඩම් 50ම මිශ්‍ර නැවත පුහුණුව</Text>
      <Text style={s.sub}>A2 පාඩම්වල වචන සහ සවන් දීමේ අභ්‍යාස එකට නැවත බලන්න.</Text>
-     {(language==="Serbian"?SERBIAN_A2_MIXED_REVISION:ENGLISH_A2_MIXED_REVISION).map((q,qi)=>{const key="a2-revision-"+language+"-"+qi,selected=lessonAnswers[key],checked=lessonChecked[key];return <View key={q.id} style={s.quizCard}><Text style={s.eyebrow}>{qi+1}/10 · {q.type==="listening"?"🎧 LISTENING":"📚 VOCABULARY"}</Text><Text style={s.sub}>{q.prompt}</Text>{q.audio?<><Text style={s.lessonSerbian}>{q.audio}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.reading}</Text><TouchableOpacity onPress={()=>speak(q.audio,language)}><Text style={s.link}>🔊 නැවත අහන්න</Text></TouchableOpacity></>:<><Text style={s.lessonSerbian}>{q.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.wordReading}</Text><TouchableOpacity onPress={()=>speak(q.word,language)}><Text style={s.link}>🔊 වචනය අහන්න</Text></TouchableOpacity></>}{q.options.map((option,oi)=><TouchableOpacity key={q.id+"-"+oi} disabled={!!checked} onPress={()=>setLessonAnswers(v=>({...v,[key]:oi}))} style={[s.quizOption,selected===oi&&s.quizSelected,checked&&oi===q.answer&&s.quizCorrect,checked&&selected===oi&&selected!==q.answer&&s.quizWrong]}><Text style={s.quizOptionText}>{String.fromCharCode(65+oi)}. {option}</Text></TouchableOpacity>)}{checked?<><Text style={s.sub}>{selected===q.answer?"නිවැරදියි! ✓ ":"නැවත පුහුණු වෙමු. "}{q.explanation}</Text>{selected!==q.answer&&<TouchableOpacity onPress={()=>{setLessonAnswers(v=>({...v,[key]:undefined}));setLessonChecked(v=>({...v,[key]:false}));}} style={s.action}><Text style={s.actionText}>↻ නැවත උත්සාහ කරන්න</Text></TouchableOpacity>}</>:<TouchableOpacity disabled={selected===undefined} onPress={()=>setLessonChecked(v=>({...v,[key]:true}))} style={[s.action,selected===undefined&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුර පරීක්ෂා කරන්න</Text></TouchableOpacity>}</View>})}
+     {(language==="Serbian"?a2Assessments.SERBIAN_A2_MIXED_REVISION:a2Assessments.ENGLISH_A2_MIXED_REVISION).map((q,qi)=>{const key="a2-revision-"+language+"-"+qi,selected=lessonAnswers[key],checked=lessonChecked[key];return <View key={q.id} style={s.quizCard}><Text style={s.eyebrow}>{qi+1}/10 · {q.type==="listening"?"🎧 LISTENING":"📚 VOCABULARY"}</Text><Text style={s.sub}>{q.prompt}</Text>{q.audio?<><Text style={s.lessonSerbian}>{q.audio}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.reading}</Text><TouchableOpacity onPress={()=>speak(q.audio,language)}><Text style={s.link}>🔊 නැවත අහන්න</Text></TouchableOpacity></>:<><Text style={s.lessonSerbian}>{q.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.wordReading}</Text><TouchableOpacity onPress={()=>speak(q.word,language)}><Text style={s.link}>🔊 වචනය අහන්න</Text></TouchableOpacity></>}{q.options.map((option,oi)=><TouchableOpacity key={q.id+"-"+oi} disabled={!!checked} onPress={()=>setLessonAnswers(v=>({...v,[key]:oi}))} style={[s.quizOption,selected===oi&&s.quizSelected,checked&&oi===q.answer&&s.quizCorrect,checked&&selected===oi&&selected!==q.answer&&s.quizWrong]}><Text style={s.quizOptionText}>{String.fromCharCode(65+oi)}. {option}</Text></TouchableOpacity>)}{checked?<><Text style={s.sub}>{selected===q.answer?"නිවැරදියි! ✓ ":"නැවත පුහුණු වෙමු. "}{q.explanation}</Text>{selected!==q.answer&&<TouchableOpacity onPress={()=>{setLessonAnswers(v=>({...v,[key]:undefined}));setLessonChecked(v=>({...v,[key]:false}));}} style={s.action}><Text style={s.actionText}>↻ නැවත උත්සාහ කරන්න</Text></TouchableOpacity>}</>:<TouchableOpacity disabled={selected===undefined} onPress={()=>setLessonChecked(v=>({...v,[key]:true}))} style={[s.action,selected===undefined&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුර පරීක්ෂා කරන්න</Text></TouchableOpacity>}</View>})}
     </View>
     <View style={s.quizCard}>
      <Text style={s.lessonHeading}>🏆 A2 · අවසාන පරීක්ෂණය</Text>
      <Text style={s.sub}>ප්‍රශ්න 20ක්: වචන 14ක් සහ සවන් දීමේ ප්‍රශ්න 6ක්. 70% හෝ ඊට වැඩි ලකුණු ඉලක්ක කරගන්න.</Text>
-     {(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).map((q,qi)=>{const key="a2-final-"+language+"-"+qi,selected=lessonAnswers[key];return <View key={q.id} style={s.quizCard}><Text style={s.eyebrow}>{qi+1}/20 · {q.type==="listening"?"🎧 LISTENING":"📚 VOCABULARY"}</Text><Text style={s.sub}>{q.prompt}</Text>{q.audio?<><Text style={s.lessonSerbian}>{q.audio}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.reading}</Text><TouchableOpacity onPress={()=>speak(q.audio,language)} style={s.action}><Text style={s.actionText}>🔊 නැවත අහන්න</Text></TouchableOpacity></>:<><Text style={s.lessonSerbian}>{q.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.wordReading}</Text><TouchableOpacity onPress={()=>speak(q.word,language)}><Text style={s.link}>🔊 වචනය අහන්න</Text></TouchableOpacity></>}{q.options.map((option,oi)=><TouchableOpacity key={q.id+"-"+oi} disabled={a2ExamSubmitted} onPress={()=>setLessonAnswers(v=>({...v,[key]:oi}))} style={[s.quizOption,selected===oi&&s.quizSelected,a2ExamSubmitted&&oi===q.answer&&s.quizCorrect,a2ExamSubmitted&&selected===oi&&selected!==q.answer&&s.quizWrong]}><Text style={s.quizOptionText}>{String.fromCharCode(65+oi)}. {option}</Text></TouchableOpacity>)}{a2ExamSubmitted&&<Text style={s.sub}>{selected===q.answer?"නිවැරදියි! ✓ ":"නිවැරදි පිළිතුර: "}{q.explanation}</Text>}</View>})}
-     {a2ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% සීමාව සමත්!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["a2-final-"+language+"-"+i];return n;});setA2ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setA2ExamSubmitted(true)} disabled={(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).some((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).some((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
+     {(language==="Serbian"?a2Assessments.SERBIAN_A2_FINAL_EXAM:a2Assessments.ENGLISH_A2_FINAL_EXAM).map((q,qi)=>{const key="a2-final-"+language+"-"+qi,selected=lessonAnswers[key];return <View key={q.id} style={s.quizCard}><Text style={s.eyebrow}>{qi+1}/20 · {q.type==="listening"?"🎧 LISTENING":"📚 VOCABULARY"}</Text><Text style={s.sub}>{q.prompt}</Text>{q.audio?<><Text style={s.lessonSerbian}>{q.audio}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.reading}</Text><TouchableOpacity onPress={()=>speak(q.audio,language)} style={s.action}><Text style={s.actionText}>🔊 නැවත අහන්න</Text></TouchableOpacity></>:<><Text style={s.lessonSerbian}>{q.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {q.wordReading}</Text><TouchableOpacity onPress={()=>speak(q.word,language)}><Text style={s.link}>🔊 වචනය අහන්න</Text></TouchableOpacity></>}{q.options.map((option,oi)=><TouchableOpacity key={q.id+"-"+oi} disabled={a2ExamSubmitted} onPress={()=>setLessonAnswers(v=>({...v,[key]:oi}))} style={[s.quizOption,selected===oi&&s.quizSelected,a2ExamSubmitted&&oi===q.answer&&s.quizCorrect,a2ExamSubmitted&&selected===oi&&selected!==q.answer&&s.quizWrong]}><Text style={s.quizOptionText}>{String.fromCharCode(65+oi)}. {option}</Text></TouchableOpacity>)}{a2ExamSubmitted&&<Text style={s.sub}>{selected===q.answer?"නිවැරදියි! ✓ ":"නිවැරදි පිළිතුර: "}{q.explanation}</Text>}</View>})}
+     {a2ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?a2Assessments.SERBIAN_A2_FINAL_EXAM:a2Assessments.ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?a2Assessments.SERBIAN_A2_FINAL_EXAM:a2Assessments.ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?a2Assessments.SERBIAN_A2_FINAL_EXAM:a2Assessments.ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% සීමාව සමත්!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["a2-final-"+language+"-"+i];return n;});setA2ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setA2ExamSubmitted(true)} disabled={(language==="Serbian"?a2Assessments.SERBIAN_A2_FINAL_EXAM:a2Assessments.ENGLISH_A2_FINAL_EXAM).some((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?a2Assessments.SERBIAN_A2_FINAL_EXAM:a2Assessments.ENGLISH_A2_FINAL_EXAM).some((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
     </View>
    </View>
    </>)}
@@ -948,12 +1014,12 @@ export default function App(){
     <Text style={s.eyebrow}>B1 · NEXT LEVEL</Text>
     <Text style={s.cardTitle}>🚀 B1 · ඊළඟ මට්ටම</Text>
     <Text style={s.sub}>A2 අවසන් කළ පසු ඉගෙනගන්න පුළුවන් B1 පාඩම්. අත්දැකීම්, අදහස්, වැඩබිමේ ගැටලු, වාර්තා, නිල ඉල්ලීම් සහ ව්‍යාපෘති ගැන වඩා ස්වාධීනව සන්නිවේදනය කරන්න.</Text>
-    {(language==="Serbian"?SERBIAN_B1_LESSONS:ENGLISH_B1_LESSONS).map((lesson,li)=>{
+    {activeCourseLessons.map((lesson,li)=>{
      const expanded=expandedLessonId===lesson.id;
      const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);
      return <View key={lesson.id} style={s.lessonCard}>
       <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(expanded?null:lesson.id)} style={{paddingVertical:4}}>
-       <Text style={s.eyebrow}>B1 · LESSON {li+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
+       <Text style={s.eyebrow}>B1 · LESSON {activeLessonIndex+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{expanded?"⌃":"⌄"}</Text></View>
        <Text style={s.link}>{expanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ සහ සංවාද"}</Text>
       </TouchableOpacity>
@@ -1002,9 +1068,9 @@ export default function App(){
     <Text style={s.eyebrow}>B2 · ADVANCED INDEPENDENT USE</Text>
     <Text style={s.cardTitle}>🚀 B2 · ඉහළ ස්වාධීන භාවිතය</Text>
     <Text style={s.sub}>සංකීර්ණ අදහස්, වෘත්තීය සාකච්ඡා, වාද විවාද, දත්ත සහ නිල ක්‍රියාවලි ගැන පැහැදිලිව කතා කිරීමට පුහුණු වෙමු.</Text>
-    {(language==="Serbian"?SERBIAN_B2_LESSONS:ENGLISH_B2_LESSONS).map((lesson,li)=>{const expanded=expandedLessonId===lesson.id;const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);return <View key={lesson.id} style={s.lessonCard}>
+    {activeCourseLessons.map((lesson,li)=>{const expanded=expandedLessonId===lesson.id;const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);return <View key={lesson.id} style={s.lessonCard}>
      <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(expanded?null:lesson.id)} style={{paddingVertical:4}}>
-      <Text style={s.eyebrow}>B2 · LESSON {li+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
+      <Text style={s.eyebrow}>B2 · LESSON {activeLessonIndex+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
       <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{expanded?"⌃":"⌄"}</Text></View>
       <Text style={s.link}>{expanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ සහ සංවාද"}</Text>
      </TouchableOpacity>
@@ -1049,9 +1115,9 @@ export default function App(){
     <Text style={s.eyebrow}>C1 · ADVANCED LANGUAGE SKILLS</Text>
     <Text style={s.cardTitle}>🎓 C1 · උසස් භාෂා හැකියාව</Text>
     <Text style={s.sub}>සූක්ෂ්ම අර්ථ, අධ්‍යයන සාකච්ඡා, වෘත්තීය ලිවීම සහ සංකීර්ණ අදහස් ස්වභාවිකව ඉදිරිපත් කිරීම.</Text>
-    {[...(language==="Serbian"?SERBIAN_C1_LESSONS:ENGLISH_C1_LESSONS),...(language==="Serbian"?SERBIAN_C1_LESSONS_11_20:ENGLISH_C1_LESSONS_11_20),...(language==="Serbian"?SERBIAN_C1_LESSONS_21_30:ENGLISH_C1_LESSONS_21_30),...(language==="Serbian"?SERBIAN_C1_LESSONS_31_40:ENGLISH_C1_LESSONS_31_40),...(language==="Serbian"?SERBIAN_C1_LESSONS_41_50:ENGLISH_C1_LESSONS_41_50)].map((lesson,li)=>{const expanded=expandedLessonId===lesson.id;const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);return <View key={lesson.id} style={s.lessonCard}>
+    {activeCourseLessons.map((lesson,li)=>{const expanded=expandedLessonId===lesson.id;const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);return <View key={lesson.id} style={s.lessonCard}>
      <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(expanded?null:lesson.id)} style={{paddingVertical:4}}>
-      <Text style={s.eyebrow}>C1 · LESSON {li+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
+      <Text style={s.eyebrow}>C1 · LESSON {activeLessonIndex+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
       <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{expanded?"⌃":"⌄"}</Text></View>
       <Text style={s.link}>{expanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ සහ සංවාද"}</Text>
      </TouchableOpacity>
@@ -1095,9 +1161,9 @@ export default function App(){
     <Text style={s.eyebrow}>C2 · EXPERT LANGUAGE SKILLS</Text>
     <Text style={s.cardTitle}>🏅 C2 · ප්‍රවීණ භාෂා හැකියාව</Text>
     <Text style={s.sub}>සූක්ෂ්ම අර්ථ, සංස්කෘතික ඉඟි, උසස් වාග්මාලා සහ විශේෂඥ මට්ටමේ අදහස් ඒකාබද්ධ කිරීම.</Text>
-    {[...(language==="Serbian"?SERBIAN_C2_LESSONS:ENGLISH_C2_LESSONS),...(language==="Serbian"?SERBIAN_C2_LESSONS_11_20:ENGLISH_C2_LESSONS_11_20),...(language==="Serbian"?SERBIAN_C2_LESSONS_21_30:ENGLISH_C2_LESSONS_21_30),...(language==="Serbian"?SERBIAN_C2_LESSONS_31_40:ENGLISH_C2_LESSONS_31_40),...(language==="Serbian"?SERBIAN_C2_LESSONS_41_50:ENGLISH_C2_LESSONS_41_50)].map((lesson,li)=>{const expanded=expandedLessonId===lesson.id;const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);return <View key={lesson.id} style={s.lessonCard}>
+    {activeCourseLessons.map((lesson,li)=>{const expanded=expandedLessonId===lesson.id;const checkedCount=lesson.practice.filter((q,qi)=>lessonChecked[lesson.id+"-"+qi]).length+(lesson.listeningPractice&&lessonChecked[lesson.id+"-listen"]?1:0);return <View key={lesson.id} style={s.lessonCard}>
      <TouchableOpacity activeOpacity={0.8} onPress={()=>setExpandedLessonId(expanded?null:lesson.id)} style={{paddingVertical:4}}>
-      <Text style={s.eyebrow}>C2 · LESSON {li+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
+      <Text style={s.eyebrow}>C2 · LESSON {activeLessonIndex+1} · {checkedCount}/{lesson.practice.length+1} පරීක්ෂා කරලා</Text>
       <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{flex:1,paddingRight:10}}><Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.sub}>අරමුණ: {lesson.objective}</Text></View><Text style={s.cardTitle}>{expanded?"⌃":"⌄"}</Text></View>
       <Text style={s.link}>{expanded?"පාඩම හකුළන්න":"පාඩම විවෘත කරන්න · වචන, ව්‍යාකරණ සහ පුහුණුව"}</Text>
      </TouchableOpacity>

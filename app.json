@@ -5,12 +5,17 @@
     "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
     "splash": {
       "backgroundColor": "#071426"
     },
     "android": {
       "package": "com.madhurangayasanath.basanova",
-      "versionCode": 2
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#071426"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.madhurangayasanath.basanova"
