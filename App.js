@@ -677,7 +677,8 @@ export default function App(){
      </View>
     </View>
     {activeCourseLevel==="A1"&&(
-    language==="Serbian"?<View style={s.panel}>
+    <>
+    {language==="Serbian"?<View style={s.panel}>
     <Text style={s.eyebrow}>SERBIAN · A1 · STRUCTURED LESSONS</Text>
     <Text style={s.cardTitle}>📘 A1 සැබෑ පාඩම්</Text>
     <Text style={s.sub}>වචන පමණක් නොව, ව්‍යාකරණය, උදාහරණ, සංවාද සහ කෙටි පරීක්ෂණ සමඟ පියවරෙන් පියවර ඉගෙනගන්න.</Text>
@@ -894,8 +895,9 @@ export default function App(){
      <TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};exam.forEach(q=>delete n[q.id]);return n;});setLessonChecked(v=>{const n={...v};exam.forEach(q=>delete n[q.id]);return n;});}} style={[s.action,{marginTop:12}]}><Text style={s.actionText}>↻ අවසාන පරීක්ෂණය නැවත ආරම්භ කරන්න</Text></TouchableOpacity>
     </View>})()}
    </View>
-   )}
-    {activeCourseLevel==="A2"&&(<View style={s.panel}>
+   </>)}
+    {activeCourseLevel==="A2"&&(<>
+    <View style={s.panel}>
     <Text style={s.eyebrow}>A2 · NEXT LEVEL</Text>
     <Text style={s.cardTitle}>🚀 A2 · ඊළඟ මට්ටම</Text>
     <Text style={s.sub}>A1 අවසන් කළ පසු ඉගෙනගන්න පුළුවන් A2 පාඩම්. දෛනික පුරුදු, නිවස, සෞඛ්‍යය, වැඩ මුර සහ අතීත සිදුවීම් ගැන වැඩි විස්තර සහිතව කතා කරන්න.</Text>
@@ -940,8 +942,9 @@ export default function App(){
      {a2ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% සීමාව සමත්!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["a2-final-"+language+"-"+i];return n;});setA2ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setA2ExamSubmitted(true)} disabled={(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).some((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?SERBIAN_A2_FINAL_EXAM:ENGLISH_A2_FINAL_EXAM).some((q,qi)=>lessonAnswers["a2-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
     </View>
    </View>
-   )}
-    {activeCourseLevel==="B1"&&(<View style={s.panel}>
+   </>)}
+    {activeCourseLevel==="B1"&&(<>
+    <View style={s.panel}>
     <Text style={s.eyebrow}>B1 · NEXT LEVEL</Text>
     <Text style={s.cardTitle}>🚀 B1 · ඊළඟ මට්ටම</Text>
     <Text style={s.sub}>A2 අවසන් කළ පසු ඉගෙනගන්න පුළුවන් B1 පාඩම්. අත්දැකීම්, අදහස්, වැඩබිමේ ගැටලු, වාර්තා, නිල ඉල්ලීම් සහ ව්‍යාපෘති ගැන වඩා ස්වාධීනව සන්නිවේදනය කරන්න.</Text>
@@ -993,8 +996,9 @@ export default function App(){
      {b1ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?SERBIAN_B1_FINAL_EXAM:ENGLISH_B1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["b1-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?SERBIAN_B1_FINAL_EXAM:ENGLISH_B1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["b1-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?SERBIAN_B1_FINAL_EXAM:ENGLISH_B1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["b1-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% සීමාව සමත්!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["b1-final-"+language+"-"+i];return n;});setB1ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setB1ExamSubmitted(true)} disabled={(language==="Serbian"?SERBIAN_B1_FINAL_EXAM:ENGLISH_B1_FINAL_EXAM).some((q,qi)=>lessonAnswers["b1-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?SERBIAN_B1_FINAL_EXAM:ENGLISH_B1_FINAL_EXAM).some((q,qi)=>lessonAnswers["b1-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
     </View>
    </View>
-   )}
-    {activeCourseLevel==="B2"&&(<View style={s.panel}>
+   </>)}
+    {activeCourseLevel==="B2"&&(<>
+    <View style={s.panel}>
     <Text style={s.eyebrow}>B2 · ADVANCED INDEPENDENT USE</Text>
     <Text style={s.cardTitle}>🚀 B2 · ඉහළ ස්වාධීන භාවිතය</Text>
     <Text style={s.sub}>සංකීර්ණ අදහස්, වෘත්තීය සාකච්ඡා, වාද විවාද, දත්ත සහ නිල ක්‍රියාවලි ගැන පැහැදිලිව කතා කිරීමට පුහුණු වෙමු.</Text>
@@ -1039,8 +1043,9 @@ export default function App(){
      {b2ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?SERBIAN_B2_FINAL_EXAM:ENGLISH_B2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["b2-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?SERBIAN_B2_FINAL_EXAM:ENGLISH_B2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["b2-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?SERBIAN_B2_FINAL_EXAM:ENGLISH_B2_FINAL_EXAM).filter((q,qi)=>lessonAnswers["b2-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% සීමාව සමත්!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["b2-final-"+language+"-"+i];return n;});setB2ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setB2ExamSubmitted(true)} disabled={(language==="Serbian"?SERBIAN_B2_FINAL_EXAM:ENGLISH_B2_FINAL_EXAM).some((q,qi)=>lessonAnswers["b2-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?SERBIAN_B2_FINAL_EXAM:ENGLISH_B2_FINAL_EXAM).some((q,qi)=>lessonAnswers["b2-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
     </View>
    </View>
-   )}
-    {activeCourseLevel==="C1"&&(<View style={s.panel}>
+   </>)}
+    {activeCourseLevel==="C1"&&(<>
+    <View style={s.panel}>
     <Text style={s.eyebrow}>C1 · ADVANCED LANGUAGE SKILLS</Text>
     <Text style={s.cardTitle}>🎓 C1 · උසස් භාෂා හැකියාව</Text>
     <Text style={s.sub}>සූක්ෂ්ම අර්ථ, අධ්‍යයන සාකච්ඡා, වෘත්තීය ලිවීම සහ සංකීර්ණ අදහස් ස්වභාවිකව ඉදිරිපත් කිරීම.</Text>
@@ -1083,8 +1088,9 @@ export default function App(){
      </View>})}
      {c1ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% ඉලක්කය සම්පූර්ණයි!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["c1-final-"+language+"-"+i];return n;});setC1ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setC1ExamSubmitted(true)} disabled={(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).some((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).some((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
     </View>
-   )}
-    {activeCourseLevel==="C2"&&(<View style={s.panel}>
+   </>)}
+    {activeCourseLevel==="C2"&&(<>
+    <View style={s.panel}>
     <Text style={s.eyebrow}>C2 · EXPERT LANGUAGE SKILLS</Text>
     <Text style={s.cardTitle}>🏅 C2 · ප්‍රවීණ භාෂා හැකියාව</Text>
     <Text style={s.sub}>සූක්ෂ්ම අර්ථ, සංස්කෘතික ඉඟි, උසස් වාග්මාලා සහ විශේෂඥ මට්ටමේ අදහස් ඒකාබද්ධ කිරීම.</Text>
@@ -1128,7 +1134,7 @@ export default function App(){
     </View>
    </View>
    </View>
-   )}
+   </>)}
     <View style={s.panel}><Text style={s.eyebrow}>📖 {language.toUpperCase()} · BEGINNER</Text><Text style={s.word}>{current.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {language==="Serbian"?pronounceSinhala(current.word):current.sound}</Text><Text style={s.meaning}>{current.meaning}</Text>{language==="Serbian"&&<Text style={s.sound}>කියන විදිහ: {pronounceSinhala(current.word)}</Text>}<Action onPress={()=>speak(current.word,language)}>🔊 {language} හඬ අහන්න</Action><View style={s.example}><Text style={s.sub}>💬 උදාහරණ වාක්‍යය</Text><Text style={s.exampleWord}>{current.example}</Text>{language==="Serbian"&&<Text style={s.sound}>සිංහලෙන් කියන විදිහ: {pronounceSinhala(current.example)}</Text>}{language==="English"&&<Text style={s.sound}>සිංහල අකුරෙන් උච්චාරණය (ආසන්නව): {pronounceEnglishSinhala(current.example)}</Text>}<Text style={s.sub}>{current.translation}</Text><TouchableOpacity onPress={()=>speak(current.example,language)}><Text style={s.link}>▶ {language} වාක්‍ය හඬ අහන්න</Text></TouchableOpacity></View><Action onPress={mark}>මම මේක ඉගෙනගත්තා ✓</Action><Action secondary onPress={next}>ඊළඟ වචනය →</Action></View><View style={s.panel}><Text style={s.cardTitle}>🗺️ සම්පූර්ණ {language} පාඨමාලා මාර්ගසටහන</Text><Text style={s.sub}>A1 සිට C2 දක්වා මට්ටම් හයම සඳහා Serbian සහ English පාඩම් 50 බැගින් සකස් කර ඇත. එක් එක් පාඩමේ පුහුණුව අවසන් කරන විට ඔබේ ප්‍රගතිය වෙන වෙනම සුරැකේ.</Text>{COURSE_LEVELS.map(level=><View key={level.id} style={s.soundCard}><View style={s.soundHead}><Text style={s.soundLetters}>{LEVEL_LABELS[level.id]}</Text><Text style={s.soundName}>{level.title}</Text></View><Text style={s.sub}>{level.goal}</Text>{level.units.map((unit,i)=><Text key={unit} style={s.sub}>{i+1}. {unit}</Text>)}</View>)}<Text style={s.cardTitle}>🧩 සෑම පාඩමකම ඉගෙනුම් ක්‍රමය</Text>{LESSON_METHOD.map((item,i)=><Text key={item} style={s.sub}>{item}</Text>)}</View>
 
     </>}
