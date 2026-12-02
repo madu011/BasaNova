@@ -67,15 +67,41 @@ assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.version, "0.2.2", "Expo app version must be bumped for the versioned update release");
-assert.equal(config.android.versionCode, 5, "Android versionCode must increase for this release");
+assert.equal(config.version, "0.2.3", "Expo app version must be bumped for the versioned update release");
+assert.equal(config.android.versionCode, 6, "Android versionCode must increase for this release");
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
 
 const workflow = read(".github/workflows/android-apk.yml");
+const pronunciation = read("pronunciation.js");
+const diagnostics = read("diagnostics.js");
+assert.match(pronunciation, /export function pronounceForCourse/);
+assert.match(pronunciation, /"zdravo": "සද්‍රාවෝ"/);
+assert.match(pronunciation, /"implicature": "ඉම්ප්ලිකචර්"/);
+assert.match(diagnostics, /export class AppErrorBoundary/);
+assert.match(diagnostics, /installGlobalErrorCapture/);
+assert.match(diagnostics, /export function buildIssueReport/);
+assert.match(diagnostics, /Share\.share/);
+assert.match(app, /tab==="support"/);
+assert.match(app, /Crash \/ Bug එකක් වාර්තා කරන්න/);
+assert.match(app, /pronounceForCourse\(language,phrase,line\.reading\)/);
+assert.match(pager, /pronounce\(word, item\.reading\)/);
+assert.match(workflow, /pronunciation\.js/);
+assert.match(workflow, /diagnostics\.js/);
 assert.match(workflow, /workflow_dispatch/, "Manual Android builds must remain supported");
 assert.match(workflow, /softprops\/action-gh-release@v2/, "Release workflow must publish the APK as a GitHub Release asset");
 assert.match(workflow, /BasaNova-v/, "APK release asset name must include the app version");
 assert.match(workflow, /github\.event_name == 'push'/, "Versioned app pushes must build and publish automatically");
-console.log("PASS: 600 lessons, paged sections and single-question flow, Home/Book/navigation/update regressions, versioned APK releases, and app icon.");
+const pronunciationSource = read("pronunciation.js");
+const pronunciationUrl = "data:text/javascript;base64," + Buffer.from(pronunciationSource).toString("base64");
+const { pronounceForCourse } = await import(pronunciationUrl);
+assert.equal(pronounceForCourse("Serbian", "Zdravo", "ස්ද්‍රාවො"), "සද්‍රාවෝ",
+  "Zdravo must use the natural Sinhala reading requested by the learner");
+assert.equal(pronounceForCourse("Serbian", "Dobar dan"), "දොබාර් දාන්");
+assert.equal(pronounceForCourse("English", "Good morning", "ගුඩ් මෝර්නින්"), "ගුඩ් මෝර්නින්");
+assert.equal(pronounceForCourse("English", "implicature", "ඉම්ප්ල්ඉක්ඇට්අර්එ"), "ඉම්ප්ලිකචර්",
+  "Malformed generated readings must be replaced by the corrected pronunciation guide");
+assert.equal(pronounceForCourse("English", "experience", "එක්ස්පීරියන්ස්"), "එක්ස්පීරියන්ස්",
+  "Good authored Sinhala readings must remain intact");
+console.log("PASS: 600 lessons, pronunciation regression tests, paged sections, crash/bug reporting, navigation, versioned APK release, and app icon.");

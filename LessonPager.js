@@ -164,12 +164,12 @@ export default function LessonPager({
             return (
               <View key={word + "-" + index} style={styles.item}>
                 <Text style={styles.word}>{word}</Text>
-                <Text style={styles.reading}>සිංහල උච්චාරණය: {item.reading || pronounce(word)}</Text>
+                <Text style={styles.reading}>සිංහල උච්චාරණය: {pronounce(word, item.reading)}</Text>
                 <Text style={styles.meaning}>{item.meaning || item.si || item.translation || ""}</Text>
                 {!!example && (
                   <>
                     <Text style={styles.word}>{example}</Text>
-                    <Text style={styles.reading}>උදාහරණයේ උච්චාරණය: {item.exampleReading || pronounce(example)}</Text>
+                    <Text style={styles.reading}>උදාහරණයේ උච්චාරණය: {pronounce(example, item.exampleReading)}</Text>
                     <Text style={styles.subtitle}>{item.translation || ""}</Text>
                   </>
                 )}
@@ -208,7 +208,7 @@ export default function LessonPager({
             return (
               <View key={phrase + "-" + index} style={styles.item}>
                 <Text style={styles.word}>{phrase}</Text>
-                <Text style={styles.reading}>සිංහල උච්චාරණය: {term.reading || pronounce(phrase)}</Text>
+                <Text style={styles.reading}>සිංහල උච්චාරණය: {pronounce(phrase, term.reading)}</Text>
                 <Text style={styles.meaning}>{term.si || term.meaning || ""}</Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => speak(phrase, language)}>
                   <Text style={styles.reading}>🔊 අහන්න</Text>
@@ -231,7 +231,7 @@ export default function LessonPager({
             return (
               <View key={phrase + "-" + index} style={styles.item}>
                 <Text style={styles.word}>{phrase}</Text>
-                <Text style={styles.reading}>සිංහල උච්චාරණය: {item.reading || pronounce(phrase)}</Text>
+                <Text style={styles.reading}>සිංහල උච්චාරණය: {pronounce(phrase, item.reading)}</Text>
                 <Text style={styles.meaning}>{item.si || item.meaning || item.translation || ""}</Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => speak(phrase, language)}>
                   <Text style={styles.reading}>🔊 {isDialogue ? "වාක්‍යය" : "උදාහරණය"} අහන්න</Text>
@@ -253,7 +253,7 @@ export default function LessonPager({
           {!!listening.audio && (
             <>
               <Text style={styles.word}>{listening.audio}</Text>
-              <Text style={styles.reading}>සිංහල උච්චාරණය: {listening.reading || listening.readings?.[0] || pronounce(listening.audio)}</Text>
+              <Text style={styles.reading}>සිංහල උච්චාරණය: {pronounce(listening.audio, listening.reading || listening.readings?.[0])}</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => speak(listening.audio, language)} style={styles.action}>
                 <Text style={styles.actionText}>🔊 නැවත අහන්න</Text>
               </TouchableOpacity>
