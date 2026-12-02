@@ -672,10 +672,10 @@ export default function App(){
  const advanceToNextLesson=()=>{
   if(!activeLesson||!currentLessonComplete)return;
   const total=getCourseLessonCount(language,activeCourseLevel);
-  if(activeLessonIndex+1<total){setActiveLessonIndex(value=>value+1);setExpandedLessonId(null);return;}
+  if(activeLessonIndex+1<total){setShowCourseExtras(false);setActiveLessonIndex(value=>value+1);setExpandedLessonId(null);return;}
   const levels=["A1","A2","B1","B2","C1","C2"];
   const nextLevel=levels[levels.indexOf(activeCourseLevel)+1];
-  if(nextLevel){setActiveCourseLevel(nextLevel);setActiveLessonIndex(0);setExpandedLessonId(null);}
+  if(nextLevel){setShowCourseExtras(false);setActiveCourseLevel(nextLevel);setActiveLessonIndex(0);setExpandedLessonId(null);}
   else setTab("progress");
  };
  const alignedExamLevels=useRef(new Set());
@@ -836,7 +836,7 @@ export default function App(){
      <Text style={s.cardTitle}>📚 පාඩම් මට්ටම තෝරන්න</Text>
      <Text style={s.sub}>එක් වරකට එක් CEFR මට්ටමක් පමණක් පූරණය වේ. මෙය දුරකථනයේ වේගය සහ මතක භාවිතය අඩු කරයි.</Text>
      <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>
-      {["A1","A2","B1","B2","C1","C2"].map(level=><TouchableOpacity key={level} accessibilityRole="button" accessibilityState={{selected:activeCourseLevel===level}} onPress={()=>{setActiveCourseLevel(level);setActiveLessonIndex(0);setExpandedLessonId(null);}} style={[s.action,{minWidth:"29%",backgroundColor:activeCourseLevel===level?C.teal:C.panel2}]}><Text style={[s.actionText,activeCourseLevel===level?{color:"#071426"}:{color:C.white}]}>{level}</Text></TouchableOpacity>)}
+      {["A1","A2","B1","B2","C1","C2"].map(level=><TouchableOpacity key={level} accessibilityRole="button" accessibilityState={{selected:activeCourseLevel===level}} onPress={()=>{setShowCourseExtras(false);setActiveCourseLevel(level);setActiveLessonIndex(0);setExpandedLessonId(null);}} style={[s.action,{minWidth:"29%",backgroundColor:activeCourseLevel===level?C.teal:C.panel2}]}><Text style={[s.actionText,activeCourseLevel===level?{color:"#071426"}:{color:C.white}]}>{level}</Text></TouchableOpacity>)}
      </View>
     </View>
     {placementResult&&<View style={s.note}><Text style={s.noteTitle}>{placementResult.fromZero?"A1 ආරම්භක මට්ටම තෝරාගත්තා":placementResult.passed?"✅ මට්ටම් පරීක්ෂණය සමත්!":"📘 තව පුහුණුව සඳහා පහළ මට්ටම තෝරාගත්තා"}</Text><Text style={s.sub}>{placementResult.total?("ලකුණු "+placementResult.score+"/"+placementResult.total+" · ආරම්භක මට්ටම "+placementResult.startLevel):"කිසිදු පරීක්ෂණයක් නොගෙන A1 සිට ආරම්භ කරයි."}</Text><TouchableOpacity onPress={()=>setPlacementResult(null)}><Text style={s.link}>හරි</Text></TouchableOpacity></View>}
