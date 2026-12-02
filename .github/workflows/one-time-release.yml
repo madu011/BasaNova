@@ -1,5 +1,5 @@
 name: BasaNova QA and standalone Android release build
-# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after closing the C1 outer lesson panel found by Metro bundling.
+# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after balancing the C2 fragment closing tags found by Metro bundling.
 # This one-time workflow runs when this workflow file changes on main.
 
 on:
