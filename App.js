@@ -538,7 +538,9 @@ export default function App(){
  const words=language?courses[language]:[],current=language?words[index%words.length]:null;
 
  const courseLessonProgress=useMemo(()=>{
-  if(!language)return [];
+  // Defer the full 600-lesson progress scan until the learner opens Progress.
+  // This keeps the first language selection responsive on lower-end Android phones.
+  if(!language||tab!=="progress")return [];
   return Object.entries(COURSE_LESSONS[language]).map(([level,lessons])=>{
    const completed=lessons.filter((lesson,lessonIndex)=>{
     const practice=lesson.practice||[];
@@ -557,12 +559,13 @@ export default function App(){
    }).length;
    return {level,completed,total:lessons.length,percent:lessons.length?Math.round(completed/lessons.length*100):0};
   });
- },[language,lessonChecked,lessonAnswers]);
+ },[language,lessonChecked,lessonAnswers,tab]);
  const totalLessonsCompleted=courseLessonProgress.reduce((sum,item)=>sum+item.completed,0);
  const totalCourseLessons=courseLessonProgress.reduce((sum,item)=>sum+item.total,0);
 
  const vocabularyEntries=useMemo(()=>{
-  if(!language)return [];
+  // Build and sort the full vocabulary index only when the Vocabulary screen opens.
+  if(!language||tab!=="vocabulary")return [];
   const entries=[];
   const add=(word,meaning,reading,example,translation,exampleReading,source)=>{
    if(!word||typeof word!=="string"||!/[A-Za-z]/.test(word))return;
@@ -587,7 +590,7 @@ export default function App(){
    if(!old||(!old.example&&item.example)||old.meaning==="තේරුම තවම එකතු කර නැහැ")unique.set(key,item);
   });
   return [...unique.values()].sort((a,b)=>a.word.localeCompare(b.word,language==="Serbian"?"sr":"en",{sensitivity:"base"}));
- },[language,words]);
+ },[language,words,tab]);
  const alphabetLetters=language==="Serbian"?["ALL","A","B","C","Č","Ć","D","DŽ","Đ","E","F","G","H","I","J","K","L","LJ","M","N","NJ","O","P","R","S","Š","T","U","V","Z","Ž"]:["ALL",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
  const matchesVocabLetter=(word,letter)=>{
   const upper=word.toLocaleUpperCase();
