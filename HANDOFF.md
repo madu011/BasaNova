@@ -95,9 +95,11 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 
 
 ## 2026-12-02 — latest Book/navigation fix (supersedes earlier icon and CI notes)
-- Current source commit: `70395592be50ef81abd46890abb38dfa3b885219`.
+- Current source commit: `88267e699a10590e8512922eae7f9351ad4cb2b6`.
 - Book now scans only the selected CEFR level in five-lesson batches, yields between batches, cancels outstanding work on navigation and clears its in-memory index when leaving the screen.
 - A2 assessment creation and B1/B2 Serbian assessment alignment are gated to the active Learn screen. Translator network requests are cancellable, have a 15-second timeout, reject inputs over 500 characters and ignore stale responses.
 - The user-provided BasaNova icon is committed at `assets/icon.png`; `app.json` configures Expo and Android adaptive icon to use it. Icon is 192×192 optimized PNG. App version `0.2.1`, Android versionCode `4`.
 - Automatic push-triggered actions were disabled. Run the manual QA workflow first. Start a standalone APK build only by explicitly setting `build_android_apk: true` after QA.
 - The QA source was updated but has not yet been executed against the current commit. The prior successful CI run is for an older commit and must not be treated as verification for this one. No APK was generated in this pass and real-device launch/back-navigation testing is still required.
+
+- Translator follow-up commit `88267e699a10590e8512922eae7f9351ad4cb2b6`: direction changes cancel active requests; timeout is surfaced to the learner as a retryable message. QA assertions were updated. These checks remain unexecuted; no APK/device run is claimed.

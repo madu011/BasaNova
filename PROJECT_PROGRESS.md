@@ -234,5 +234,7 @@
 - Translator requests now support cancellation on navigation/unmount, a 15-second timeout, stale-response protection and a 500-character input limit.
 - Committed the user-provided BasaNova icon as `assets/icon.png` (192×192 optimized PNG); Expo icon and Android adaptive-icon configuration point to that asset. App version: `0.2.1`; Android `versionCode: 4`.
 - Removed automatic push-triggered GitHub Actions runs; standalone APK builds require the manual `build_android_apk: true` input.
-- Source commit: `70395592be50ef81abd46890abb38dfa3b885219`. Source and asset were re-fetched from GitHub after commit. Regression QA files were updated, but the latest QA scripts have **not yet been executed**. No APK was built and no Android device launch/navigation test is claimed.
+- Source commit: `88267e699a10590e8512922eae7f9351ad4cb2b6`. Source and asset were re-fetched from GitHub after commit. Regression QA files were updated, but the latest QA scripts have **not yet been executed**. No APK was built and no Android device launch/navigation test is claimed.
 - The earlier green CI run at `fb9bc3bcc92fa2fb1fea7a023ac8f79764d63d6e` predates this follow-up and does not verify this commit.
+
+- Translator follow-up commit: `88267e699a10590e8512922eae7f9351ad4cb2b6`. Switching Sinhala/Serbian direction cancels the in-flight request; a real 15-second timeout now shows a retry message. QA assertions cover both cases.
