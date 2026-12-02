@@ -1,10 +1,28 @@
-name: BasaNova QA and standalone Android APK
+name: BasaNova QA and standalone Android release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "App.js"
+      - "LessonPager.js"
+      - "app.json"
+      - "package.json"
+      - "lessonData/**"
+      - "lessonRegistry.js"
+      - "curriculum.js"
+      - "serbianRevision.js"
+      - "*FinalExams.js"
+      - "assessmentAlignment.js"
+      - "vocabularyPack*.js"
+      - "vocabularyPacks.js"
+      - "slangVocabulary.js"
+      - "assets/**"
+      - ".github/workflows/android-apk.yml"
   workflow_dispatch:
     inputs:
       build_android_apk:
-        description: "Build a standalone Android APK after content QA passes"
+        description: "Build and publish a standalone Android APK after QA passes"
         required: false
         default: false
         type: boolean
@@ -20,7 +38,7 @@ jobs:
   content-qa:
     name: Content and source QA
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,13 +54,15 @@ jobs:
         run: npx expo install --check
       - name: Run content and regression QA
         run: npm run qa:content
-      - name: Verify lazy lesson loading and app icon configuration
+      - name: Verify lazy lessons, navigation, page-based lesson flow and app updates
         run: npm run qa:lesson-loading
 
   android-standalone-apk:
-    name: Build and verify standalone Android APK
+    name: Build and publish standalone Android APK
     needs: content-qa
-    if: ${{ inputs.build_android_apk == true }}
+    if: ${{ github.event_name == 'push' || inputs.build_android_apk == true }}
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -81,10 +101,27 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
-      - name: Upload standalone APK
+      - name: Prepare versioned APK filename
+        id: apk
+        run: |
+          VERSION="$(node -p "require('./app.json').expo.version")"
+          APK_NAME="BasaNova-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "android/app/build/outputs/apk/release/${APK_NAME}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Upload standalone APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: basanova-android-standalone-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
           if-no-files-found: error
           retention-days: 14
+      - name: Publish GitHub Release for in-app updates
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          name: BasaNova v${{ steps.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          make_latest: true
+          files: android/app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
