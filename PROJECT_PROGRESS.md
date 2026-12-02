@@ -209,3 +209,11 @@
 - Source edits are committed. Automated QA, Expo validation, APK build and Android device launch have **not** been run for these latest commits; no runtime fix is claimed as verified yet.
 - Icon audit: `app.json` currently has no `icon` or Android `adaptiveIcon` configuration, and `assets/icon.png` / `assets/adaptive-icon.png` are absent. The approved visual has been generated and resized locally, but the PNG has not yet been committed to the repository. Do not claim the installed launcher icon is fixed until the actual image asset and Expo config are committed and a new Release APK is verified.
 - The previously verified standalone APK (workflow run `46312443129`) predates these commits and does not contain these latest changes.
+
+## 2026-12-02 — lesson-screen rendering reduction
+- Follow-up source audit confirmed the Learn tab rendered the A1, A2, B1, B2, C1 and C2 lesson banks together. This created an unnecessarily large native view tree on entry to the lesson screen and was a plausible cause of freezes on lower-memory Android devices.
+- Added an explicit CEFR level selector. Only the selected level's lesson panel is mounted; language selection resets the level to A1. Existing lesson IDs, answer keys and progress storage keys are unchanged.
+- App commit: `b8da0481d03a9690d377dfd556855a77fc200060`.
+- Added static source regression assertions for the six-level selector and one-level-at-a-time rendering: QA commit `79c6a3f797ade241922415ac3877298536b5303c`.
+- Verified by re-fetching App.js and QA source and checking the six conditional branches are present. The QA script has **not** been executed; no Android runtime or device pass is claimed.
+- Approved app icon image is still not committed as an Expo asset. `app.json` still lacks `icon` and Android `adaptiveIcon` configuration; launcher icon replacement remains outstanding.
