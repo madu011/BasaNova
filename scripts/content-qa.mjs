@@ -12,6 +12,16 @@ assert.match(canonicalProgress, /Do not lower, recalculate, or replace this base
 assert.match(canonicalProgress, /Do not report tests as passed unless they were actually executed/u,
   "Progress handoff must distinguish authored QA from executed QA");
 
+// App interaction regression checks: selecting a language must not eagerly
+// build the entire vocabulary index or scan all 600 lessons on the home screen.
+const appSource = await readFile(new URL("../App.js", import.meta.url), "utf8");
+assert.match(appSource, /if\(!language\|\|tab!=="progress"\)return \[\];/u,
+  "Full course progress must be deferred until the Progress tab is opened");
+assert.match(appSource, /if\(!language\|\|tab!=="vocabulary"\)return \[\];/u,
+  "Full vocabulary indexing must be deferred until the Vocabulary tab is opened");
+assert.match(appSource, /const choose=lang=>\{setLanguage\(lang\);setIndex\(0\);setTab\("home"\)/u,
+  "Language selection must enter the course home screen");
+
 const files = {
   a1: "a1FinalExams.js",
   c2: "c2FinalExams.js",
