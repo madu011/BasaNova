@@ -11,11 +11,11 @@ const buildPages = (lesson, listening) => {
     }
   };
 
-  addGroups("vocabulary", lesson.vocabulary, 3);
+  addGroups("vocabulary", lesson.vocabulary, 1);
   if (lesson.grammar) pages.push({ type: "grammar" });
-  addGroups("grammarTerms", lesson.grammarTerms, 3);
-  addGroups("examples", lesson.examples, 2);
-  addGroups("dialogue", lesson.dialogue, 2);
+  addGroups("grammarTerms", lesson.grammarTerms, 1);
+  addGroups("examples", lesson.examples, 1);
+  addGroups("dialogue", lesson.dialogue, 1);
   if (Array.isArray(listening?.options) && listening.options.length > 0) pages.push({ type: "listening" });
   (lesson.practice || []).forEach((question, questionIndex) => pages.push({ type: "practice", questionIndex }));
   pages.push({ type: "finish" });
