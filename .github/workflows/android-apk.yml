@@ -55,7 +55,7 @@ jobs:
         run: npx expo install --check
       - name: Run content and regression QA
         run: npm run qa:content
-      - name: Verify lazy lessons, navigation, page-based lesson flow and app updates
+      - name: Verify lazy lessons, crash guards, aligned navigation, page-based lessons and app updates
         run: npm run qa:lesson-loading
 
   android-standalone-apk:
