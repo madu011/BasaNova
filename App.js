@@ -831,7 +831,7 @@ function AppCore(){
  const shareSupportReport=async()=>{
   try{
    const saved=await getDiagnosticEvents();
-   const message=buildIssueReport({type:reportType,details:reportDetails,steps:reportSteps,expected:reportExpected,actual:reportActual,appVersion:APP_VERSION,language,events:saved.events,context:saved.context});
+   const message=buildIssueReport({type:reportType,details:reportDetails,steps:reportSteps,expected:reportExpected,actual:reportActual,appVersion:APP_VERSION,language,events:saved.events,context:saved.context,platform:Platform.OS,platformVersion:Platform.Version});
    await Share.share({title:"BasaNova report",message});
    setReportStatus("Share මෙනුව විවෘත කළා. යවන්න WhatsApp, Gmail හෝ වෙනත් app එකක් තෝරන්න.");
   }catch(error){
@@ -847,14 +847,15 @@ function AppCore(){
  if(!storageReady)return <SafeAreaProvider><SafeAreaView edges={["top","right","bottom","left"]} style={[s.safe,{justifyContent:"center",alignItems:"center"}]}><StatusBar barStyle="light-content" backgroundColor={C.bg}/><Text style={s.brand}>BasaNova</Text><Text style={s.sub}>ඔබගේ ප්‍රගතිය පූරණය වෙමින්...</Text></SafeAreaView></SafeAreaProvider>;
  return <SafeAreaProvider><ThemeContext.Provider value={{styles:s,colors:C}}><SafeAreaView edges={["top","right","bottom","left"]} style={s.safe}><StatusBar hidden={false} translucent={false} barStyle={theme==="dark"?"light-content":"dark-content"} backgroundColor={C.bg}/>
  <View style={s.header}><View><Text style={s.brand}>Basa<Text style={{color:C.gold}}>Nova</Text></Text><Text style={s.tagline}>ඔබේ පුද්ගලික භාෂා ඉගෙනුම් මිතුරා</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel={theme==="dark"?"ආලෝක තේමාව සක්‍රිය කරන්න":"අඳුරු තේමාව සක්‍රිය කරන්න"} onPress={()=>setTheme(v=>v==="dark"?"light":"dark")} style={s.themeToggle}><Text style={s.themeToggleText}>{theme==="dark"?"☀️ Light":"🌙 Dark"}</Text></TouchableOpacity></View>
- {!language?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} overScrollMode="never" contentContainerStyle={s.content}>
+ {!language&&tab!=="support"?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} overScrollMode="never" contentContainerStyle={s.content}>
   <Text style={s.greeting}>ඔබ ඉගෙනගන්න කැමති භාෂාව තෝරන්න</Text><Text style={s.sub}>එක් වරකට එක් භාෂාවක් පමණක් ඉගෙනගමු. ඔබ තෝරන පාඨමාලාව වෙනම ප්‍රගතියක් සමඟ පවත්වාගෙන යන්න පුළුවන්.</Text>
   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Serbian පාඨමාලාව තෝරන්න" onPress={()=>choose("Serbian")} style={s.course}><Text style={s.flag}>🇷🇸</Text><View style={{flex:1}}><Text style={s.courseTitle}>Serbian</Text><Text style={s.sub}>සිංහලෙන් Serbian භාෂාව මුල සිට ඉගෙනගන්න</Text><Text style={s.level}>BEGINNER → ADVANCED</Text></View><Text style={s.arrow}>›</Text></TouchableOpacity>
   <TouchableOpacity accessibilityRole="button" accessibilityLabel="English පාඨමාලාව තෝරන්න" onPress={()=>choose("English")} style={s.course}><Text style={s.flag}>🇬🇧</Text><View style={{flex:1}}><Text style={s.courseTitle}>English</Text><Text style={s.sub}>සිංහලෙන් English භාෂාව මුල සිට ඉගෙනගන්න</Text><Text style={s.level}>BEGINNER → ADVANCED</Text></View><Text style={s.arrow}>›</Text></TouchableOpacity>
   <View style={s.note}><Text style={s.noteTitle}>ඔබට කැමති වෙලාවක පාඨමාලාව මාරු කළ හැකියි</Text><Text style={s.sub}>Serbian පාඩමක් අතරතුර English වචන මිශ්‍ර කරන්නේ නැහැ. භාෂා දෙකේම පාඩම් සහ ප්‍රගතිය වෙන වෙනමයි.</Text></View>
+  <Action secondary onPress={()=>{setReportStatus("");setTab("support");}}>🐞 Crash / Bug එකක් වාර්තා කරන්න</Action>
   <Text style={s.footer}>Created by Madhuranga Yasanath</Text>
  </ScrollView>:<>
-  <View style={s.courseBar}><Text style={s.courseBarText}>{language==="Serbian"?"🇷🇸":"🇬🇧"}  {language} COURSE</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="වෙනත් භාෂාවක් තෝරන්න" onPress={()=>{setLanguage(null);setTab("home");setPlacementComplete(false);setPlacementStep("choose");setPlacementResult(null);}}><Text style={s.switch}>භාෂාව මාරු කරන්න ↗</Text></TouchableOpacity></View>
+  {language&&<View style={s.courseBar}><Text style={s.courseBarText}>{language==="Serbian"?"🇷🇸":"🇬🇧"}  {language} COURSE</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="වෙනත් භාෂාවක් තෝරන්න" onPress={()=>{setLanguage(null);setTab("home");setPlacementComplete(false);setPlacementStep("choose");setPlacementResult(null);}}><Text style={s.switch}>භාෂාව මාරු කරන්න ↗</Text></TouchableOpacity></View>}
   <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} overScrollMode="never" contentContainerStyle={s.content}>
    <Text style={s.greeting}>{title}</Text><Text style={s.sub}>{language} භාෂාව පමණක් ඉගෙනගන්න ඔබේ වෙනම පාඨමාලාව.</Text>
    {tab==="home"&&<><View style={s.updatePanel}>
