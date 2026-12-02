@@ -105,4 +105,8 @@ assert.equal(pronounceForCourse("English", "implicature", "ඉම්ප්ල්
   "Malformed generated readings must be replaced by the corrected pronunciation guide");
 assert.equal(pronounceForCourse("English", "experience", "එක්ස්පීරියන්ස්"), "එක්ස්පීරියන්ස්",
   "Good authored Sinhala readings must remain intact");
+assert.equal(pronounceForCourse("English", "rhetoric", "ර්හ්එට්ඔර්ඉක්"), "රෙටරික්",
+  "Malformed C1/C2 vocabulary readings must use the expanded pronunciation dictionary");
+assert.equal(pronounceForCourse("English", "intertextuality", "ඉන්ට්එර්ට්එක්ස්ට්අඇල්ඉට්යි"), "ඉන්ටර්ටෙක්ස්චුවැලිටි",
+  "Malformed C2 specialist vocabulary must use its corrected Sinhala reading");
 console.log("PASS: 600 lessons, pronunciation regression tests, paged sections, crash/bug reporting, navigation, versioned APK release, and app icon.");
