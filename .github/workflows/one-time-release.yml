@@ -1,5 +1,5 @@
 name: BasaNova QA and standalone Android release build
-# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after fixing the CEFR selector JSX wrapper exposed by the release bundler.
+# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after adding explicit fragments around the conditional CEFR content sections.
 # This one-time workflow runs when this workflow file changes on main.
 
 on:
