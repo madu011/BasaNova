@@ -1,4 +1,4 @@
-// Lazy BasaNova lesson data: lesson objects are created only when getLesson(index) is called.
+// Lazy BasaNova Serbian A1 lesson data. One lesson object is created on demand.
 const lessonFactories = [
   () => ({
     id: "sr-a1-u1-l1",
@@ -2008,9 +2008,7 @@ practice:[
 {prompt:"“හමුවීම / රැස්වීම” යන වචනය?",options:["Sastanak","Sastojak","Soba"],answer:0,explanation:"Sastanak = හමුවීම / රැස්වීම."},
 {prompt:"“දිනය” යන වචනය?",options:["Datum","Vreme","Termin"],answer:0,explanation:"Datum = දිනය."},
 {prompt:"“සිකුරාදා මට ගැළපෙනවා” කියන්නේ?",options:["Petak mi odgovara.","Petak mi ne treba.","Petak je hladan."],answer:0,explanation:"Petak mi odgovara = සිකුරාදා මට ගැළපෙනවා."},
-{prompt:"“මට හමුවීමක් වෙන්කරගන්න ඕනේ” තෝරන්න.",options:["Želim da zakažem sastanak.","Želim da idem kući.","Želim da promenim posao."],answer:0,explanation:"Želim da zakažem sastanak = මට හමුවීමක් වෙන්කරගන්න ඕනේ."}]}
-
- // Paired A1 completion batch — lessons 40–42),
+{prompt:"“මට හමුවීමක් වෙන්කරගන්න ඕනේ” තෝරන්න.",options:["Želim da zakažem sastanak.","Želim da idem kući.","Želim da promenim posao."],answer:0,explanation:"Želim da zakažem sastanak = මට හමුවීමක් වෙන්කරගන්න ඕනේ."}]}),
   () => ({id:"sr-a1-u14-l1",unit:"Куповина и свакодневне услуге",title:"පාඩම 40 · සුපිරි වෙළඳසැලේ බිල් ගෙවීම",objective:"කැෂියර් අසලදී භාණ්ඩ, බෑග්, ගෙවීම සහ රිසිට්පත ගැන සරලව කතා කිරීම.",
  vocabulary:[
  {word:"Kasa",reading:"කාසා",meaning:"මුදල් අයකැමි කවුළුව",example:"Gde je kasa?",exampleReading:"ග්දේ යේ කාසා?",translation:"කැෂියර් කවුළුව කොහෙද?"},
@@ -2126,10 +2124,5 @@ practice:[
   () => ({"id":"sr-a1-review-l50","unit":"A1 අවසාන පුහුණුව","title":"පාඩම 50 · A1 අවසාන සවන්දීම සහ කථනය","objective":"A1 මට්ටමේ මූලික ව්‍යාකරණ, වචන සහ දෛනික සංවාද ඒකාබද්ධව පුහුණු කිරීම","vocabulary":[{"word":"Slušajte","reading":"ස්ලූෂායිතෙ","meaning":"සවන් දෙන්න","example":"Kako se zoveš?","translation":"ඔයාගේ නම මොකක්ද?","exampleReading":"කාකො සේ සොවේෂ්?"},{"word":"Ponovite","reading":"පොනොවිතෙ","meaning":"නැවත කියන්න","example":"Zovem se Milan. Živim u Beogradu.","translation":"මගේ නම මිලාන්. මම බෙල්ග්‍රේඩ්වල ජීවත් වෙනවා.","exampleReading":"සොවෙම් සේ මිලාන්. ෂිවිම් උ බෙඔග්‍රාදු."},{"word":"Razgovor","reading":"රාස්ගොවොර්","meaning":"සංවාදය","example":"Gde radiš?","translation":"ඔයා කොහෙද වැඩ කරන්නේ?","exampleReading":"ග්දේ රාදිෂ්?"},{"word":"Pitanje","reading":"පිතාන්‍යෙ","meaning":"ප්‍රශ්නය","example":"Kako se zoveš?","translation":"ඔයාගේ නම මොකක්ද?","exampleReading":"කාකො සේ සොවේෂ්?"},{"word":"Odgovor","reading":"ඔද්ගොවොර්","meaning":"පිළිතුර","example":"Zovem se Milan. Živim u Beogradu.","translation":"මගේ නම මිලාන්. මම බෙල්ග්‍රේඩ්වල ජීවත් වෙනවා.","exampleReading":"සොවෙම් සේ මිලාන්. ෂිවිම් උ බෙඔග්‍රාදු."},{"word":"Tačno","reading":"තාච්නො","meaning":"නිවැරදියි","example":"Gde radiš?","translation":"ඔයා කොහෙද වැඩ කරන්නේ?","exampleReading":"ග්දේ රාදිෂ්?"},{"word":"Netačno","reading":"නෙතාච්නො","meaning":"වැරදියි","example":"Kako se zoveš?","translation":"ඔයාගේ නම මොකක්ද?","exampleReading":"කාකො සේ සොවේෂ්?"},{"word":"Spreman sam","reading":"ස්ප්‍රෙමාන් සාම්","meaning":"මම සූදානම්","example":"Zovem se Milan. Živim u Beogradu.","translation":"මගේ නම මිලාන්. මම බෙල්ග්‍රේඩ්වල ජීවත් වෙනවා.","exampleReading":"සොවෙම් සේ මිලාන්. ෂිවිම් උ බෙඔග්‍රාදු."}],"grammarTitle":"ව්‍යාකරණ සමාලෝචනය","grammar":"මෙය A1 පාඩම්වල අවසාන පුහුණුවයි. හඬ අසා තේරුම තෝරන්න, වාක්‍ය ශබ්ද නඟා කියවන්න, පසුව සංවාදය ඔබේම තොරතුරු යොදාගෙන නැවත කියන්න.","grammarTerms":[{"sr":"Kako se zoveš?","reading":"කාකො සේ සොවේෂ්?","si":"ඔයාගේ නම මොකක්ද?"}],"examples":[{"sr":"Kako se zoveš?","reading":"කාකො සේ සොවේෂ්?","si":"ඔයාගේ නම මොකක්ද?"},{"sr":"Zovem se Milan. Živim u Beogradu.","reading":"සොවෙම් සේ මිලාන්. ෂිවිම් උ බෙඔග්‍රාදු.","si":"මගේ නම මිලාන්. මම බෙල්ග්‍රේඩ්වල ජීවත් වෙනවා."},{"sr":"Gde radiš?","reading":"ග්දේ රාදිෂ්?","si":"ඔයා කොහෙද වැඩ කරන්නේ?"}],"dialogue":[{"sr":"Kako se zoveš?","reading":"කාකො සේ සොවේෂ්?","si":"ඔයාගේ නම මොකක්ද?"},{"sr":"Zovem se Milan. Živim u Beogradu.","reading":"සොවෙම් සේ මිලාන්. ෂිවිම් උ බෙඔග්‍රාදු.","si":"මගේ නම මිලාන්. මම බෙල්ග්‍රේඩ්වල ජීවත් වෙනවා."},{"sr":"Gde radiš?","reading":"ග්දේ රාදිෂ්?","si":"ඔයා කොහෙද වැඩ කරන්නේ?"},{"sr":"Radim u restoranu. Učim srpski svaki dan.","reading":"රාදිම් උ රෙස්තොරانو. උචිම් ස්ර්ප්ස්කි ස්වාකි දාන්.","si":"මම අවන්හලක වැඩ කරනවා. මම හැමදාම Serbian ඉගෙනගන්නවා."}],"listeningPractice":{"prompt":"හඬ අසා නිවැරදි අර්ථය තෝරන්න: “Kako se zoveš?”","audio":"Kako se zoveš?","options":["ඔයාගේ නම මොකක්ද?","සවන් දෙන්න","නැවත කියන්න"],"readings":["කාකො සේ සොවේෂ්?","ස්ලූෂායිතෙ","පොනොවිතෙ"],"answer":0,"meaning":"Kako se zoveš? = ඔයාගේ නම මොකක්ද?"},"practice":[{"prompt":"“ප්‍රශ්නය” යන්න?","options":["Pitanje","Razgovor","Odgovor"],"answer":0,"explanation":"Pitanje = ප්‍රශ්නය"},{"prompt":"“පිළිතුර” යන්න?","options":["Odgovor","Pitanje","Razgovor"],"answer":0,"explanation":"Odgovor = පිළිතුර"},{"prompt":"“නිවැරදියි” යන්න?","options":["Tačno","Odgovor","Netačno"],"answer":0,"explanation":"Tačno = නිවැරදියි"},{"prompt":"“සවන් දෙන්න” යන්න?","options":["Slušajte","Tačno","Netačno"],"answer":0,"explanation":"Slušajte = සවන් දෙන්න"}]})
 ];
 export const LESSON_COUNT = lessonFactories.length;
-export function getLesson(index) {
-  if (!Number.isInteger(index) || index < 0 || index >= LESSON_COUNT) return null;
-  return lessonFactories[index]();
-}
-export function forEachLesson(callback) {
-  for (let index = 0; index < LESSON_COUNT; index += 1) callback(lessonFactories[index](), index);
-}
+export function getLesson(index) { if (!Number.isInteger(index) || index < 0 || index >= LESSON_COUNT) return null; return lessonFactories[index](); }
+export function forEachLesson(callback) { for (let index=0; index<LESSON_COUNT; index+=1) callback(lessonFactories[index](),index); }

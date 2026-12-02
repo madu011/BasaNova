@@ -1,4 +1,4 @@
-// Lazy BasaNova lesson data: lesson objects are created only when getLesson(index) is called.
+// Lazy BasaNova Serbian B2 lesson data. One lesson object is created on demand.
 const lessonFactories = [
   () => ({
     "id": "sr-b2-l1",
@@ -9002,10 +9002,5 @@ const lessonFactories = [
   })
 ];
 export const LESSON_COUNT = lessonFactories.length;
-export function getLesson(index) {
-  if (!Number.isInteger(index) || index < 0 || index >= LESSON_COUNT) return null;
-  return lessonFactories[index]();
-}
-export function forEachLesson(callback) {
-  for (let index = 0; index < LESSON_COUNT; index += 1) callback(lessonFactories[index](), index);
-}
+export function getLesson(index) { if (!Number.isInteger(index) || index < 0 || index >= LESSON_COUNT) return null; return lessonFactories[index](); }
+export function forEachLesson(callback) { for (let index=0; index<LESSON_COUNT; index+=1) callback(lessonFactories[index](),index); }

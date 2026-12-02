@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { parse } from "@babel/parser";
 
 const read = path => readFileSync(path, "utf8");
 const app = read("App.js");
@@ -14,6 +15,7 @@ for (const language of languages) {
     const path = `lessonData/${language}${level}.js`;
     assert.ok(existsSync(path), `Missing lazy lesson module: ${path}`);
     const source = read(path);
+    assert.doesNotThrow(() => parse(source, { sourceType: "module" }), `${path} must contain valid JavaScript syntax`);
     const factories = (source.match(/\(\)\s*=>\s*\(\{/g) || []).length;
     assert.equal(factories, 50, `${path} must define 50 lazy lesson factories`);
     assert.match(source, /export const LESSON_COUNT = lessonFactories\.length/);

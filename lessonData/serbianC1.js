@@ -1,4 +1,4 @@
-// Lazy BasaNova C1 lesson data. Only the requested lesson object is created.
+// Lazy BasaNova Serbian C1 lesson data. One lesson object is created on demand.
 const lessonFactories = [
   () => ({
     "id": "sr-c1-l1",
