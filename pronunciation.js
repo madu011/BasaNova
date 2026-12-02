@@ -189,7 +189,7 @@ const ENGLISH_WORDS = {
   transformation:"ට්‍රාන්ස්ෆර්මේෂන්", uncertainty:"අන්සර්ටන්ටි",
   untranslatability:"අන්ස්ට්‍රාන්ස්ලටබිලිටි",
   verification:"වෙරිෆිකේෂන්", vulnerability:"වල්නරබිලිටි",
-  well-being:"වෙල් බීඉං", withdrawal:"විත්ඩ්‍රෝවල්",
+  "well-being":"වෙල් බීඉං", withdrawal:"විත්ඩ්‍රෝවල්",
   witticism:"විටිසිසම්", zoning:"සෝනින්"
 };
 function usableReading(value){
