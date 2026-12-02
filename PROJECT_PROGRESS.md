@@ -259,3 +259,10 @@
 - QA findings were corrected during this session: old 5-lesson batch assertions changed to 3; bottom-nav accessibility/style assertions changed to match the fixed-size icon layout; lesson pager assertions became whitespace-tolerant; finish-page completion check now inspects `LessonPager`; Book retry JSX missing close brace was fixed.
 - Latest observed run `46942860435` failed on the earlier pre-fix App.js snapshot (JSX parse error in the Book retry fragment). The fix is now committed. No current-head QA pass, APK artifact or `v0.2.2` release has yet been confirmed.
 - Keep the canonical overall implementation baseline at **90%**; this is not a release-readiness score. Release QA, APK generation and physical-device verification are separate, pending gates.
+
+
+## 2026-12-02 — final JSX fix and release-gate status
+- Fixed the actual App.js parse defect found by CI: the Book loading retry JSX fragment was missing its closing expression brace. Commit: `5fef9325853379d1d9ade8c2118e447d4eb8eed1`.
+- The one-time QA/release workflow now also runs lesson-page/navigation regression QA and publishes a versioned GitHub Release asset after a successful standalone APK build. Workflow commit: `44a38d5588e03a0cdc682f53bc058d5d0dead728`.
+- The latest observed parser failure run `46943246851` checked a commit before the Book JSX correction; no completed CI run or APK artifact for the latest source has been observed yet.
+- Current implementation target remains version `0.2.2` / Android `versionCode 5`. QA, APK release and physical-device verification remain pending; keep implementation baseline at **90%** until verified work justifies a change.
