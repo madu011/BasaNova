@@ -238,3 +238,15 @@
 - The earlier green CI run at `fb9bc3bcc92fa2fb1fea7a023ac8f79764d63d6e` predates this follow-up and does not verify this commit.
 
 - Translator follow-up commit: `88267e699a10590e8512922eae7f9351ad4cb2b6`. Switching Sinhala/Serbian direction cancels the in-flight request; a real 15-second timeout now shows a retry message. QA assertions cover both cases.
+
+
+## 2026-12-02 — paged lessons, navigation polish and versioned app updates
+- Fixed the Home render crash caused by the undefined mission icon array.
+- Stabilized the empty words dependency used when no language is selected.
+- Added recoverable Book loading with short batches, cancellation guards and a retry path.
+- Replaced the default long lesson view with a reusable page-by-page viewer for Serbian and English A1–C2 lessons. Vocabulary is presented in threes, examples/dialogue in twos, listening and every practice question each have their own page. Numbered step controls, Back/Next and a completion gate let the learner revisit previous sections without losing saved answers.
+- Collapsed the study guide by default. Legacy reference and revision/exam content remains available through an optional extra-material section.
+- Equalized bottom navigation icon containers, font sizes, label line heights, touch areas and selected markers.
+- Added GitHub Release version checking and APK download from Home. Added an automatic QA → standalone APK → versioned GitHub Release pipeline.
+- Version target: `0.2.2`, Android `versionCode 5`.
+- Current source QA/build run `46941583088` was in progress at the last check. This is not yet a verified QA pass or built APK; install/update flow still needs a real Android device test.
