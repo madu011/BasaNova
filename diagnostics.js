@@ -11,9 +11,9 @@ let writeQueue=Promise.resolve();
 
 function cleanText(value,limit=1800){
   return String(value??"")
-    .replace(/Bearer\\s+[A-Za-z0-9._~+/-]+=*/gi,"Bearer [redacted]")
-    .replace(/((?:password|passwd|token|authorization|api[_-]?key|secret|refresh[_-]?token|access[_-]?token)\\s*[:=]\\s*)[^\\s,;]+/gi,"$1[redacted]")
-    .replace(/\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b/g,"[redacted-token]")
+    .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi,"Bearer [redacted]")
+    .replace(/((?:password|passwd|token|authorization|api[_-]?key|secret|refresh[_-]?token|access[_-]?token)\s*[:=]\s*)[^\s,;]+/gi,"$1[redacted]")
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,"[redacted-token]")
     .slice(0,limit);
 }
 export function setDiagnosticContext(context={}){
@@ -66,7 +66,7 @@ export function buildIssueReport({type="bug",details="",steps="",expected="",act
     "Message: "+cleanText(event.message,1000),
     event.stack?"Stack: "+cleanText(event.stack,1400):"",
     "Screen: "+cleanText(event.screen,80)
-  ].filter(Boolean).join("\\n")).join("\\n\\n")||"No saved error events.";
+  ].filter(Boolean).join("\n")).join("\n\n")||"No saved error events.";
   return [
     "BasaNova — "+(labels[type]||"Bug report"),
     "App version: "+cleanText(appVersion,40),
@@ -79,7 +79,7 @@ export function buildIssueReport({type="bug",details="",steps="",expected="",act
     "Actual result:",cleanText(actual||"Not provided.",900),"",
     "Recent diagnostic events (stored on this device):",recent,"",
     "Privacy: Shared only after the user chooses a sharing app. Nothing is uploaded automatically."
-  ].join("\\n");
+  ].join("\n");
 }
 export class AppErrorBoundary extends React.Component{
   constructor(props){super(props);this.state={error:null};}

@@ -89,8 +89,8 @@ function transliterateSerbianWord(value) {
   return result;
 }
 function transliterateSerbianPhrase(text){
-  return String(text||"").split(/([\\s,.;:!?()[\\]…]+)/u).map(part=>{
-    if(!part||/^[\\s,.;:!?()[\\]…]+$/u.test(part))return part;
+  return String(text||"").split(/([\s,.;:!?()[\]…]+)/u).map(part=>{
+    if(!part||/^[\s,.;:!?()[\]…]+$/u.test(part))return part;
     const key=part.toLocaleLowerCase("sr").normalize("NFC");
     return SERBIAN_WORDS[key]||transliterateSerbianWord(part);
   }).join("");
@@ -193,13 +193,13 @@ const ENGLISH_WORDS = {
   witticism:"විටිසිසම්", zoning:"සෝනින්"
 };
 function usableReading(value){
-  if(typeof value!=="string"||!/[\\u0D80-\\u0DFF]/u.test(value)||/[A-Za-zČĆĐŠŽčćđšž]/u.test(value))return false;
+  if(typeof value!=="string"||!/[\u0D80-\u0DFF]/u.test(value)||/[A-Za-zČĆĐŠŽčćđšž]/u.test(value))return false;
   return (value.match(/[ක-ෆ]්[අඑඔඋඉ]/gu)||[]).length<2;
 }
 function englishFallback(text){
   const source=String(text||"").toLowerCase();
-  return source.split(/([\\s,.;:!?()[\\]…]+)/u).map(part=>{
-    if(!part||/^[\\s,.;:!?()[\\]…]+$/u.test(part))return part;
+  return source.split(/([\s,.;:!?()[\]…]+)/u).map(part=>{
+    if(!part||/^[\s,.;:!?()[\]…]+$/u.test(part))return part;
     const key=part.replace(/’/g,"'");
     if(ENGLISH_WORDS[key])return ENGLISH_WORDS[key];
     const groups=[
