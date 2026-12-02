@@ -250,3 +250,12 @@
 - Added GitHub Release version checking and APK download from Home. Added an automatic QA → standalone APK → versioned GitHub Release pipeline.
 - Version target: `0.2.2`, Android `versionCode 5`.
 - Current source QA/build run `46941583088` was in progress at the last check. This is not yet a verified QA pass or built APK; install/update flow still needs a real Android device test.
+
+
+## 2026-12-02 — latest verification checkpoint (main: 3eaa85d6d6425d0832216420c20ee86551695fcd)
+- Implementation changes committed: Home mission icon crash fix, stable language-reset dependency, Book loading batching/cancellation/error retry, bottom navigation alignment, stepwise LessonPager for all CEFR lesson tracks, one-page-per-practice-question flow and GitHub Release version checker/publisher.
+- Existing lesson progress/answer keys are reused. Optional legacy revision/exam/reference content remains available behind a collapsed extra-material toggle.
+- Current target version: Expo/package `0.2.2`, Android `versionCode 5`.
+- QA findings were corrected during this session: old 5-lesson batch assertions changed to 3; bottom-nav accessibility/style assertions changed to match the fixed-size icon layout; lesson pager assertions became whitespace-tolerant; finish-page completion check now inspects `LessonPager`; Book retry JSX missing close brace was fixed.
+- Latest observed run `46942860435` failed on the earlier pre-fix App.js snapshot (JSX parse error in the Book retry fragment). The fix is now committed. No current-head QA pass, APK artifact or `v0.2.2` release has yet been confirmed.
+- Keep the canonical overall implementation baseline at **90%**; this is not a release-readiness score. Release QA, APK generation and physical-device verification are separate, pending gates.
