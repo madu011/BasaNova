@@ -80,8 +80,10 @@ Created by **Madhuranga Yasanath**.
 
 ## Automated validation and Android build
 
-GitHub Actions is manual-only. Start the workflow to run content QA; the Android **debug APK** job is opt-in through the `build_android_apk` workflow input and runs only after QA succeeds. Normal source pushes never consume Actions runs or start an APK build. CI generates a temporary npm lockfile and does not commit it. The APK artifact is named `basanova-android-debug-apk` and is retained for 14 days.
+App source and lesson-data changes pushed to `main` run QA, build a standalone APK and publish a versioned public GitHub Release. The Home screen checks the latest release and offers the matching APK download when a newer version is available. Android installation still requires the learner's confirmation in the system installer.
 
-A successful CI build proves APK assembly, not physical-device validation. Install and test the APK on Android before calling the release fully verified. A Play Store production release would need a separately managed production signing key; it is not part of this free testing build.
+## Step-by-step lessons
 
-See [BUILD.md](./BUILD.md) for instructions.
+The Learn screen shows a short section at a time rather than one long scrolling lesson. Vocabulary, grammar, examples, dialogue, listening and practice questions use separate pages, with back/next controls and a progress indicator. Previously answered questions remain saved while moving between pages.
+
+See [BUILD.md](./BUILD.md) for release and installation details.
