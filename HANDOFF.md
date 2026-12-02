@@ -76,3 +76,11 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - Commits: `0f866acd7e1d4af1447cd51a1cce827fe9a8f46c` (manual QA/build workflow), `ccd47b34f0c79938bcbe41e76bf18e9ef2418d91` (one-time workflow, triggers the validation/build run), `930f3a1ca65254750a0e633a02ada26758956299` (build documentation).
 - GitHub Actions run [46312443129](https://github.com/madu011/BasaNova/actions/runs/46312443129) started on `ccd47b34f0c79938bcbe41e76bf18e9ef2418d91`. At handoff, content QA was still running; no Release APK or bundle/signature verification has yet been confirmed.
 - Physical-device verification remains required: install the new APK (uninstall the older debug build first if Android reports a signing conflict), turn Metro off, launch BasaNova, and smoke-test lessons, navigation, local progress and speech.
+
+
+## 2026-12-02 — language selection and launcher icon follow-up
+- Latest app commit: `08f6da91dc11a9593a3d2e875237c7f0d0650e21`. Deferred full vocabulary indexing until Vocabulary opens and the 600-lesson progress scan until Progress opens, reducing unnecessary work immediately after choosing Serbian or English.
+- Latest QA assertion commit: `69deae615ecd11ed2420e8a84e36011e73db1e60`. Added source regression checks for lazy loading and language-card navigation.
+- These checks have not yet been executed. Next: run the manual QA workflow with APK build disabled; fix any failures; then run the release APK workflow only after QA passes and the icon asset is committed.
+- Launcher icon remains incomplete: `app.json` has no icon/adaptiveIcon entries and no committed icon asset exists. The generated visual still needs to be added as repository PNG assets before Expo prebuild.
+- Device-level tap test remains required for both language cards, vocabulary, progress, lessons, speech and persistence. Do not report the app as fully fixed until that is done.
