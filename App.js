@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo, useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity as NativeTouchableOpacity, ScrollView, StyleSheet, StatusBar, TextInput, AppState, Linking, Share } from "react-native";
+import { View, Text, TouchableOpacity as NativeTouchableOpacity, ScrollView, StyleSheet, StatusBar, TextInput, AppState, Linking, Share, Platform } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as Speech from "expo-speech";
 import * as Clipboard from "expo-clipboard";
@@ -7,7 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import appConfig from "./app.json";
 import LessonPager from "./LessonPager";
 import { pronounceForCourse } from "./pronunciation";
-import { AppErrorBoundary, buildIssueReport, clearDiagnosticEvents, getDiagnosticEvents, installGlobalErrorCapture, recordDiagnosticEvent, setDiagnosticContext } from "./diagnostics";
+import { buildIssueReport, sanitizeDiagnosticText } from "./diagnostics";
 import { COURSE_LEVELS, LESSON_METHOD } from "./curriculum";
 import { getCourseLesson, getCourseLessonCount, forEachCourseLesson } from "./lessonRegistry";
 import { SERBIAN_A1_LISTENING, SERBIAN_A1_MIXED_REVISION } from "./serbianRevision";
@@ -474,6 +474,88 @@ const speak=(text,lang)=>{
  Speech.speak(phrase,{language:lang==="Serbian"?"sr-RS":"en-US",rate:0.82});
 };
 function Action({children,onPress,secondary=false}){const {styles:s,colors:C}=useContext(ThemeContext);return <TouchableOpacity accessibilityRole="button" accessibilityLabel={typeof children==="string"?children:undefined} onPress={onPress} style={[s.action,secondary&&s.secondary]}><Text style={[s.actionText,secondary&&{color:C.teal}]}>{children}</Text></TouchableOpacity>;}
+const DIAGNOSTICS_EVENTS_KEY="basanova-diagnostic-events-v1";
+const DIAGNOSTICS_CONTEXT_KEY="basanova-diagnostic-context-v1";
+let activeDiagnosticContext={};
+let diagnosticWriteQueue=Promise.resolve();
+let diagnosticHandlerInstalled=false;
+function setDiagnosticContext(context={}){
+ activeDiagnosticContext={...activeDiagnosticContext,...context,updatedAt:new Date().toISOString()};
+ diagnosticWriteQueue=diagnosticWriteQueue.catch(()=>{}).then(()=>AsyncStorage.setItem(DIAGNOSTICS_CONTEXT_KEY,JSON.stringify(activeDiagnosticContext))).catch(()=>{});
+}
+async function recordDiagnosticEvent(type,error,extra={}){
+ const entry={
+  id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  at:new Date().toISOString(),
+  type:sanitizeDiagnosticText(type,80),
+  message:sanitizeDiagnosticText(error?.message||error||"Unknown error",1200),
+  stack:sanitizeDiagnosticText(error?.stack||extra.stack||"",1800),
+  screen:sanitizeDiagnosticText(activeDiagnosticContext.screen||"unknown",80),
+  language:sanitizeDiagnosticText(activeDiagnosticContext.language||"",40),
+  extra:sanitizeDiagnosticText(JSON.stringify(extra.safe||{}),400)
+ };
+ diagnosticWriteQueue=diagnosticWriteQueue.catch(()=>{}).then(async()=>{
+  const raw=await AsyncStorage.getItem(DIAGNOSTICS_EVENTS_KEY);
+  const old=raw?JSON.parse(raw):[];
+  await AsyncStorage.setItem(DIAGNOSTICS_EVENTS_KEY,JSON.stringify([...(Array.isArray(old)?old:[]),entry].slice(-12)));
+ }).catch(()=>{});
+ return diagnosticWriteQueue;
+}
+async function getDiagnosticEvents(){
+ try{
+  await diagnosticWriteQueue;
+  const [raw,contextRaw]=await Promise.all([AsyncStorage.getItem(DIAGNOSTICS_EVENTS_KEY),AsyncStorage.getItem(DIAGNOSTICS_CONTEXT_KEY)]);
+  const events=raw?JSON.parse(raw):[];
+  const savedContext=contextRaw?JSON.parse(contextRaw):{};
+  return {events:Array.isArray(events)?events.slice(-12):[],context:{...savedContext,...activeDiagnosticContext}};
+ }catch{return {events:[],context:activeDiagnosticContext};}
+}
+async function clearDiagnosticEvents(){
+ try{await AsyncStorage.removeItem(DIAGNOSTICS_EVENTS_KEY);}catch{}
+}
+function installGlobalErrorCapture(){
+ if(diagnosticHandlerInstalled)return;
+ const errorUtils=globalThis.ErrorUtils||global.ErrorUtils;
+ if(!errorUtils?.getGlobalHandler||!errorUtils?.setGlobalHandler)return;
+ const previous=errorUtils.getGlobalHandler();
+ errorUtils.setGlobalHandler((error,isFatal)=>{
+  recordDiagnosticEvent(isFatal?"fatal-js-error":"unhandled-js-error",error,{safe:{fatal:Boolean(isFatal)}});
+  if(typeof previous==="function")previous(error,isFatal);
+ });
+ diagnosticHandlerInstalled=true;
+}
+class AppErrorBoundary extends React.Component{
+ constructor(props){super(props);this.state={error:null};}
+ static getDerivedStateFromError(error){return {error};}
+ componentDidCatch(error,info){
+  recordDiagnosticEvent("render-crash",error,{safe:{componentStack:sanitizeDiagnosticText(info?.componentStack,1000)}});
+ }
+ shareCrash=async()=>{
+  try{
+   const {events,context}=await getDiagnosticEvents();
+   const message=buildIssueReport({
+    type:"crash",details:sanitizeDiagnosticText(this.state.error?.message||"A screen crashed while rendering.",1000),
+    appVersion:this.props.appVersion,language:context.language,context,events,
+    platform:Platform.OS,platformVersion:Platform.Version
+   });
+   await Share.share({title:"BasaNova crash report",message});
+  }catch{}
+ };
+ render(){
+  if(!this.state.error)return this.props.children;
+  return <View style={{flex:1,backgroundColor:"#071426",justifyContent:"center",padding:24}}>
+   <Text style={{color:"#FFFFFF",fontSize:24,fontWeight:"900",textAlign:"center"}}>BasaNova නැවත ආරම්භ කරන්න</Text>
+   <Text style={{color:"#B8C6D9",fontSize:14,lineHeight:22,marginTop:12,textAlign:"center"}}>තිරයක් පෙන්වීමේදී දෝෂයක් ඇති වුණා. Crash report එක share කරලා app එක නැවත උත්සාහ කරන්න පුළුවන්.</Text>
+   <TouchableOpacity onPress={this.shareCrash} style={{backgroundColor:"#4AD7C8",padding:15,borderRadius:12,marginTop:24,alignItems:"center"}}>
+    <Text style={{color:"#071426",fontWeight:"900"}}>🐞 Crash Report Share කරන්න</Text>
+   </TouchableOpacity>
+   <TouchableOpacity onPress={()=>this.setState({error:null})} style={{borderWidth:1,borderColor:"#38516E",padding:15,borderRadius:12,marginTop:12,alignItems:"center"}}>
+    <Text style={{color:"#FFFFFF",fontWeight:"800"}}>නැවත උත්සාහ කරන්න</Text>
+   </TouchableOpacity>
+  </View>;
+ }
+}
+
 function AppCore(){
  const [theme,setTheme]=useState("dark");
  const C=PALETTES[theme];
