@@ -1,5 +1,5 @@
 name: BasaNova QA and standalone Android release build
-# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after updating stale language-switch regression assertion.
+# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after synchronizing the deferred progress memo dependency regression check.
 # This one-time workflow runs when this workflow file changes on main.
 
 on:
