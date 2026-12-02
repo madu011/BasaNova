@@ -1,6 +1,5 @@
 name: BasaNova QA and standalone Android release build
-# Final verification run: QA first, then build the standalone APK only if QA passes. Retry after balancing the C2 fragment closing tags found by Metro bundling.
-# This one-time workflow runs when this workflow file changes on main.
+# Current full verification workflow. It runs when this workflow definition changes on main.
 
 on:
   push:
@@ -35,10 +34,14 @@ jobs:
         run: npx expo install --check
       - name: Run content and regression QA
         run: npm run qa:content
+      - name: Verify paged lessons, Book recovery, navigation and update flow
+        run: npm run qa:lesson-loading
 
   android-standalone-apk:
-    name: Build and verify standalone Android APK
+    name: Build and publish standalone Android APK
     needs: content-qa
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -77,10 +80,27 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
-      - name: Upload standalone APK
+      - name: Prepare versioned APK filename
+        id: apk
+        run: |
+          VERSION="$(node -p "require('./app.json').expo.version")"
+          APK_NAME="BasaNova-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "android/app/build/outputs/apk/release/${APK_NAME}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Upload standalone APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: basanova-android-standalone-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
           if-no-files-found: error
           retention-days: 14
+      - name: Publish GitHub Release for in-app updates
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          name: BasaNova v${{ steps.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          make_latest: true
+          files: android/app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
