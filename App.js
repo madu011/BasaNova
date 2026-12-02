@@ -1088,6 +1088,7 @@ export default function App(){
      </View>})}
      {c1ExamSubmitted?<><Text style={s.cardTitle}>ලකුණු: {(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===q.answer).length}/20 · {Math.round((language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===q.answer).length/20*100)}%</Text><Text style={s.sub}>{(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).filter((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===q.answer).length>=14?"🎉 70% ඉලක්කය සම්පූර්ණයි!":"තව පුහුණු වී නැවත උත්සාහ කරන්න."}</Text><TouchableOpacity onPress={()=>{setLessonAnswers(v=>{const n={...v};for(let i=0;i<20;i++)delete n["c1-final-"+language+"-"+i];return n;});setC1ExamSubmitted(false);}} style={s.action}><Text style={s.actionText}>🔄 නැවත පරීක්ෂණය කරන්න</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>setC1ExamSubmitted(true)} disabled={(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).some((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===undefined)} style={[s.action,(language==="Serbian"?SERBIAN_C1_FINAL_EXAM:ENGLISH_C1_FINAL_EXAM).some((q,qi)=>lessonAnswers["c1-final-"+language+"-"+qi]===undefined)&&{opacity:0.45}]}><Text style={s.actionText}>පිළිතුරු සියල්ල පරීක්ෂා කරන්න</Text></TouchableOpacity>}
     </View>
+    </View>
    </>)}
     {activeCourseLevel==="C2"&&(<>
     <View style={s.panel}>
