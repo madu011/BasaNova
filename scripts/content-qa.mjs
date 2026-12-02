@@ -268,20 +268,20 @@ assert.match(restoreEffect, /finally\{if\(active\)setStorageReady\(true\);\}/u,
 const persistenceEffect = appSource.slice(restoreEffectEnd, appSource.indexOf('const words=language?', restoreEffectEnd));
 assert.match(persistenceEffect, /if\(!storageReady\)return/u,
   "Initial empty state must never overwrite saved progress before restore completes");
-assert.match(persistenceEffect, /schemaVersion:2/u,
-  "Persisted progress must retain an explicit schema version");
+assert.match(persistenceEffect, /schemaVersion:3/u,
+  "Persisted progress must retain an explicit schema version after placement and lesson-position state was added");
 assert.match(persistenceEffect, /storageWriteQueue\.current=storageWriteQueue\.current\.catch\(\(\)=>\{\}\)\.then\(\(\)=>AsyncStorage\.setItem/u,
   "AsyncStorage writes must be serialized to prevent stale writes overtaking newer progress");
 assert.match(persistenceEffect, /missionDate:missionDateRef\.current/u,
   "Daily mission progress must persist its local calendar date");
 assert.match(restoreEffect, /saved\.missionDate===missionDateRef\.current\?cleanMissionIndexes\(saved\.missionDone\):\[\]/u,
   "Daily mission completion must restore only for the current local date");
-assert.match(persistenceEffect, /\[storageReady,theme,lessonAnswers,lessonChecked,missionDone,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted\]/u,
+assert.match(persistenceEffect, /\[storageReady,theme,lessonAnswers,lessonChecked,missionDone,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted,placementComplete,activeCourseLevel,activeLessonIndex\]/u,
   "Every persisted learner state field must participate in the save effect dependencies");
 
 // Guard key App.js integrations that are easy to regress without changing lesson data.
-assert.match(appSource, /Object\.values\(COURSE_LESSONS\[language\]\)\.flat\(\)/u,
-  "Vocabulary library must aggregate lesson vocabulary from every CEFR level");
+assert.match(appSource, /forEachCourseLesson\(language,level,lesson=>/u,
+  "Vocabulary library must aggregate vocabulary through the lazy course data provider");
 assert.match(appSource, /visibleVocabulary\s*=\s*filteredVocabulary\.slice\(0,\s*vocabDisplayLimit\)/u,
   "Vocabulary library must render a bounded batch of filtered results");
 assert.ok((appSource.match(/↻ නැවත උත්සාහ කරන්න/gu) ?? []).length >= 20,
@@ -362,8 +362,8 @@ assert.match(appSource, /const activeFavoriteWords=language\?\(favoriteWords\[la
   "Vocabulary favourites must be selected from the active language only");
 assert.match(appSource, /const toggleFavorite=word=>\{if\(!language\)return;setFavoriteWords\(items=>\(\{\.\.\.items,\[language\]:/u,
   "Favourite toggles must update only the active language list");
-assert.match(appSource, /const choose=lang=>\{setLanguage\(lang\);setActiveCourseLevel\("A1"\);setIndex\(0\);setTab\("home"\);setVocabSearch\("?"\);setVocabLetter\("ALL"\);setVocabDisplayLimit\(60\);setShowFavoritesOnly\(false\);setExpandedLessonId\(\(lang==="Serbian"\?SERBIAN_A1_LESSONS:ENGLISH_A1_LESSONS\)\[0\]\?\.id\|\|null\);setDialogIndex\(0\);setLineIndex\(0\);setShowSlang\(false\);\}/u,
-  "Switching courses must reset language-specific filters, lesson expansion and dialogue state");
+assert.ok(appSource.includes('const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setActiveLessonIndex(0);setIndex(0);setTab("learn");setPlacementComplete(false);setPlacementStep("choose");setPlacementLevel("A1");setPlacementAnswers({});setPlacementResult(null);setVocabSearch("")'),
+  "Switching courses must reset lesson position, enter placement and clear language-specific filters");
 
 assert.match(appSource, /response\.ok\)throw new Error/u,
   "Translator must handle non-success HTTP responses");
