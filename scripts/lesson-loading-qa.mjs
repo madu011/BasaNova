@@ -4,6 +4,8 @@ import { parse } from "@babel/parser";
 
 const read = path => readFileSync(path, "utf8");
 const app = read("App.js");
+assert.doesNotThrow(() => parse(app, { sourceType: "module", plugins: ["jsx"] }),
+  "App.js must parse as valid React Native JSX");
 const registry = read("lessonRegistry.js");
 const config = JSON.parse(read("app.json")).expo;
 
@@ -43,11 +45,13 @@ assert.match(app, /const currentLessonComplete=/);
 assert.match(app, /disabled=\{!currentLessonComplete\}/);
 assert.match(app, /completePlacement/);
 assert.match(app, /setTab\("learn"\)/);
-assert.match(app, /forEachCourseLesson\(language,level/);
+assert.match(app, /getCourseLesson\(language,vocabLevel,lessonIndex\)/);
+assert.match(app, /const batchEnd=Math\.min\(totalLessons,lessonIndex\+5\)/);
+assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return/);
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.android.versionCode, 3, "Android versionCode should be incremented");
+assert.equal(config.android.versionCode, 4, "Android versionCode must be incremented for the updated icon and navigation fix");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
 
 console.log("PASS: 600 lazy lesson factories, one-lesson rendering, placement/progression, and Expo icon configuration.");

@@ -1,9 +1,6 @@
 name: BasaNova QA and standalone Android APK
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       build_android_apk:
@@ -45,7 +42,7 @@ jobs:
   android-standalone-apk:
     name: Build and verify standalone Android APK
     needs: content-qa
-    if: ${{ github.event_name == 'push' || inputs.build_android_apk == true }}
+    if: ${{ inputs.build_android_apk == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
