@@ -84,3 +84,11 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - These checks have not yet been executed. Next: run the manual QA workflow with APK build disabled; fix any failures; then run the release APK workflow only after QA passes and the icon asset is committed.
 - Launcher icon remains incomplete: `app.json` has no icon/adaptiveIcon entries and no committed icon asset exists. The generated visual still needs to be added as repository PNG assets before Expo prebuild.
 - Device-level tap test remains required for both language cards, vocabulary, progress, lessons, speech and persistence. Do not report the app as fully fixed until that is done.
+
+## 2026-12-02 — latest verified release checkpoint
+- Current tested source commit: `fb9bc3bcc92fa2fb1fea7a023ac8f79764d63d6e`.
+- GitHub Actions run `46807980381` completed successfully. Content QA, Expo dependency compatibility, Expo prebuild, Release APK build, embedded JS bundle check, APK signature check and artifact upload all PASS.
+- Artifact `basanova-android-standalone-apk` ID `15570310761`, expires 2026-12-16. Extracted APK size 58 MB; SHA-256 `e653810e3f37d6d2400a70146dfb307da65fe28ce5f52e4fd0a740388f7d15aa`.
+- App performance fix: Learn screen now mounts one selected CEFR level at a time; switching languages resets to A1 without changing saved lesson/progress IDs. JSX corrections were verified by the successful release bundle.
+- Remaining external checks: install/launch and smoke test on a real Android device. The requested app icon is not yet configured in `app.json` or committed under `assets/`; do not claim launcher-icon integration.
+- Keep the 90% implementation baseline. CI release gate is green; device and icon tasks are separate and outstanding.
