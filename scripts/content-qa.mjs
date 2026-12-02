@@ -438,11 +438,11 @@ assert.match(appSource, /disabled&&\{opacity:0\.45\}/u,
   "Disabled touch controls must have a visible disabled appearance");
 
 // Navigation accessibility and compact-screen usability.
-assert.match(appSource, /accessibilityRole="button" accessibilityLabel=\{label\} accessibilityState=\{\{selected:tab===id\}\} onPress=\{\(\)=>setTab\(id\)\}/u,
+assert.match(appSource, /accessibilityRole="button" accessibilityLabel=\{label\} accessibilityState=\{\{selected:tab===id\}\} onPress=\{\(\)=>\{/u,
   "Bottom navigation must expose a screen-reader label and selected state for every tab");
-assert.match(appSource, /navItem:\{flex:1,minWidth:0,minHeight:52,[^}]*paddingVertical:6\}/u,
+assert.match(appSource, /navItem:\{flex:1,minWidth:0,minHeight:62,/u,
   "Bottom navigation touch targets must have a minimum 52-point height");
-assert.match(appSource, /navLabel:\{fontSize:10,/u,
+assert.match(appSource, /navIconBox:\{width:28,height:26,/u,\n  "Bottom navigation glyphs must align inside equal icon boxes");\nassert.match(appSource, /navIcon:\{fontSize:18,lineHeight:22,/u,\n  "Bottom navigation glyphs must use a consistent font size and line height");\nassert.match(appSource, /navLabel:\{fontSize:9,lineHeight:12,minHeight:22,/u,
   "Bottom navigation labels must remain readable on small screens");
 
 // Navigation contract: the seven visible tabs must be unique, have matching
