@@ -199,3 +199,13 @@
 - Commits: `0f866acd7e1d4af1447cd51a1cce827fe9a8f46c`, `ccd47b34f0c79938bcbe41e76bf18e9ef2418d91`, `930f3a1ca65254750a0e633a02ada26758956299`.
 - Validation run [46312443129](https://github.com/madu011/BasaNova/actions/runs/46312443129) is in progress. Do not claim a successful APK until Release assembly, embedded-bundle check, signature check and artifact upload all pass.
 - Android physical-device launch with Metro stopped remains pending. Implementation baseline remains 90%; release verification is tracked separately.
+
+
+## 2026-12-02 — language-selection responsiveness audit
+- Reviewed the reported Android home-screen screenshot and traced the language-card handler in `App.js`. Both cards call the same `choose("Serbian"|"English")` path and correctly target the course home tab.
+- Found avoidable heavy synchronous work on first selection: the app eagerly built/deduplicated/sorted the full vocabulary index and scanned lesson completion across the full 600-lesson curriculum even while the learner was on Home.
+- Changed both computations to run only when their respective Vocabulary or Progress tab is opened. Added static regression assertions to `scripts/content-qa.mjs` for the deferred computations and language selection route.
+- Commits: app `08f6da91dc11a9593a3d2e875237c7f0d0650e21`; QA assertions `69deae615ecd11ed2420e8a84e36011e73db1e60`.
+- Source edits are committed. Automated QA, Expo validation, APK build and Android device launch have **not** been run for these latest commits; no runtime fix is claimed as verified yet.
+- Icon audit: `app.json` currently has no `icon` or Android `adaptiveIcon` configuration, and `assets/icon.png` / `assets/adaptive-icon.png` are absent. The approved visual has been generated and resized locally, but the PNG has not yet been committed to the repository. Do not claim the installed launcher icon is fixed until the actual image asset and Expo config are committed and a new Release APK is verified.
+- The previously verified standalone APK (workflow run `46312443129`) predates these commits and does not contain these latest changes.
