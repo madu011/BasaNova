@@ -44,7 +44,7 @@ assert.ok((app.match(/activeCourseLessons\.map/g) || []).length >= 6,
   "Lesson views should render from the single active lesson only");
 assert.match(app, /getCourseLesson\(language,activeCourseLevel,activeLessonIndex\)/);
 assert.match(app, /const currentLessonComplete=/);
-assert.match(app, /disabled=\{!currentLessonComplete\}/);
+assert.match(pager, /disabled=\{!complete\}/, "The lesson finish page must stay locked until all required answers are correct");
 assert.match(app, /completePlacement/);
 assert.match(app, /setTab\("learn"\)/);
 assert.match(app, /getCourseLesson\(language,vocabLevel,lessonIndex\)/);
