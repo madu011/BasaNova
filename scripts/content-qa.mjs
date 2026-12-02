@@ -19,11 +19,11 @@ assert.match(appSource, /if\(!language\|\|tab!=="progress"\)return \[\];/u,
   "Full course progress must be deferred until the Progress tab is opened");
 assert.match(appSource, /if\(!language\|\|tab!=="vocabulary"\)return \[\];/u,
   "Full vocabulary indexing must be deferred until the Vocabulary tab is opened");
-assert.match(appSource, /const choose=lang=>\\{setLanguage\\(lang\\);setActiveCourseLevel\\("A1"\\);setIndex\\(0\\);setTab\\("home"\\)/u,
+assert.ok(appSource.includes('const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setIndex(0);setTab("home")'),
   "Language selection must enter the course home screen and reset the course level");
-assert.match(appSource, /const \\[activeCourseLevel,setActiveCourseLevel\\]=useState\\("A1"\\)/u,
+assert.ok(appSource.includes('const [activeCourseLevel,setActiveCourseLevel]=useState("A1")'),
   "Course level selection must have a stable A1 default");
-assert.match(appSource, /\["A1","A2","B1","B2","C1","C2"\]\.map\(level/u,
+assert.ok(appSource.includes('["A1","A2","B1","B2","C1","C2"].map(level'),
   "Learners must be able to select all six CEFR levels");
 for (const level of ["A1","A2","B1","B2","C1","C2"]) {
   assert.ok(appSource.includes(`activeCourseLevel==="${level}"&&(`),
