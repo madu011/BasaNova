@@ -4,6 +4,8 @@ import { parse } from "@babel/parser";
 
 const read = path => readFileSync(path, "utf8");
 const app = read("App.js");
+const pager = read("LessonPager.js");
+assert.doesNotThrow(() => parse(pager, { sourceType: "module", plugins: ["jsx"] }), "LessonPager.js must parse as valid React Native JSX");
 assert.doesNotThrow(() => parse(app, { sourceType: "module", plugins: ["jsx"] }),
   "App.js must parse as valid React Native JSX");
 const registry = read("lessonRegistry.js");
@@ -46,12 +48,31 @@ assert.match(app, /disabled=\{!currentLessonComplete\}/);
 assert.match(app, /completePlacement/);
 assert.match(app, /setTab\("learn"\)/);
 assert.match(app, /getCourseLesson\(language,vocabLevel,lessonIndex\)/);
-assert.match(app, /const batchEnd=Math\.min\(totalLessons,lessonIndex\+5\)/);
+assert.match(app, /import LessonPager from "\.\/LessonPager"/, "App must use the shared step-by-step lesson viewer");
+assert.match(app, /<LessonPager/, "Every CEFR level must render through the page-based lesson viewer");
+assert.match(app, /showCourseExtras/, "Optional reference and revision sections must remain available");
+assert.match(app, /currentLessonPracticeComplete=!activeLesson\?\.practice\?\.length\|\|/, "Lessons without practice questions must still be completable");
+assert.match(pager, /addGroups\("vocabulary",lesson\.vocabulary,3\)/, "Vocabulary must be split into short pages");
+assert.match(pager, /addGroups\("examples",lesson\.examples,2\)/, "Examples must be split into short pages");
+assert.match(pager, /addGroups\("dialogue",lesson\.dialogue,2\)/, "Dialogues must be split into short pages");
+assert.match(pager, /type:"practice",questionIndex/, "Every practice question must have its own page");
+assert.match(pager, /setPageIndex\(index\)/, "Learners must be able to jump back to a previous lesson section");
+assert.match(pager, /ඊළඟට →/, "Lesson pages must include forward navigation");
+assert.match(pager, /← ආපසු/, "Lesson pages must include backward navigation");
+assert.match(app, /const batchEnd=Math\.min\(totalLessons,lessonIndex\+3\)/);
 assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return/);
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.android.versionCode, 4, "Android versionCode must be incremented for the updated icon and navigation fix");
+assert.equal(config.version, "0.2.2", "Expo app version must be bumped for the versioned update release");
+assert.equal(config.android.versionCode, 5, "Android versionCode must increase for this release");
+const packageJson = JSON.parse(read("package.json"));
+assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
 
-console.log("PASS: 600 lazy lesson factories, one-lesson rendering, placement/progression, and Expo icon configuration.");
+const workflow = read(".github/workflows/android-apk.yml");
+assert.match(workflow, /workflow_dispatch/, "Manual Android builds must remain supported");
+assert.match(workflow, /softprops\/action-gh-release@v2/, "Release workflow must publish the APK as a GitHub Release asset");
+assert.match(workflow, /BasaNova-v/, "APK release asset name must include the app version");
+assert.match(workflow, /github\.event_name == 'push'/, "Versioned app pushes must build and publish automatically");
+console.log("PASS: 600 lessons, paged sections and single-question flow, Home/Book/navigation/update regressions, versioned APK releases, and app icon.");
