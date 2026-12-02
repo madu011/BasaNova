@@ -185,7 +185,7 @@ function validateLessonNumbering(label, lessons) {
 // Verify every relative named import used by App.js resolves to a real module
 // and to an actual named export. This catches missing files/export-name drift
 // before Expo bundling is attempted.
-const appSource = await readFile(new URL("../App.js", import.meta.url), "utf8");
+
 // No paid cloud speech backend or billing SDK is part of the free-first app.
 // Device TTS remains available; the optional remote voice endpoint is deliberately removed.
 assert.doesNotMatch(appSource, /EXPO_PUBLIC_VOICE_API_URL|GOOGLE_TTS_ENDPOINT|expo-av|expo-file-system|RevenueCat|Stripe|Purchases|BillingClient|react-native-iap/iu,
