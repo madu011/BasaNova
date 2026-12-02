@@ -18,6 +18,7 @@ on:
       - "vocabularyPacks.js"
       - "slangVocabulary.js"
       - "assets/**"
+      - "scripts/**"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
     inputs:
