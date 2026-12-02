@@ -52,10 +52,10 @@ assert.match(app, /import LessonPager from "\.\/LessonPager"/, "App must use the
 assert.match(app, /<LessonPager/, "Every CEFR level must render through the page-based lesson viewer");
 assert.match(app, /showCourseExtras/, "Optional reference and revision sections must remain available");
 assert.match(app, /currentLessonPracticeComplete=!activeLesson\?\.practice\?\.length\|\|/, "Lessons without practice questions must still be completable");
-assert.match(pager, /addGroups\("vocabulary",lesson\.vocabulary,3\)/, "Vocabulary must be split into short pages");
-assert.match(pager, /addGroups\("examples",lesson\.examples,2\)/, "Examples must be split into short pages");
-assert.match(pager, /addGroups\("dialogue",lesson\.dialogue,2\)/, "Dialogues must be split into short pages");
-assert.match(pager, /type:"practice",questionIndex/, "Every practice question must have its own page");
+assert.match(pager, /addGroups\("vocabulary",\s*lesson\.vocabulary,\s*3\)/, "Vocabulary must be split into short pages");
+assert.match(pager, /addGroups\("examples",\s*lesson\.examples,\s*2\)/, "Examples must be split into short pages");
+assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*2\)/, "Dialogues must be split into short pages");
+assert.match(pager, /type:\s*"practice",\s*questionIndex/, "Every practice question must have its own page");
 assert.match(pager, /setPageIndex\(index\)/, "Learners must be able to jump back to a previous lesson section");
 assert.match(pager, /ඊළඟට →/, "Lesson pages must include forward navigation");
 assert.match(pager, /← ආපසු/, "Lesson pages must include backward navigation");
