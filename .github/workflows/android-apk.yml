@@ -55,7 +55,7 @@ jobs:
         run: npx expo install --check
       - name: Run content and regression QA
         run: npm run qa:content
-      - name: Verify lazy lessons, crash guards, page-based lessons, quiz flow, navigation and updates
+      - name: Verify BasaNova source, lesson pages, crash fixes, Book recovery and release updates
         run: npm run qa:lesson-loading
 
   android-standalone-apk:
