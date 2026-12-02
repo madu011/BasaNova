@@ -103,3 +103,18 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - The QA source was updated but has not yet been executed against the current commit. The prior successful CI run is for an older commit and must not be treated as verification for this one. No APK was generated in this pass and real-device launch/back-navigation testing is still required.
 
 - Translator follow-up commit `88267e699a10590e8512922eae7f9351ad4cb2b6`: direction changes cancel active requests; timeout is surfaced to the learner as a retryable message. QA assertions were updated. These checks remain unexecuted; no APK/device run is claimed.
+
+
+## 2026-12-02 — paged learning UI, Home/Book fixes and GitHub update releases
+- Root Home crash fix remains in App.js: the missing mission icon reference now uses a defined `MISSION_ICONS` array.
+- Language reset uses stable `EMPTY_WORDS`; the Book indexer runs in three-lesson batches, cancels stale work, catches errors and exposes retry.
+- The user-requested lesson interaction has been changed from long continuous lesson scrolling to a new `LessonPager.js` component used by every CEFR level. It shows one lesson section at a time, with groups of three vocabulary items, groups of two examples/dialogue lines, separate grammar pages, individual listening and practice-question pages, a numbered progress path, back/next navigation, retry after an incorrect answer and a final completion page. Existing answer and progress keys are preserved.
+- The old reference / assessment rendering is still present behind an optional extra-material toggle; it is not in the default learning flow.
+- Study guide now starts collapsed so it does not push the lesson down the screen.
+- Bottom navigation uses fixed icon boxes, uniform font size/line height, equal touch areas and consistent selected-state markers.
+- Home has a version checker using the public GitHub Releases API. It compares the installed version and offers the APK asset from a newer BasaNova release. Android installation confirmation remains user-controlled.
+- App/package version set to `0.2.2`; Android `versionCode` set to `5`.
+- GitHub Actions now triggers QA on app/lesson source pushes and builds/publishes a standalone Release APK after QA, embedded-bundle and signature checks. The versioned release asset is named `BasaNova-v<version>.apk`.
+- Added static QA checks for the Home crash, Book batching/retry, all lesson page types, one-question pages, update checker and release workflow.
+- Current workflow run: [46941583088](https://github.com/madu011/BasaNova/actions/runs/46941583088), triggered by commit `4200a73b5a7855a446dbb8752b2142546213e5ac`. It was queued / QA in progress at the latest check. Do not mark QA or APK publishing green until the completed run is inspected.
+- Physical-device checks remain outstanding: language switch → Home, every bottom tab, Book opening/back-navigation, lesson paging/answer retry, persistence, update prompt/download and Android installer hand-off.
