@@ -92,3 +92,12 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - App performance fix: Learn screen now mounts one selected CEFR level at a time; switching languages resets to A1 without changing saved lesson/progress IDs. JSX corrections were verified by the successful release bundle.
 - Remaining external checks: install/launch and smoke test on a real Android device. The requested app icon is not yet configured in `app.json` or committed under `assets/`; do not claim launcher-icon integration.
 - Keep the 90% implementation baseline. CI release gate is green; device and icon tasks are separate and outstanding.
+
+
+## 2026-12-02 — latest Book/navigation fix (supersedes earlier icon and CI notes)
+- Current source commit: `70395592be50ef81abd46890abb38dfa3b885219`.
+- Book now scans only the selected CEFR level in five-lesson batches, yields between batches, cancels outstanding work on navigation and clears its in-memory index when leaving the screen.
+- A2 assessment creation and B1/B2 Serbian assessment alignment are gated to the active Learn screen. Translator network requests are cancellable, have a 15-second timeout, reject inputs over 500 characters and ignore stale responses.
+- The user-provided BasaNova icon is committed at `assets/icon.png`; `app.json` configures Expo and Android adaptive icon to use it. Icon is 192×192 optimized PNG. App version `0.2.1`, Android versionCode `4`.
+- Automatic push-triggered actions were disabled. Run the manual QA workflow first. Start a standalone APK build only by explicitly setting `build_android_apk: true` after QA.
+- The QA source was updated but has not yet been executed against the current commit. The prior successful CI run is for an older commit and must not be treated as verification for this one. No APK was generated in this pass and real-device launch/back-navigation testing is still required.

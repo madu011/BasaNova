@@ -370,7 +370,7 @@ assert.match(appSource, /const activeFavoriteWords=language\?\(favoriteWords\[la
   "Vocabulary favourites must be selected from the active language only");
 assert.match(appSource, /const toggleFavorite=word=>\{if\(!language\)return;setFavoriteWords\(items=>\(\{\.\.\.items,\[language\]:/u,
   "Favourite toggles must update only the active language list");
-assert.ok(appSource.includes('const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setActiveLessonIndex(0);setIndex(0);setTab("learn");setPlacementComplete(false);setPlacementStep("choose");setPlacementLevel("A1");setPlacementAnswers({});setPlacementResult(null);setVocabSearch("")'),
+assert.ok(appSource.includes('const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setActiveLessonIndex(0);setIndex(0);setTab("learn");setPlacementComplete(false);setPlacementStep("choose");setPlacementLevel("A1");setVocabLevel("A1");setPlacementAnswers({});setPlacementResult(null);setVocabSearch("")'),
   "Switching courses must reset lesson position, enter placement and clear language-specific filters");
 
 assert.match(appSource, /fetch\(url,\{signal:controller\.signal\}\)/u,

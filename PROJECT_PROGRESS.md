@@ -226,3 +226,13 @@
 - Artifact: `basanova-android-standalone-apk`, ID `15570310761`, 25,759,312-byte ZIP, expires 2026-12-16. Extracted APK: `app-release.apk`, 58 MB; SHA-256 `e653810e3f37d6d2400a70146dfb307da65fe28ce5f52e4fd0a740388f7d15aa`.
 - Still not verified: actual install/launch and in-device smoke test. The requested 512×512 icon file is available in the conversation workspace but is not committed in the repository; `app.json` still has no `icon`/Android `adaptiveIcon` configuration. Do not claim the installed launcher icon has been updated or device launch is proven.
 - Implementation baseline remains 90%; release gates are now CI-green, with device verification and icon integration outstanding.
+
+
+## 2026-12-02 — Book loading, navigation and translator follow-up
+- Replaced synchronous all-level vocabulary indexing (A1–C2) on the Book screen with selected-level loading in batches of five lessons. The loader is cancelled and its vocabulary entries are released when leaving Book; only the currently selected CEFR level is scanned.
+- Gated A2 assessment generation and Serbian B1/B2 assessment alignment to the active Learn screen after placement, avoiding course-wide work from unrelated screens.
+- Translator requests now support cancellation on navigation/unmount, a 15-second timeout, stale-response protection and a 500-character input limit.
+- Committed the user-provided BasaNova icon as `assets/icon.png` (192×192 optimized PNG); Expo icon and Android adaptive-icon configuration point to that asset. App version: `0.2.1`; Android `versionCode: 4`.
+- Removed automatic push-triggered GitHub Actions runs; standalone APK builds require the manual `build_android_apk: true` input.
+- Source commit: `70395592be50ef81abd46890abb38dfa3b885219`. Source and asset were re-fetched from GitHub after commit. Regression QA files were updated, but the latest QA scripts have **not yet been executed**. No APK was built and no Android device launch/navigation test is claimed.
+- The earlier green CI run at `fb9bc3bcc92fa2fb1fea7a023ac8f79764d63d6e` predates this follow-up and does not verify this commit.
