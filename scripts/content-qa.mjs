@@ -458,7 +458,7 @@ assert.ok(lessonProgressSource.includes("lessonChecked[key]===true&&lessonAnswer
   "A lesson practice question must be checked and correct before completion");
 assert.ok(lessonProgressSource.includes('lessonChecked[lesson.id+"-listen"]===true'),
   "Listening must be confirmed before it contributes to lesson completion");
-assert.ok(lessonProgressSource.includes("},[language,lessonChecked,lessonAnswers]);"),
+assert.ok(lessonProgressSource.includes("},[language,lessonChecked,lessonAnswers,tab]);"),
   "Lesson completion percentages must recalculate after language, answer or check-state changes");
 
 // Listening retry actions must clear both the selected answer and checked flag.
