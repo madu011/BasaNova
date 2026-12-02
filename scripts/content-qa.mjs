@@ -19,8 +19,8 @@ assert.match(appSource, /if\(!language\|\|tab!=="progress"\)return \[\];/u,
   "Full course progress must be deferred until the Progress tab is opened");
 assert.match(appSource, /if\(!language\|\|tab!=="vocabulary"\)\{/u,
   "Vocabulary indexing must only run while the Vocabulary tab is active");
-assert.match(appSource, /const batchEnd=Math\.min\(totalLessons,lessonIndex\+5\)/u,
-  "Vocabulary lessons must be loaded in small five-lesson batches");
+assert.match(appSource, /const batchEnd=Math\.min\(totalLessons,lessonIndex\+3\)/u,
+  "Vocabulary lessons must be loaded in smaller three-lesson batches");
 assert.match(appSource, /getCourseLesson\(language,vocabLevel,lessonIndex\)/u,
   "Vocabulary screen must load only the selected CEFR level one lesson at a time");
 assert.match(appSource, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return/u,
