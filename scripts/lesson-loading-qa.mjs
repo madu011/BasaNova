@@ -78,7 +78,7 @@ const pronunciation = read("pronunciation.js");
 const diagnostics = read("diagnostics.js");
 assert.match(pronunciation, /export function pronounceForCourse/);
 assert.match(pronunciation, /"zdravo": "සද්‍රාවෝ"/);
-assert.match(pronunciation, /"implicature": "ඉම්ප්ලිකචර්"/);
+assert.match(pronunciation, /implicature:"ඉම්ප්ලිකචර්"/);
 assert.match(diagnostics, /export class AppErrorBoundary/);
 assert.match(diagnostics, /installGlobalErrorCapture/);
 assert.match(diagnostics, /export function buildIssueReport/);
