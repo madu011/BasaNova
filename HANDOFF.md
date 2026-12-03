@@ -176,3 +176,13 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - App/package version: 0.2.6; Android versionCode: 9.
 - The prior QA attempt failed because an old assertion expected the removed Serbian-only alphabet title; that assertion has been updated. Latest observed run: https://github.com/madu011/BasaNova/actions/runs/47027020071, pending at the time of this note. Do not claim QA, APK build or device behavior has passed until a current-head run completes successfully.
 - No physical Android device test has been performed for these new screens. Overall implementation baseline remains 90% until verification.
+
+## 2026-12-03 — warm dark UI and lightweight motion upgrade
+- Replaced the navy/blue dark palette with warm charcoal surfaces, soft sage/mint accents, amber highlights, neutral borders and warm off-white text. Updated splash and Android adaptive-icon backgrounds to match.
+- Added a raised-button treatment using a darker bottom edge and restrained elevation/shadow on key controls and cards. Repeated alphabet/verb/list items keep the edge treatment without per-item shadows.
+- Added a short 155 ms fade + 7 px upward transition for main tab/page content and a 135 ms horizontal fade for LessonPager steps. Both use React Native Animated with useNativeDriver on opacity/transform only; animations stop on unmount.
+- Added native ActivityIndicator feedback for startup restore, vocabulary loading and translator requests. No animation dependency was added.
+- App/package version: 0.2.7; Android versionCode: 10.
+- QA now asserts the warm dark palette, absence of old navy colors, native-driver tab/lesson animations, 3D button depth, loading indicators and matching splash/adaptive-icon backgrounds.
+- Source commits include App UI 98fdc956, 206c61d7, c9603e3a; LessonPager 7691ec19, bce9c16e; AlphabetScreen 07bf97ed, c9e0c25c; VerbGuide b0b211c7, 15f9f79c; app config 6183ab30, e499872b; QA b24d1104, 9750f322.
+- Latest observed Actions run: https://github.com/madu011/BasaNova/actions/runs/47028786808. QA was in progress at the time of this note. No APK build or physical-device performance test is claimed until Actions completes; device performance must still be checked on the target Android phone.
