@@ -16,6 +16,10 @@ assert.match(canonicalProgress, /Do not report tests as passed unless they were 
 // build the entire vocabulary index or scan all 600 lessons on the home screen.
 const appSource = await readFile(new URL("../App.js", import.meta.url), "utf8");
 const slangSource = await readFile(new URL("../slangVocabulary.js", import.meta.url), "utf8");
+const alphabetSource = await readFile(new URL("../alphabetData.js", import.meta.url), "utf8");
+const alphabetScreenSource = await readFile(new URL("../AlphabetScreen.js", import.meta.url), "utf8");
+const verbGuideSource = await readFile(new URL("../VerbGuideScreen.js", import.meta.url), "utf8");
+const lessonPagerSource = await readFile(new URL("../LessonPager.js", import.meta.url), "utf8");
 assert.ok(slangSource.includes('word:"Jebote!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(slangSource.includes('word:"Jebiga!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(!slangSource.includes("redacted:true") && !slangSource.includes("J***"), "Dictionary entries must not retain masked spellings");
@@ -25,6 +29,21 @@ assert.ok(appSource.includes('text:"නැහැ",style:"cancel",onPress:()=>{se
 assert.ok(appSource.includes("const [adultLanguageAccess,setAdultLanguageAccess]=useState(false);"), "18+ access must be session-only state");
 assert.ok(appSource.includes("onPress={requestSlangAccess}"), "Slang button must invoke the confirmation popup");
 assert.ok(!appSource.includes("setAdultLanguageAccess(saved.adultLanguageAccess===true)"), "Age confirmation must not be silently restored from old saved progress");
+assert.match(alphabetSource, /export const SERBIAN_ALPHABET/);
+assert.match(alphabetSource, /export const ENGLISH_ALPHABET/);
+for (const letter of ["Dž","Lj","Nj","Č","Ć","Đ","Š","Ž"]) assert.ok(alphabetSource.includes(`latin:"${letter}"`), `Serbian alphabet must include ${letter}`);
+for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") assert.ok(alphabetSource.includes(`["${letter}"`), `English alphabet must include ${letter} in order`);
+assert.match(alphabetScreenSource, /Cyrillic/);
+assert.match(alphabetScreenSource, /English Alphabet/);
+assert.match(alphabetScreenSource, /උදාහරණය/);
+assert.match(verbGuideSource, /biti/);
+assert.match(verbGuideSource, /imati/);
+assert.match(verbGuideSource, /Present Simple/);
+assert.match(verbGuideSource, /Past Simple/);
+assert.match(verbGuideSource, /Da li radiš\?/);
+assert.match(verbGuideSource, /Does she live here\?/);
+assert.match(lessonPagerSource, /ක්‍රියාපද යොදන හැටි ඉගෙනගන්න/);
+
 assert.match(appSource, /const \[translateSelectionMode,setTranslateSelectionMode\]=useState\(false\)/u,
   "Translator history must support a dedicated multi-select mode");
 assert.match(appSource, /const deleteTranslateHistoryItem=/u,
