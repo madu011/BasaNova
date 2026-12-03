@@ -593,7 +593,7 @@ function AppCore(){
  const [placementLevel,setPlacementLevel]=useState("A1");
  const [placementAnswers,setPlacementAnswers]=useState({});
  const [placementResult,setPlacementResult]=useState(null);
-  const [language,setLanguage]=useState(null),[tab,setTab]=useState("home"),[index,setIndex]=useState(0),[learned,setLearned]=useState({Serbian:[],English:[]}),[dialogIndex,setDialogIndex]=useState(0),[lineIndex,setLineIndex]=useState(0),[showSlang,setShowSlang]=useState(false),[adultLanguageAccess,setAdultLanguageAccess]=useState(false),[studyGuideOpen,setStudyGuideOpen]=useState(false);
+  const [language,setLanguage]=useState(null),[tab,setTab]=useState("home"),[index,setIndex]=useState(0),[learned,setLearned]=useState({Serbian:[],English:[]}),[dialogIndex,setDialogIndex]=useState(0),[lineIndex,setLineIndex]=useState(0),[showSlang,setShowSlang]=useState(false),[studyGuideOpen,setStudyGuideOpen]=useState(false);
  useEffect(()=>{const subscription=AppState.addEventListener("change",state=>{if(state==="active"){const today=localDateKey();if(missionDateRef.current!==today){missionDateRef.current=today;missionDoneRef.current.clear();setMissionDone([]);}}});return()=>subscription.remove();},[]);
  const previousLanguage=useRef(null);
  useEffect(()=>{if(previousLanguage.current!==null&&previousLanguage.current!==language){setA2ExamSubmitted(false);setB1ExamSubmitted(false);setB2ExamSubmitted(false);setC1ExamSubmitted(false);setC2ExamSubmitted(false);}previousLanguage.current=language;},[language]);
@@ -840,15 +840,12 @@ function AppCore(){
   }
  };
  const requestSlangAccess=()=>{
-  if(adultLanguageAccess){setShowSlang(true);return;}
+  setShowSlang(false);
   Alert.alert(
    "🔞 18+ වයස් සීමා කළ කොටස",
-   "මෙම කොටසේ Serbian සහ English භාෂාවල රළු slang, swear words සහ අපහාසාත්මක ප්‍රකාශ තිබෙනවා. ඔබට වයස අවුරුදු 18ක් හෝ ඊට වැඩිද?",
-   [
-    {text:"නැහැ",style:"cancel",onPress:()=>setShowSlang(false)},
-    {text:"ඔව්, මට 18යි",onPress:()=>{setAdultLanguageAccess(true);setShowSlang(true)}}
-   ],
-   {cancelable:true,onDismiss:()=>setShowSlang(false)}
+   "මෙම කොටසේ වැඩිහිටියන්ට පමණක් සුදුසු රළු භාෂාව සහ අසභ්‍ය ප්‍රකාශ තිබෙනවා. App එක තුළ සැබෑ වයස තහවුරු කරන ක්‍රමයක් දැනට නැති නිසා මේ කොටස තාවකාලිකව lock කරලා තියෙනවා.",
+   [{text:"හරි",style:"cancel"}],
+   {cancelable:true}
   );
  };
  const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setActiveLessonIndex(0);setIndex(0);setTab("learn");setPlacementComplete(false);setPlacementStep("choose");setPlacementLevel("A1");setVocabLevel("A1");setPlacementAnswers({});setPlacementResult(null);setVocabSearch("");setVocabLetter("ALL");setVocabDisplayLimit(60);setShowFavoritesOnly(false);setExpandedLessonId(null);setDialogIndex(0);setLineIndex(0);setShowSlang(false);};
@@ -947,7 +944,7 @@ function AppCore(){
      </>}
     </View>
     <View style={s.panel}><Text style={s.cardTitle}>📚 සාමාන්‍ය වචන / Slang & Bad Words</Text><Text style={s.sub}>අපහාසාත්මක වචන වෙනම ඉගෙනගන්න. ඒවායේ තේරුම දැනගැනීම සඳහා පමණයි; අන් අයට රිදවීමට භාවිත නොකරන්න.</Text><View style={{flexDirection:"row",gap:8}}><TouchableOpacity onPress={()=>setShowSlang(false)} style={[s.action,{flex:1,opacity:showSlang?0.65:1}]}><Text style={s.actionText}>සාමාන්‍ය පාඩම්</Text></TouchableOpacity><TouchableOpacity onPress={requestSlangAccess} style={[s.action,{flex:1,opacity:showSlang?1:0.65}]}><Text style={s.actionText}>Slang / Bad Words</Text></TouchableOpacity></View></View>
-    {showSlang?(adultLanguageAccess?<><View style={s.panel}><Text style={s.eyebrow}>LANGUAGE IN CONTEXT · {language.toUpperCase()}</Text><Text style={s.cardTitle}>⚠️ Slang සහ අසභ්‍ය වචන</Text><Text style={s.sub}>මට්ටම: මෘදු = සැහැල්ලු, මධ්‍යම = අපහාසාත්මක විය හැක, තද = භාවිතයෙන් වළකින්න. උච්චාරණ සිංහලෙන් ආසන්නව පමණි.</Text>{SLANG_VOCAB[language].map((item,i)=><View key={item.word+"-"+i} style={s.lessonWord}><Text style={s.lessonSerbian}>{item.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {item.sound}</Text><Text style={s.sub}>තේරුම: {item.meaning}</Text><Text style={s.lessonExample}>{item.example}</Text><Text style={s.sound}>උදාහරණයේ තේරුම: {item.translation}</Text><Text style={s.sub}>භාවිතයේ තදබලකම: {item.level}</Text><Text style={s.sub}>සටහන: {item.note}</Text><TouchableOpacity onPress={()=>speak(item.word,language)}><Text style={s.link}>🔊 හඬ අහන්න</Text></TouchableOpacity></View>)}</View><TouchableOpacity accessibilityRole="button" onPress={()=>{setAdultLanguageAccess(false);setShowSlang(false);}} style={[s.action,s.secondary]}><Text style={[s.actionText,{color:C.teal}]}>18+ කොටසෙන් ඉවත් වන්න</Text></TouchableOpacity></>:<View style={s.panel}><Text style={s.eyebrow}>🔞 AGE-RESTRICTED LANGUAGE</Text><Text style={s.cardTitle}>18+ වයස් සීමා කළ භාෂා කොටස</Text><Text style={s.sub}>මෙම කොටසේ වැඩිහිටියන්ට පමණක් සුදුසු රළු slang සහ අසභ්‍ය වචන තිබිය හැක. වයස අවුරුදු 18ට අඩු නම් මෙයට ඇතුළු නොවී සාමාන්‍ය පාඩම් දිගටම කරන්න.</Text><TouchableOpacity accessibilityRole="button" onPress={()=>{setAdultLanguageAccess(true);}} style={s.action}><Text style={s.actionText}>මට වයස අවුරුදු 18ක් හෝ ඊට වැඩියි</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={()=>setShowSlang(false)} style={[s.action,s.secondary]}><Text style={[s.actionText,{color:C.teal}]}>නැහැ · සාමාන්‍ය පාඩම් වෙත ආපසු යන්න</Text></TouchableOpacity><Text style={s.sub}>මෙය ස්වයං ප්‍රකාශිත වයස් තහවුරු කිරීමක් පමණයි; සැබෑ අනන්‍යතා/වයස් සත්‍යාපනයක් නොවේ.</Text></View>):<>
+    {showSlang?(adultLanguageAccess?<><View style={s.panel}><Text style={s.eyebrow}>LANGUAGE IN CONTEXT · {language.toUpperCase()}</Text><Text style={s.cardTitle}>⚠️ Slang සහ අසභ්‍ය වචන</Text><Text style={s.sub}>මට්ටම: මෘදු = සැහැල්ලු, මධ්‍යම = අපහාසාත්මක විය හැක, තද = භාවිතයෙන් වළකින්න. උච්චාරණ සිංහලෙන් ආසන්නව පමණි.</Text>{SLANG_VOCAB[language].map((item,i)=><View key={item.word+"-"+i} style={s.lessonWord}><Text style={s.lessonSerbian}>{item.word}</Text><Text style={s.sound}>සිංහල උච්චාරණය: {item.sound}</Text><Text style={s.sub}>තේරුම: {item.meaning}</Text><Text style={s.lessonExample}>{item.example}</Text><Text style={s.sound}>උදාහරණයේ තේරුම: {item.translation}</Text><Text style={s.sub}>භාවිතයේ තදබලකම: {item.level}</Text><Text style={s.sub}>සටහන: {item.note}</Text><TouchableOpacity onPress={()=>speak(item.word,language)}><Text style={s.link}>🔊 හඬ අහන්න</Text></TouchableOpacity></View>)}</View><TouchableOpacity accessibilityRole="button" onPress={()=>setShowSlang(false)} style={[s.action,s.secondary]}><Text style={[s.actionText,{color:C.teal}]}>18+ කොටසෙන් ඉවත් වන්න</Text></TouchableOpacity></>:<View style={s.panel}><Text style={s.eyebrow}>🔞 AGE-RESTRICTED LANGUAGE</Text><Text style={s.cardTitle}>18+ වයස් සීමා කළ භාෂා කොටස</Text><Text style={s.sub}>මෙම කොටසේ වැඩිහිටියන්ට පමණක් සුදුසු රළු slang සහ අසභ්‍ය වචන තිබිය හැක. වයස අවුරුදු 18ට අඩු නම් මෙයට ඇතුළු නොවී සාමාන්‍ය පාඩම් දිගටම කරන්න.</Text><Text style={s.sub}>වයස තහවුරු කරන විශ්වාසදායක ක්‍රමයක් නොමැති නිසා මේ කොටස දැනට lock කරලා තියෙනවා.</Text><TouchableOpacity accessibilityRole="button" onPress={()=>setShowSlang(false)} style={[s.action,s.secondary]}><Text style={[s.actionText,{color:C.teal}]}>නැහැ · සාමාන්‍ය පාඩම් වෙත ආපසු යන්න</Text></TouchableOpacity><Text style={s.sub}>මෙය ස්වයං ප්‍රකාශිත වයස් තහවුරු කිරීමක් පමණයි; සැබෑ අනන්‍යතා/වයස් සත්‍යාපනයක් නොවේ.</Text></View>):<>
 
    <View style={s.panel}>
      <Text style={s.cardTitle}>📚 පාඩම් මට්ටම තෝරන්න</Text>
