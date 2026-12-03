@@ -36,6 +36,9 @@ for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") assert.ok(alphabetSource.incl
 assert.match(alphabetScreenSource, /Cyrillic/);
 assert.match(alphabetScreenSource, /English Alphabet/);
 assert.match(alphabetScreenSource, /උදාහරණය/);
+assert.match(alphabetSource, /SERBIAN_LETTER_NAMES/);
+assert.match(alphabetSource, /ENGLISH_LETTER_NAMES/);
+assert.match(alphabetScreenSource, /speak\(item\.spokenName,language\)/, "Letter name audio must be available");
 assert.match(verbGuideSource, /biti/);
 assert.match(verbGuideSource, /imati/);
 assert.match(verbGuideSource, /Present Simple/);
