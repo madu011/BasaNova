@@ -594,6 +594,7 @@ function AppCore(){
  const [placementAnswers,setPlacementAnswers]=useState({});
  const [placementResult,setPlacementResult]=useState(null);
   const [language,setLanguage]=useState(null),[tab,setTab]=useState("home"),[index,setIndex]=useState(0),[learned,setLearned]=useState({Serbian:[],English:[]}),[dialogIndex,setDialogIndex]=useState(0),[lineIndex,setLineIndex]=useState(0),[showSlang,setShowSlang]=useState(false),[studyGuideOpen,setStudyGuideOpen]=useState(false);
+  const adultLanguageAccess=false;
  useEffect(()=>{const subscription=AppState.addEventListener("change",state=>{if(state==="active"){const today=localDateKey();if(missionDateRef.current!==today){missionDateRef.current=today;missionDoneRef.current.clear();setMissionDone([]);}}});return()=>subscription.remove();},[]);
  const previousLanguage=useRef(null);
  useEffect(()=>{if(previousLanguage.current!==null&&previousLanguage.current!==language){setA2ExamSubmitted(false);setB1ExamSubmitted(false);setB2ExamSubmitted(false);setC1ExamSubmitted(false);setC2ExamSubmitted(false);}previousLanguage.current=language;},[language]);
