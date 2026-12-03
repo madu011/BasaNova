@@ -186,3 +186,8 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - QA now asserts the warm dark palette, absence of old navy colors, native-driver tab/lesson animations, 3D button depth, loading indicators and matching splash/adaptive-icon backgrounds.
 - Source commits include App UI 98fdc956, 206c61d7, c9603e3a; LessonPager 7691ec19, bce9c16e; AlphabetScreen 07bf97ed, c9e0c25c; VerbGuide b0b211c7, 15f9f79c; app config 6183ab30, e499872b; QA b24d1104, 9750f322.
 - Latest observed Actions run: https://github.com/madu011/BasaNova/actions/runs/47028786808. QA was in progress at the time of this note. No APK build or physical-device performance test is claimed until Actions completes; device performance must still be checked on the target Android phone.
+
+## 2026-12-03 — UI transition JSX repair
+- The first UI validation run found the ScreenTransition closing tag had been inserted in the language-selection ScrollView rather than the selected-course ScrollView.
+- Moved the closing tag to the matching footer in the selected-course ScrollView. This is a JSX structure correction; the native animation design remains unchanged.
+- Current validation run: https://github.com/madu011/BasaNova/actions/runs/47028928896. It was still running at the time of this note. Do not claim QA or APK success until this run completes.
