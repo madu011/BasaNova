@@ -39,6 +39,9 @@ assert.match(pager, /borderBottomWidth: 4, borderBottomColor: C\.tealDark/u,
 
 const registry = read("lessonRegistry.js");
 const config = JSON.parse(read("app.json")).expo;
+assert.equal(config.splash.backgroundColor, "#141817", "Splash screen must match the warm dark palette");
+assert.equal(config.android.adaptiveIcon.backgroundColor, "#141817", "Adaptive app icon backdrop must match the warm dark palette");
+assert.match(app, /ActivityIndicator size="small" color=\{C\.bg\}/u, "Translator loading must use a native activity indicator");
 
 const languages = ["serbian", "english"];
 const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
