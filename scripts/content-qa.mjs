@@ -558,8 +558,8 @@ assert.match(appSource, /accessibilityState=\{\{selected:vocabLetter===letter\}\
 assert.match(appSource, /vocabLetter:\{minHeight:44,justifyContent:"center",/u,
   "Vocabulary alphabet filter touch targets must be at least 44 points high");
 
-assert.match(appSource, /alphabet:"Serbian අකුරු"/u,
-  "Serbian alphabet screen must have a visible page title");
+assert.match(appSource, /alphabet:"අකුරු සහ උච්චාරණය"/u,
+  "Bilingual alphabet screen must have a visible page title");
 
 
 assert.match(appSource, /setA2ExamSubmitted\(false\);setB1ExamSubmitted\(false\);setB2ExamSubmitted\(false\);setC1ExamSubmitted\(false\);setC2ExamSubmitted\(false\)/u,
