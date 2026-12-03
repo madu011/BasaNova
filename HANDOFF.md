@@ -135,3 +135,12 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - The latest observed failing parser run, [46943246851](https://github.com/madu011/BasaNova/actions/runs/46943246851), used commit `33697e2d32`, which predates the Book retry JSX brace fix. It therefore does not validate or invalidate the fixed current source.
 - No completed Actions run, standalone APK artifact or `v0.2.2` GitHub Release asset is confirmed for the latest source. To perform the final QA/build gate, open [BasaNova Android Actions](https://github.com/madu011/BasaNova/actions/workflows/android-apk.yml), choose **Run workflow**, select `main`, and enable `build_android_apk`. The build runs only after QA passes.
 - Physical-device smoke tests remain outstanding. Do not label Home navigation, Book load/back, lesson paging, persistence, update download/installer or the APK as device-verified until tested on Android.
+
+
+## 2026-12-03 — Serbian slang recognition update
+- Expanded `slangVocabulary.js` with everyday Serbian informal speech, common sharp replies, insults, and recognition-only severe family-directed curses.
+- Kept the most severe expressions visibly censored (`***`) and disabled their text-to-speech playback. The existing adult-language gate remains in place; no age-gate or Play Store compliance work was included in this update.
+- Added QA assertions that check the age gate, censored entries, and disabled speech for censored phrases.
+- Bumped app/package version to `0.2.4` and Android `versionCode` to `7` to trigger the standalone Android release workflow.
+- Changes committed: slang dictionary `1f31937`, UI handling `f809341`, app config `1f50ae9`, package version `7c93534`, QA assertions `017875c`.
+- Release readiness is not confirmed until the GitHub Actions QA/build workflow finishes successfully and the resulting APK is checked.
