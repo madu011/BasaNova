@@ -14,6 +14,29 @@ assert.doesNotThrow(() => parse(verbGuideScreen, { sourceType: "module", plugins
 assert.doesNotThrow(() => parse(alphabetData, { sourceType: "module" }), "alphabetData.js must parse as valid JavaScript");
 assert.doesNotThrow(() => parse(app, { sourceType: "module", plugins: ["jsx"] }),
   "App.js must parse as valid React Native JSX");
+
+assert.match(app, /const PALETTES=\{dark:\{bg:"#141817",panel:"#1E2522",panel2:"#29332D",teal:"#A7D7B5"/u,
+  "Dark mode must use the warm charcoal/sage palette rather than navy blue");
+assert.doesNotMatch(app, /#(?:071426|10243D|142D49|24415F|0A1B30|38516E|B8C6D9)/iu,
+  "Old blue/navy dark-theme colors must not remain in App.js");
+assert.match(app, /function ScreenTransition\(\{children\}\)/u);
+assert.match(app, /Animated\.timing\(progress,\{toValue:1,duration:155,useNativeDriver:true\}\)/u,
+  "Tab transitions must use short native-driver animations");
+assert.match(app, /<ScreenTransition key=\{tab\}>/u,
+  "Switching app pages must show the lightweight page transition");
+assert.match(app, /ActivityIndicator size="large"/u,
+  "Startup loading must include a native activity indicator");
+assert.match(app, /ActivityIndicator size="small"/u,
+  "Vocabulary loading must include a compact native activity indicator");
+assert.match(app, /borderBottomWidth:4,borderBottomColor:C\.tealDark/u,
+  "Primary buttons must have the raised 3D depth treatment");
+assert.match(pager, /Animated\.timing\(pageMotion, \{ toValue: 1, duration: 135, useNativeDriver: true \}\)/u,
+  "Lesson page transitions must use a short native-driver animation");
+assert.match(pager, /<Animated\.View style=\{\[styles\.page/u,
+  "Lesson page content must animate without a costly layout animation");
+assert.match(pager, /borderBottomWidth: 4, borderBottomColor: C\.tealDark/u,
+  "Lesson action buttons must retain 3D depth");
+
 const registry = read("lessonRegistry.js");
 const config = JSON.parse(read("app.json")).expo;
 
