@@ -165,3 +165,14 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - “ඔව්, මට 18ට වැඩියි” unlocks and displays the existing slang glossary. “නැහැ” closes the popup and leaves the learner on normal lessons.
 - The age choice is kept only in component state for the current app session; it is not added to the persisted learner progress payload and is asked again in a new app session.
 - QA assertions now verify the affirmative/negative popup actions and session-only access state.
+
+
+## 2026-12-03 — bilingual alphabet and verb-learning reference
+- Added a dedicated alphabet hub for both courses, reachable from Home and Learn. Serbian has all 30 Latin-script letters paired with Cyrillic equivalents, with independent Latin and Cyrillic ordering toggles. English has A–Z in order.
+- Each alphabet entry shows Sinhala letter-name pronunciation, a common letter sound, an example word, a Sinhala reading and meaning. Added audio playback for both the letter name and example word. English letter sound is labelled as approximate because letter sounds vary by word.
+- Added VerbGuideScreen.js for Serbian and English A1–C2. Topics include Serbian biti/imati/raditi present forms, past and future, aspect, conditional, imperative and passive; English be/have/present simple, continuous, past, future, present perfect, modals, passive, conditionals, gerund/infinitive and reported speech.
+- Added a verb-guide shortcut inside lesson overview and the Learn screen. The guide uses the selected course language and level; returning from the guide restores Home or Learn.
+- Added QA checks for alphabet counts/order, letter-name audio, lesson links and verb-guide coverage. Added the new source files to the Android workflow watched paths.
+- App/package version: 0.2.6; Android versionCode: 9.
+- The prior QA attempt failed because an old assertion expected the removed Serbian-only alphabet title; that assertion has been updated. Latest observed run: https://github.com/madu011/BasaNova/actions/runs/47027020071, pending at the time of this note. Do not claim QA, APK build or device behavior has passed until a current-head run completes successfully.
+- No physical Android device test has been performed for these new screens. Overall implementation baseline remains 90% until verification.
