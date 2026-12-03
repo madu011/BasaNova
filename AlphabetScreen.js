@@ -1,62 +1,112 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SERBIAN_ALPHABET, ENGLISH_ALPHABET } from "./alphabetData";
 
-const makeStyles=C=>StyleSheet.create({
- panel:{backgroundColor:C.panel,padding:18,borderRadius:20,borderWidth:1,borderColor:C.line,marginTop:16},
- title:{fontSize:18,fontWeight:"900",color:C.white},
- sub:{fontSize:13,color:C.muted,lineHeight:21,marginTop:8},
- row:{backgroundColor:C.bg,borderWidth:1,borderColor:C.line,borderRadius:13,padding:13,marginTop:10},
- top:{flexDirection:"row",alignItems:"center",gap:12},
- letter:{fontSize:25,fontWeight:"900",color:C.teal,minWidth:48},
- pair:{fontSize:20,fontWeight:"800",color:C.gold},
- heading:{fontSize:12,fontWeight:"900",color:C.teal,marginTop:10},
- detail:{fontSize:13,color:C.white,lineHeight:21,marginTop:4},
- read:{fontSize:12,color:C.gold,marginTop:5},
- action:{alignSelf:"flex-start",paddingVertical:7,paddingHorizontal:10,backgroundColor:C.panel2,borderRadius:9,borderWidth:1,borderColor:C.line,borderBottomWidth:3,borderBottomColor:C.line,marginTop:9},
+const makeStyles = C => StyleSheet.create({
+ panel: { backgroundColor: C.panel, padding: 18, borderRadius: 20, borderWidth: 1, borderColor: C.line, marginTop: 16 },
+ title: { fontSize: 19, fontWeight: "900", color: C.white },
+ sub: { fontSize: 13, color: C.muted, lineHeight: 21, marginTop: 8 },
+ scriptRow: { flexDirection: "row", gap: 9, marginTop: 14 },
+ scriptButton: { flex: 1, minHeight: 42, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, paddingVertical: 9, borderRadius: 12, backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.line, elevation: 2 },
+ scriptButtonActive: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal, elevation: 3 },
+ scriptButtonText: { color: C.teal, fontSize: 12, fontWeight: "900", textAlign: "center" },
+ scriptButtonTextActive: { color: C.bg },
+ sectionLabel: { color: C.teal, fontSize: 12, fontWeight: "900", letterSpacing: 0.5, marginTop: 17 },
+ grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 9, marginTop: 12 },
+ letterButton: { width: "18%", minWidth: 42, minHeight: 58, alignItems: "center", justifyContent: "center", paddingVertical: 5, borderRadius: 13, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderBottomWidth: 4, borderBottomColor: C.panel2, shadowColor: "#000000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.13, shadowRadius: 2, elevation: 2 },
+ letterButtonActive: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal, transform: [{ translateY: -1 }], elevation: 3 },
+ letterButtonText: { color: C.white, fontSize: 22, fontWeight: "900", textAlign: "center", includeFontPadding: false },
+ letterButtonTextActive: { color: C.bg },
+ letterPair: { color: C.gold, fontSize: 10, fontWeight: "800", marginTop: 3, textAlign: "center" },
+ letterPairActive: { color: C.bg },
+ detailPanel: { backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.panel2, borderRadius: 17, padding: 15, marginTop: 18 },
+ detailTop: { flexDirection: "row", alignItems: "center", gap: 13 },
+ letterBadge: { width: 72, height: 72, alignItems: "center", justifyContent: "center", borderRadius: 18, backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.line },
+ letterBadgeText: { color: C.teal, fontSize: 34, fontWeight: "900", textAlign: "center" },
+ detailEyebrow: { color: C.teal, fontSize: 10, fontWeight: "900", letterSpacing: 1 },
+ detailTitle: { color: C.white, fontSize: 18, fontWeight: "900", marginTop: 5 },
+ detailLine: { color: C.white, fontSize: 13, lineHeight: 21, marginTop: 9 },
+ detailMeaning: { color: C.gold, fontSize: 16, lineHeight: 23, fontWeight: "900", marginTop: 7 },
+ soundPanel: { backgroundColor: C.panel2, padding: 12, borderRadius: 12, marginTop: 12 },
+ actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+ action: { alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 12, backgroundColor: C.panel2, borderRadius: 10, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.line, elevation: 2 }
 });
-export default function AlphabetScreen({language,colors,speak,onBack}){
- const s=makeStyles(colors);
- const serbian=language==="Serbian";
- const [serbianScript,setSerbianScript]=useState("Latin");
- const cyrillicOrder="АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ".split("");
- const entries=serbian?(serbianScript==="Latin"?SERBIAN_ALPHABET:[...SERBIAN_ALPHABET].sort((a,b)=>cyrillicOrder.indexOf(a.cyrillic)-cyrillicOrder.indexOf(b.cyrillic))):ENGLISH_ALPHABET;
+
+export default function AlphabetScreen({ language, colors, speak, onBack }) {
+ const s = makeStyles(colors);
+ const serbian = language === "Serbian";
+ const [serbianScript, setSerbianScript] = useState("Latin");
+ const [selectedIndex, setSelectedIndex] = useState(0);
+ const cyrillicOrder = "АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ".split("");
+ const entries = serbian
+  ? (serbianScript === "Latin"
+    ? SERBIAN_ALPHABET
+    : [...SERBIAN_ALPHABET].sort((a, b) => cyrillicOrder.indexOf(a.cyrillic) - cyrillicOrder.indexOf(b.cyrillic)))
+  : ENGLISH_ALPHABET;
+ const selected = entries[selectedIndex] || entries[0] || null;
+ const selectedLetter = selected ? (serbian ? (serbianScript === "Latin" ? selected.latin : selected.cyrillic) : selected.letter) : "";
+ const selectedPair = selected && serbian ? (serbianScript === "Latin" ? selected.cyrillic : selected.latin) : null;
+
  return <View style={s.panel}>
-  <Text style={s.title}>{serbian?"🇷🇸 Serbian අකුරු මාලාව":"🇬🇧 English Alphabet"}</Text>
-  <Text style={s.sub}>{serbian?"Serbian භාෂාවේ අකුරු 30ක් තියෙනවා. Latin සහ Cyrillic අක්ෂර දෙකම මෙහි වෙන වෙනම නිවැරදි අනුපිළිවෙළට බලන්න පුළුවන්. අකුරේ නම, හඬ, උදාහරණ වචනය සහ සිංහල තේරුමත් දක්වා ඇත. Dž, Lj, Nj යන දෙඅකුරු එකතුවත් එක් අකුරක් ලෙස ගණන් ගනී.":"English භාෂාවේ අකුරු 26ක් A සිට Z දක්වා අනුපිළිවෙළට දක්වා ඇත. අකුරේ නම, සාමාන්‍ය ආරම්භක හඬක්, උදාහරණ වචනය සහ සිංහල තේරුම මෙහි ඇත."}</Text>
-  {serbian&&<View style={{flexDirection:"row",gap:8,marginTop:13}}>{["Latin","Cyrillic"].map(script=><TouchableOpacity key={script} accessibilityRole="button" accessibilityState={{selected:serbianScript===script}} onPress={()=>setSerbianScript(script)} style={[s.action,{flex:1,alignItems:"center",backgroundColor:serbianScript===script?colors.teal:colors.panel2}]}><Text style={{color:serbianScript===script?colors.bg:colors.teal,fontWeight:"900"}}>{script==="Latin"?"A B C · Latin":"А Б В · Кирилица"}</Text></TouchableOpacity>)}</View>}
-  <View style={{backgroundColor:colors.panel2,borderRadius:12,padding:12,marginTop:12}}>
-   <Text style={s.heading}>💡 මතක තබාගන්න</Text>
-   <Text style={s.sub}>{serbian?"Serbian උච්චාරණය සාමාන්‍යයෙන් අකුරු අනුව ස්ථාවරයි. Č සහ Ć, Dž සහ Đ වෙනස් හඬවල්. Sinhala අකුරෙන් දක්වන හඬ ආසන්න මඟපෙන්වීමක් පමණයි.":"English අකුරක නම සහ වචනයකදී එන හඬ එකම දෙයක් නොවේ. එකම අකුරට වචනය අනුව හඬ කිහිපයක් තිබිය හැක. Sinhala හඬ ලිවීම ආසන්න මඟපෙන්වීමක් පමණයි."}</Text>
+  <Text style={s.title}>{serbian ? "🇷🇸 Serbian අකුරු මාලාව" : "🇬🇧 English Alphabet"}</Text>
+  <Text style={s.sub}>{serbian
+   ? "Serbian භාෂාවේ අකුරු 30ක් තියෙනවා. Latin සහ Cyrillic අක්ෂර දෙකම නිවැරදි අනුපිළිවෙළට බලන්න. අකුර තෝරන විට නම, හඬ, උදාහරණ වචනය සහ සිංහල තේරුම පහළින් පෙන්වයි."
+   : "English භාෂාවේ අකුරු 26ක් A සිට Z දක්වා පිළිවෙළට බලන්න. අකුර තෝරන විට නම, හඬ, උදාහරණ වචනය සහ සිංහල තේරුම පහළින් පෙන්වයි."}</Text>
+
+  {serbian && <View style={s.scriptRow}>
+   {["Latin", "Cyrillic"].map(script => {
+    const active = serbianScript === script;
+    return <TouchableOpacity key={script} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => { setSerbianScript(script); setSelectedIndex(0); }} style={[s.scriptButton, active && s.scriptButtonActive]}>
+     <Text style={[s.scriptButtonText, active && s.scriptButtonTextActive]}>{script === "Latin" ? "A B C · Latin" : "А Б В · Кирилица"}</Text>
+    </TouchableOpacity>;
+   })}
+  </View>}
+
+  <View style={s.soundPanel}>
+   <Text style={s.sectionLabel}>{serbian ? "📌 Serbian" : "📌 English"} · {entries.length} {serbian ? "අකුරු" : "letters"}</Text>
+   <Text style={s.sub}>අකුර තෝරන්න. එයට අදාළ විස්තරය පහළ විශේෂ පැනලයෙන් බලන්න.</Text>
   </View>
-  {entries.map((item,index)=>{
-   const latin=serbian?(serbianScript==="Latin"?item.latin:item.cyrillic):item.letter;
-   const paired=serbian?(serbianScript==="Latin"?item.cyrillic:item.latin):null;
-   const example=item.word;
-   return <View key={latin} style={s.row}>
-    <View style={s.top}>
-     <Text style={s.letter}>{latin}</Text>
-     {serbian&&<Text style={s.pair}>{paired}</Text>}
-     <View style={{flex:1}}>
-      <Text style={s.heading}>{serbian?"අකුරේ නම":"Letter name"}: {item.name}</Text>
-      <Text style={s.read}>හඬ: {item.sound}</Text>
-     </View>
-     <Text style={{color:colors.muted,fontSize:11,fontWeight:"800"}}>{index+1}/{serbian?30:26}</Text>
+
+  <View style={s.grid}>
+   {entries.map((item, index) => {
+    const primary = serbian ? (serbianScript === "Latin" ? item.latin : item.cyrillic) : item.letter;
+    const paired = serbian ? (serbianScript === "Latin" ? item.cyrillic : item.latin) : null;
+    const active = selectedIndex === index;
+    return <TouchableOpacity key={primary} accessibilityRole="button" accessibilityLabel={primary + " අකුරේ විස්තර බලන්න"} accessibilityState={{ selected: active }} onPress={() => setSelectedIndex(index)} style={[s.letterButton, active && s.letterButtonActive]}>
+     <Text style={[s.letterButtonText, active && s.letterButtonTextActive, primary.length > 1 && { fontSize: 17 }]}>{primary}</Text>
+     {!!paired && <Text style={[s.letterPair, active && s.letterPairActive]}>{paired}</Text>}
+    </TouchableOpacity>;
+   })}
+  </View>
+
+  {!!selected && <View style={s.detailPanel}>
+   <View style={s.detailTop}>
+    <View style={s.letterBadge}><Text style={s.letterBadgeText}>{selectedLetter}</Text></View>
+    <View style={{ flex: 1 }}>
+     <Text style={s.detailEyebrow}>{serbian ? "SERBIAN ALPHABET" : "ENGLISH ALPHABET"} · {selectedIndex + 1}/{entries.length}</Text>
+     <Text style={s.detailTitle}>{serbian ? "අකුරේ නම" : "Letter name"}: {selected.name}</Text>
+     {!!selectedPair && <Text style={s.sub}>අනෙක් අක්ෂරය: {selectedPair}</Text>}
     </View>
-    <Text style={s.detail}>උදාහරණය: {example} · {item.reading}</Text>
-    <Text style={s.detail}>තේරුම: {item.meaning}</Text>
-    <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
-     <TouchableOpacity accessibilityRole="button" onPress={()=>speak(item.spokenName,language)} style={s.action}>
-      <Text style={{color:colors.teal,fontSize:12,fontWeight:"900"}}>🔊 අකුරේ නම අහන්න</Text>
-     </TouchableOpacity>
-     <TouchableOpacity accessibilityRole="button" onPress={()=>speak(example,language)} style={s.action}>
-      <Text style={{color:colors.teal,fontSize:12,fontWeight:"900"}}>🔊 වචනය අහන්න</Text>
-     </TouchableOpacity>
-    </View>
-   </View>;
-  })}
-  <TouchableOpacity accessibilityRole="button" onPress={onBack} style={[s.action,{marginTop:16}]}>
-   <Text style={{color:colors.teal,fontWeight:"900"}}>← පාඨමාලාවට ආපසු</Text>
+   </View>
+   <Text style={s.detailLine}>🔉 හඬ: {selected.sound}</Text>
+   <View style={s.soundPanel}>
+    <Text style={s.detailEyebrow}>📝 EXAMPLE WORD</Text>
+    <Text style={[s.detailTitle, { fontSize: 21 }]}>{selected.word}</Text>
+    <Text style={s.detailLine}>සිංහලෙන් උච්චාරණය: {selected.reading}</Text>
+    <Text style={s.detailMeaning}>තේරුම: {selected.meaning}</Text>
+   </View>
+   <View style={s.actionRow}>
+    <TouchableOpacity accessibilityRole="button" onPress={() => speak(selected.spokenName, language)} style={s.action}>
+     <Text style={{ color: colors.teal, fontSize: 12, fontWeight: "900" }}>🔊 අකුරේ නම අහන්න</Text>
+    </TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={() => speak(selected.word, language)} style={s.action}>
+     <Text style={{ color: colors.teal, fontSize: 12, fontWeight: "900" }}>🔊 වචනය අහන්න</Text>
+    </TouchableOpacity>
+   </View>
+  </View>}
+
+  <TouchableOpacity accessibilityRole="button" onPress={onBack} style={[s.action, { marginTop: 17 }]}>
+   <Text style={{ color: colors.teal, fontWeight: "900" }}>← පාඨමාලාවට ආපසු</Text>
   </TouchableOpacity>
  </View>;
 }
