@@ -266,3 +266,12 @@
 - The one-time QA/release workflow now also runs lesson-page/navigation regression QA and publishes a versioned GitHub Release asset after a successful standalone APK build. Workflow commit: `44a38d5588e03a0cdc682f53bc058d5d0dead728`.
 - The latest observed parser failure run `46943246851` checked a commit before the Book JSX correction; no completed CI run or APK artifact for the latest source has been observed yet.
 - Current implementation target remains version `0.2.2` / Android `versionCode 5`. QA, APK release and physical-device verification remain pending; keep implementation baseline at **90%** until verified work justifies a change.
+
+
+## 2026-12-03 — bilingual alphabet and verb reference implementation
+- Added Serbian/English alphabet-learning screens and a CEFR-selectable verb-use reference (A1–C2), linked from Home and within Learn/LessonPager.
+- Serbian alphabet shows both Latin and Cyrillic forms with separate script ordering. English A–Z is displayed in order. Each letter entry provides pronunciation guidance, example word, Sinhala meaning and TTS playback.
+- Verb guide contains person-based verb forms and example sentence patterns, including positive, negative and question forms where relevant.
+- Added source QA for the screens and content, and added their files to the GitHub Actions path filter. Version target is 0.2.6 / Android versionCode 9.
+- The latest workflow run was still pending when this note was written; earlier QA found and corrected a stale alphabet-title expectation. Do not report QA/APK/device verification as complete until the current-head run passes.
+- Keep canonical implementation baseline at 90%; runtime and device verification are separate.
