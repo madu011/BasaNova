@@ -45,9 +45,14 @@ export default function AlphabetScreen({language,colors,speak,onBack}){
     </View>
     <Text style={s.detail}>උදාහරණය: {example} · {item.reading}</Text>
     <Text style={s.detail}>තේරුම: {item.meaning}</Text>
-    <TouchableOpacity accessibilityRole="button" onPress={()=>speak(example,language)} style={s.action}>
-     <Text style={{color:colors.teal,fontSize:12,fontWeight:"900"}}>🔊 වචනය අහන්න</Text>
-    </TouchableOpacity>
+    <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
+     <TouchableOpacity accessibilityRole="button" onPress={()=>speak(item.spokenName,language)} style={s.action}>
+      <Text style={{color:colors.teal,fontSize:12,fontWeight:"900"}}>🔊 අකුරේ නම අහන්න</Text>
+     </TouchableOpacity>
+     <TouchableOpacity accessibilityRole="button" onPress={()=>speak(example,language)} style={s.action}>
+      <Text style={{color:colors.teal,fontSize:12,fontWeight:"900"}}>🔊 වචනය අහන්න</Text>
+     </TouchableOpacity>
+    </View>
    </View>;
   })}
   <TouchableOpacity accessibilityRole="button" onPress={onBack} style={[s.action,{marginTop:16}]}>
