@@ -1,4 +1,4 @@
-// Educational everyday slang and profanity for recognition. Strong sexual/family-directed phrases are censored and not spoken.
+// Educational everyday slang and profanity for recognition, with Sinhala readings and examples.
 export const SLANG_VOCAB = {
   Serbian: [
     {word:"Budala",sound:"බුදාලා",meaning:"මෝඩයා / මෝඩ පුද්ගලයා",example:"Ne budi budala.",translation:"මෝඩ වැඩ කරන්න එපා.",level:"මධ්‍යම",note:"අපහාසාත්මකයි; මිතුරන් අතර විහිළුවටත් භාවිත විය හැකි නමුත් රිදවිය හැක."},
