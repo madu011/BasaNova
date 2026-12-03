@@ -6,6 +6,9 @@ on:
     paths:
       - "App.js"
       - "LessonPager.js"
+      - "AlphabetScreen.js"
+      - "alphabetData.js"
+      - "VerbGuideScreen.js"
       - "pronunciation.js"
       - "diagnostics.js"
       - "app.json"
