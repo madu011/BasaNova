@@ -22,6 +22,7 @@ assert.ok(!slangSource.includes("redacted:true") && !slangSource.includes("J***"
 assert.ok(appSource.includes("Alert.alert("), "Opening Slang must show the native 18+ confirmation popup");
 assert.ok(appSource.includes("වයස තහවුරු කරන විශ්වාසදායක ක්‍රමයක් නොමැති නිසා"), "18+ section must remain locked without reliable age assurance");
 assert.ok(!appSource.includes("setAdultLanguageAccess(true)"), "A self-declared age button must not unlock the adult section");
+assert.ok(appSource.includes("const adultLanguageAccess=false;"), "Adult-only glossary must remain locked without age assurance");
 assert.ok(appSource.includes("onPress={requestSlangAccess}"), "Slang button must invoke the confirmation popup");
 assert.ok(!appSource.includes("setAdultLanguageAccess(saved.adultLanguageAccess===true)"), "Age confirmation must not be silently restored from old saved progress");
 
