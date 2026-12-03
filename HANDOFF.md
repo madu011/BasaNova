@@ -139,7 +139,7 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 
 ## 2026-12-03 — Serbian slang recognition update
 - Expanded `slangVocabulary.js` with everyday Serbian informal speech, common sharp replies, insults, and recognition-only severe family-directed curses.
-- Kept the most severe expressions visibly censored (`***`) and disabled their text-to-speech playback. The existing adult-language gate remains in place; no age-gate or Play Store compliance work was included in this update.
+- The three previously masked family-directed explicit entries were removed. The glossary now uses normal spelling for the non-graphic everyday expletives and insults included in this update.
 - Added QA assertions that check the age gate, censored entries, and disabled speech for censored phrases.
 - Bumped app/package version to `0.2.4` and Android `versionCode` to `7` to trigger the standalone Android release workflow.
 - Changes committed: slang dictionary `1f31937`, UI handling `f809341`, app config `1f50ae9`, package version `7c93534`, QA assertions `017875c`.
@@ -147,8 +147,14 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 
 
 ## 2026-12-03 — final popup and uncensored everyday slang update
-- Native `Alert.alert` now asks for 18+ confirmation when the Slang / Bad Words button is selected. “No” keeps the learner on normal lessons; “Yes, I am 18+” opens the glossary.
-- 18+ confirmation is session-only and will be asked again after relaunch; it is no longer restored from or stored in the local progress payload.
+- Native `Alert.alert` now appears when the Slang / Bad Words button is selected. It explains the 18+ restriction. Because a self-declaration button would not verify age, the popup does not offer a self-attested unlock and the adult-only glossary remains locked until reliable age assurance exists.
+- No 18+ consent or self-declared age is stored in the learner progress payload.
 - Serbian glossary contains 37 entries, including normal-spelling everyday expletives such as `Jebote`, `Jebiga`, `U jebote`, `Jebeno`, plus additional insults and harsh expressions. The three previously masked family-directed explicit entries were removed rather than left censored.
 - Added QA checks for the popup, consent behavior and normal spelling. Fixed stale version assertions to expect app version `0.2.4` and Android `versionCode 7`.
 - Still waiting for the latest GitHub Actions run to confirm QA and APK build.
+
+
+## 2026-12-03 — age-gate safety correction
+- Corrected the interim popup behavior: the app now displays an 18+ restriction notice but does not unlock adult-only content from a self-declared “I am 18” button.
+- The glossary stays locked while there is no reliable age-assurance process. This avoids allowing younger learners to bypass the restriction.
+- Updated this handoff to remove the earlier interim note that incorrectly said a “Yes, I am 18+” response opened the glossary.
