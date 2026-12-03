@@ -25,6 +25,21 @@ assert.ok(appSource.includes('text:"නැහැ",style:"cancel",onPress:()=>{se
 assert.ok(appSource.includes("const [adultLanguageAccess,setAdultLanguageAccess]=useState(false);"), "18+ access must be session-only state");
 assert.ok(appSource.includes("onPress={requestSlangAccess}"), "Slang button must invoke the confirmation popup");
 assert.ok(!appSource.includes("setAdultLanguageAccess(saved.adultLanguageAccess===true)"), "Age confirmation must not be silently restored from old saved progress");
+assert.match(appSource, /const \[translateSelectionMode,setTranslateSelectionMode\]=useState\(false\)/u,
+  "Translator history must support a dedicated multi-select mode");
+assert.match(appSource, /const deleteTranslateHistoryItem=/u,
+  "Each translator history entry must be individually deletable");
+assert.match(appSource, /const deleteSelectedTranslateHistory=/u,
+  "Selected translator history entries must be deletable together");
+assert.match(appSource, /const clearTranslateHistory=/u,
+  "Translator history must support clearing all entries");
+assert.match(appSource, /setTranslateHistory\(items=>items\.filter\(entry=>getTranslateHistoryKey\(entry\)!==key\)\)/u,
+  "Deleting one history entry must preserve the others");
+assert.match(appSource, /setTranslateHistory\(items=>items\.filter\(entry=>!keys\.has\(getTranslateHistoryKey\(entry\)\)\)\)/u,
+  "Multi-select deletion must preserve unselected history entries");
+assert.match(appSource, /setTranslateHistory\(\[\]\)/u,
+  "Clear All must remove every translator history entry");
+
 
 
 assert.match(appSource, /if\(!language\|\|tab!=="progress"\)return \[\];/u,
