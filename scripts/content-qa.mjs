@@ -295,7 +295,7 @@ assert.match(persistenceEffect, /missionDate:missionDateRef\.current/u,
   "Daily mission progress must persist its local calendar date");
 assert.match(restoreEffect, /saved\.missionDate===missionDateRef\.current\?cleanMissionIndexes\(saved\.missionDone\):\[\]/u,
   "Daily mission completion must restore only for the current local date");
-assert.match(persistenceEffect, /\[storageReady,theme,lessonAnswers,lessonChecked,missionDone,xp,learned,translateHistory,language,favoriteWords,adultLanguageAccess,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted,placementComplete,activeCourseLevel,activeLessonIndex\]/u,
+assert.match(persistenceEffect, /\[storageReady,theme,lessonAnswers,lessonChecked,missionDone,xp,learned,translateHistory,language,favoriteWords,a2ExamSubmitted,b1ExamSubmitted,b2ExamSubmitted,c1ExamSubmitted,c2ExamSubmitted,placementComplete,activeCourseLevel,activeLessonIndex\]/u,
   "Every persisted learner state field must participate in the save effect dependencies");
 
 // Guard key App.js integrations that are easy to regress without changing lesson data.
