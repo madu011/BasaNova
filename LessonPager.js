@@ -70,7 +70,7 @@ const makeStyles = C => StyleSheet.create({
 export default function LessonPager({
   lesson, level, lessonNumber, totalLessons, listening, language,
   answers, setAnswers, checked, setChecked, complete, onComplete,
-  speak, pronounce, colors
+  speak, pronounce, colors, onOpenVerbGuide
 }) {
   const [pageIndex, setPageIndex] = useState(0);
   const pages = useMemo(() => buildPages(lesson, listening), [lesson, listening]);
@@ -149,6 +149,7 @@ export default function LessonPager({
             <Text style={styles.hintText}>💡 එක් කොටසක් හොඳින් බලලා “ඊළඟට” ඔබන්න. අවශ්‍ය වෙලාවක “ආපසු” ගිහින් කලින් කොටස නැවත බලන්න පුළුවන්.</Text>
           </View>
           <Text style={styles.meta}>වචන, ව්‍යාකරණ, උදාහරණ, සංවාද සහ පුහුණු ප්‍රශ්න වෙන වෙනම පෙන්වයි.</Text>
+          {!!onOpenVerbGuide && <TouchableOpacity accessibilityRole="button" onPress={onOpenVerbGuide} style={[styles.action,styles.secondaryAction]}><Text style={styles.secondaryActionText}>🧩 ක්‍රියාපද යොදන හැටි ඉගෙනගන්න</Text></TouchableOpacity>}
         </>
       );
     }
