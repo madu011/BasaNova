@@ -16,13 +16,14 @@ assert.match(canonicalProgress, /Do not report tests as passed unless they were 
 // build the entire vocabulary index or scan all 600 lessons on the home screen.
 const appSource = await readFile(new URL("../App.js", import.meta.url), "utf8");
 const slangSource = await readFile(new URL("../slangVocabulary.js", import.meta.url), "utf8");
-assert.match(slangSource, /export const SLANG_VOCAB = \{/u, "Slang dictionary must export its language collections");
-assert.match(slangSource, /word:"[^"]*\*{3}[^"]*"[^}]*redacted:true/u,
-  "Very strong family-directed phrases must remain visibly censored in the dictionary");
-assert.match(appSource, /showSlang\?\(adultLanguageAccess\?/u,
-  "Slang content must remain behind its existing age-restricted gate");
-assert.match(appSource, /item\.redacted\?<Text[^>]*>🔇/u,
-  "Censored phrases must not be played by text-to-speech");
+assert.ok(slangSource.includes('word:"Jebote!"'), "Serbian everyday expletive must appear in normal spelling");
+assert.ok(slangSource.includes('word:"Jebiga!"'), "Serbian everyday expletive must appear in normal spelling");
+assert.ok(!slangSource.includes("redacted:true") && !slangSource.includes("J***"), "Dictionary entries must not retain masked spellings");
+assert.ok(appSource.includes("Alert.alert("), "Opening Slang must show the native 18+ confirmation popup");
+assert.ok(appSource.includes('text:"ඔව්, මට 18යි"'), "Popup must provide an explicit 18+ confirmation action");
+assert.ok(appSource.includes("onPress={requestSlangAccess}"), "Slang button must invoke the confirmation popup");
+assert.ok(!appSource.includes("setAdultLanguageAccess(saved.adultLanguageAccess===true)"), "Age confirmation must not be silently restored from old saved progress");
+
 
 assert.match(appSource, /if\(!language\|\|tab!=="progress"\)return \[\];/u,
   "Full course progress must be deferred until the Progress tab is opened");
