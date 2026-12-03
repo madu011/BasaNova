@@ -20,7 +20,8 @@ assert.ok(slangSource.includes('word:"Jebote!"'), "Serbian everyday expletive mu
 assert.ok(slangSource.includes('word:"Jebiga!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(!slangSource.includes("redacted:true") && !slangSource.includes("J***"), "Dictionary entries must not retain masked spellings");
 assert.ok(appSource.includes("Alert.alert("), "Opening Slang must show the native 18+ confirmation popup");
-assert.ok(appSource.includes('text:"ඔව්, මට 18යි"'), "Popup must provide an explicit 18+ confirmation action");
+assert.ok(appSource.includes("වයස තහවුරු කරන විශ්වාසදායක ක්‍රමයක් නොමැති නිසා"), "18+ section must remain locked without reliable age assurance");
+assert.ok(!appSource.includes("setAdultLanguageAccess(true)"), "A self-declared age button must not unlock the adult section");
 assert.ok(appSource.includes("onPress={requestSlangAccess}"), "Slang button must invoke the confirmation popup");
 assert.ok(!appSource.includes("setAdultLanguageAccess(saved.adultLanguageAccess===true)"), "Age confirmation must not be silently restored from old saved progress");
 
