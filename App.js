@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo, useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity as NativeTouchableOpacity, ScrollView, StyleSheet, StatusBar, TextInput, AppState, Linking, Share, Platform, Alert, Animated, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity as NativeTouchableOpacity, ScrollView, StyleSheet, StatusBar, TextInput, AppState, Linking, Share, Platform, Modal, Animated, ActivityIndicator } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as Speech from "expo-speech";
 import * as Clipboard from "expo-clipboard";
@@ -72,6 +72,31 @@ const readableControlLabel=children=>{
 function TouchableOpacity({children,accessibilityRole="button",accessibilityLabel,accessibilityState,disabled=false,style,...props}){
  const label=accessibilityLabel||readableControlLabel(children)||"ක්‍රියා බොත්තම";
  return <NativeTouchableOpacity {...props} disabled={disabled} accessibilityRole={accessibilityRole} accessibilityLabel={label} accessibilityState={{...accessibilityState,disabled}} style={[style,disabled&&{opacity:0.45}]}>{children}</NativeTouchableOpacity>;
+}
+function AppDialog({dialog,onClose,colors}){
+ if(!dialog)return null;
+ const buttons=Array.isArray(dialog.buttons)&&dialog.buttons.length?dialog.buttons:[{text:"හරි"}];
+ return <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={()=>onClose(true)}>
+  <View style={{flex:1,backgroundColor:"rgba(0,0,0,0.66)",justifyContent:"center",alignItems:"center",padding:22}}>
+   <View accessibilityViewIsModal style={{width:"100%",maxWidth:430,backgroundColor:colors.panel,borderRadius:22,borderWidth:1,borderColor:colors.line,borderBottomWidth:4,borderBottomColor:colors.tealDark||colors.line,padding:20,shadowColor:"#000000",shadowOffset:{width:0,height:8},shadowOpacity:0.28,shadowRadius:12,elevation:12}}>
+    <View style={{width:42,height:4,borderRadius:4,backgroundColor:colors.teal,marginBottom:17}}/>
+    <Text style={{fontSize:18,fontWeight:"900",lineHeight:26,color:colors.white}}>{dialog.title}</Text>
+    {!!dialog.message&&<Text style={{fontSize:14,lineHeight:23,color:colors.muted,marginTop:10}}>{dialog.message}</Text>}
+    <View style={{flexDirection:"row",flexWrap:"wrap",gap:9,marginTop:21}}>
+     {buttons.map((button,index)=>{
+      const cancel=button.style==="cancel";
+      const destructive=button.style==="destructive";
+      const backgroundColor=cancel?colors.panel2:(destructive?"#B84D55":colors.teal);
+      const borderColor=cancel?colors.line:(destructive?"#B84D55":colors.teal);
+      const textColor=cancel?colors.teal:(destructive?"#FFFFFF":colors.bg);
+      return <TouchableOpacity key={button.text+"-"+index} accessibilityRole="button" onPress={()=>{onClose(false);if(typeof button.onPress==="function")button.onPress();}} style={{flex:1,minWidth:112,minHeight:46,justifyContent:"center",alignItems:"center",paddingHorizontal:10,paddingVertical:10,borderRadius:12,backgroundColor,borderWidth:1,borderColor,borderBottomWidth:3,borderBottomColor:cancel?colors.line:(destructive?"#87353D":colors.tealDark||colors.teal),shadowColor:"#000000",shadowOffset:{width:0,height:2},shadowOpacity:0.14,shadowRadius:2,elevation:2}}>
+       <Text style={{color:textColor,fontSize:12,fontWeight:"900",textAlign:"center",lineHeight:18}}>{button.text}</Text>
+      </TouchableOpacity>;
+     })}
+    </View>
+   </View>
+  </View>
+ </Modal>;
 }
 const MISSIONS=["අලුත් වචන 5ක් ඉගෙනගන්න","සංවාදයකට සවන් දෙන්න","වාක්‍යයක් හඬින් නැවත කියන්න"];
 const MISSION_ICONS=["📚","👂","🗣️"];
@@ -569,6 +594,9 @@ class AppErrorBoundary extends React.Component{
 }
 
 function AppCore(){
+ const [appDialog,setAppDialog]=useState(null);
+ const showAppDialog=(title,message,buttons=[],options={})=>setAppDialog({title,message,buttons,onDismiss:options?.onDismiss});
+ const closeAppDialog=dismissed=>{const onDismiss=appDialog?.onDismiss;setAppDialog(null);if(dismissed&&typeof onDismiss==="function")onDismiss();};
  const [theme,setTheme]=useState("dark");
  const C=PALETTES[theme];
  const s=useMemo(()=>makeStyles(C),[theme]);
@@ -859,7 +887,7 @@ function AppCore(){
  };
  const requestSlangAccess=()=>{
   setShowSlang(false);
-  Alert.alert(
+  showAppDialog(
    "🔞 18+ වයස් සීමා කළ කොටස",
    "මෙම කොටසේ Serbian සහ English භාෂාවල රළු slang, swear words සහ අපහාසාත්මක ප්‍රකාශ තිබෙනවා. ඔබට වයස අවුරුදු 18ක් හෝ ඊට වැඩිද?",
    [
@@ -889,7 +917,7 @@ function AppCore(){
  };
  const deleteTranslateHistoryItem=item=>{
   const key=getTranslateHistoryKey(item);
-  Alert.alert("පරිවර්තනය මකන්නද?","මෙම පරිවර්තනය පමණක් history එකෙන් ඉවත් වේ.",[
+  showAppDialog("පරිවර්තනය මකන්නද?","මෙම පරිවර්තනය පමණක් history එකෙන් ඉවත් වේ.",[
    {text:"අවලංගු කරන්න",style:"cancel"},
    {text:"මකන්න",style:"destructive",onPress:()=>{
     setTranslateHistory(items=>items.filter(entry=>getTranslateHistoryKey(entry)!==key));
@@ -900,7 +928,7 @@ function AppCore(){
  const deleteSelectedTranslateHistory=()=>{
   if(selectedTranslateHistory.length===0)return;
   const keys=new Set(selectedTranslateHistory);
-  Alert.alert("තෝරාගත් පරිවර්තන මකන්නද?",`පරිවර්තන ${selectedTranslateHistory.length}ක් history එකෙන් ඉවත් වේ.`,[
+  showAppDialog("තෝරාගත් පරිවර්තන මකන්නද?",`පරිවර්තන ${selectedTranslateHistory.length}ක් history එකෙන් ඉවත් වේ.`,[
    {text:"අවලංගු කරන්න",style:"cancel"},
    {text:"තෝරාගත් ඒවා මකන්න",style:"destructive",onPress:()=>{
     setTranslateHistory(items=>items.filter(entry=>!keys.has(getTranslateHistoryKey(entry))));
@@ -911,7 +939,7 @@ function AppCore(){
  };
  const clearTranslateHistory=()=>{
   if(translateHistory.length===0)return;
-  Alert.alert("සම්පූර්ණ history එක මකන්නද?","සියලුම සුරැකි පරිවර්තන ඉවත් වේ. මෙය ආපසු ලබාගත නොහැක.",[
+  showAppDialog("සම්පූර්ණ history එක මකන්නද?","සියලුම සුරැකි පරිවර්තන ඉවත් වේ. මෙය ආපසු ලබාගත නොහැක.",[
    {text:"අවලංගු කරන්න",style:"cancel"},
    {text:"සියල්ල මකන්න",style:"destructive",onPress:()=>{
     setTranslateHistory([]);
@@ -1571,6 +1599,7 @@ function AppCore(){
   </ScrollView>
   <View style={s.nav}>{[["home","⌂","මුල්"],["speak","◉","කතා"],["learn","▤","පාඩම්"],["vocabulary","▣","පොත"],["translate","文","පරිවර්තකය"],["teacher","◎","AI ගුරු"],["progress","▥","ප්‍රගතිය"]].map(([id,ic,label])=><TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:tab===id}} onPress={()=>{if(id!=="vocabulary"){vocabularyLoadToken.current+=1;setVocabularyEntries([]);setVocabularyLoading(false);setVocabularyProgress(0);}if(id==="vocabulary"){setVocabLevel(activeCourseLevel);setVocabDisplayLimit(30);setVocabLetter("ALL");setVocabSearch("");setVocabReloadNonce(value=>value+1);}if(id!=="translate"&&translateAbortRef.current){translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);}setTab(id);}} style={s.navItem}><View style={s.navIconBox}><Text style={[s.navIcon,tab===id&&{color:C.teal}]}>{ic}</Text></View><Text numberOfLines={2} style={[s.navLabel,tab===id&&{color:C.teal}]}>{label}</Text><View style={[s.navIndicator,tab===id&&s.navIndicatorActive]}/></TouchableOpacity>)}</View>
  </>}
+ <AppDialog dialog={appDialog} onClose={closeAppDialog} colors={C}/>
  </SafeAreaView></ThemeContext.Provider></SafeAreaProvider>;
 }
 export default function App(){
