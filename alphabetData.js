@@ -31,6 +31,14 @@ export const SERBIAN_ALPHABET = [
  {latin:"Ž",cyrillic:"Ж",name:"ෂේ",sound:"මෘදු ෂ් / zh",word:"žena",reading:"ෂෙනා",meaning:"කාන්තාව"}
 ];
 
+const SERBIAN_LETTER_NAMES = {
+ A:"a",B:"be",C:"ce","Č":"če","Ć":"će",D:"de","Dž":"dže","Đ":"đe",
+ E:"e",F:"ef",G:"ge",H:"ha",I:"i",J:"je",K:"ka",L:"el","Lj":"lje",
+ M:"em",N:"en","Nj":"nje",O:"o",P:"pe",R:"er",S:"es","Š":"še",T:"te",
+ U:"u",V:"ve",Z:"ze","Ž":"že"
+};
+SERBIAN_ALPHABET.forEach(item=>{item.spokenName=SERBIAN_LETTER_NAMES[item.latin];});
+
 export const ENGLISH_ALPHABET = [
  ["A","ඒ","ඇ","apple","ඇපල්","ඇපල් ගෙඩිය"],
  ["B","බී","බ්","book","බුක්","පොත"],
@@ -59,3 +67,5 @@ export const ENGLISH_ALPHABET = [
  ["Y","වයි","ය්","yes","යෙස්","ඔව්"],
  ["Z","සෙඩ් / සී","ස්","zoo","සූ","සත්වෝද්‍යානය"]
 ].map(([letter,name,sound,word,reading,meaning])=>({letter,name,sound,word,reading,meaning}));
+const ENGLISH_LETTER_NAMES={A:"ay",B:"bee",C:"see",D:"dee",E:"ee",F:"ef",G:"gee",H:"aitch",I:"eye",J:"jay",K:"kay",L:"el",M:"em",N:"en",O:"oh",P:"pee",Q:"cue",R:"ar",S:"ess",T:"tee",U:"you",V:"vee",W:"double u",X:"ex",Y:"why",Z:"zed"};
+ENGLISH_ALPHABET.forEach(item=>{item.spokenName=ENGLISH_LETTER_NAMES[item.letter];});
