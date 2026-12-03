@@ -40,7 +40,7 @@ assert.match(verbGuideSource, /biti/);
 assert.match(verbGuideSource, /imati/);
 assert.match(verbGuideSource, /Present Simple/);
 assert.match(verbGuideSource, /Past Simple/);
-assert.match(verbGuideSource, /Da li radiš\?/);
+assert.match(verbGuideSource, /Da li radiš danas\?/);
 assert.match(verbGuideSource, /Does she live here\?/);
 assert.match(lessonPagerSource, /ක්‍රියාපද යොදන හැටි ඉගෙනගන්න/);
 
