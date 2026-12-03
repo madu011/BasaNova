@@ -144,3 +144,11 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - Bumped app/package version to `0.2.4` and Android `versionCode` to `7` to trigger the standalone Android release workflow.
 - Changes committed: slang dictionary `1f31937`, UI handling `f809341`, app config `1f50ae9`, package version `7c93534`, QA assertions `017875c`.
 - Release readiness is not confirmed until the GitHub Actions QA/build workflow finishes successfully and the resulting APK is checked.
+
+
+## 2026-12-03 — final popup and uncensored everyday slang update
+- Native `Alert.alert` now asks for 18+ confirmation when the Slang / Bad Words button is selected. “No” keeps the learner on normal lessons; “Yes, I am 18+” opens the glossary.
+- 18+ confirmation is session-only and will be asked again after relaunch; it is no longer restored from or stored in the local progress payload.
+- Serbian glossary contains 37 entries, including normal-spelling everyday expletives such as `Jebote`, `Jebiga`, `U jebote`, `Jebeno`, plus additional insults and harsh expressions. The three previously masked family-directed explicit entries were removed rather than left censored.
+- Added QA checks for the popup, consent behavior and normal spelling. Fixed stale version assertions to expect app version `0.2.4` and Android `versionCode 7`.
+- Still waiting for the latest GitHub Actions run to confirm QA and APK build.
