@@ -275,3 +275,12 @@
 - Added source QA for the screens and content, and added their files to the GitHub Actions path filter. Version target is 0.2.6 / Android versionCode 9.
 - The latest workflow run was still pending when this note was written; earlier QA found and corrected a stale alphabet-title expectation. Do not report QA/APK/device verification as complete until the current-head run passes.
 - Keep canonical implementation baseline at 90%; runtime and device verification are separate.
+
+## 2026-12-03 — warm dark UI, raised controls and native motion
+- Updated dark theme to charcoal/sage/amber and matched splash/adaptive icon backgrounds; removed previous navy/blue dark-theme colors.
+- Added depth styling to main buttons/cards and border-only raised styling to repeated alphabet/verb controls to keep list rendering light.
+- Added 155 ms tab fade/vertical settle and 135 ms lesson-page fade/short horizontal slide using native-driver opacity/transform animation. No new dependency or layout animation introduced.
+- Added native startup, vocabulary and translator loading indicators.
+- Version target: 0.2.7 / Android versionCode 10.
+- Added CI regressions for color tokens, native-driver animations, loading feedback, button depth and splash/adaptive icon colors. Latest Actions run 47028786808 was in progress when recorded; APK and Android-device performance verification remain pending.
+- Preserve the overall implementation baseline at 90%; QA, APK release and physical-device responsiveness remain separately tracked.
