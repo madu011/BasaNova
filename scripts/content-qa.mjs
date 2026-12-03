@@ -23,7 +23,9 @@ const lessonPagerSource = await readFile(new URL("../LessonPager.js", import.met
 assert.ok(slangSource.includes('word:"Jebote!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(slangSource.includes('word:"Jebiga!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(!slangSource.includes("redacted:true") && !slangSource.includes("J***"), "Dictionary entries must not retain masked spellings");
-assert.ok(appSource.includes("Alert.alert("), "Opening Slang must show the native 18+ confirmation popup");
+assert.ok(appSource.includes("showAppDialog("), "Opening Slang must show the branded in-app 18+ confirmation popup");
+assert.ok(appSource.includes("function AppDialog(") && appSource.includes("<AppDialog dialog={appDialog}"), "All app dialogs must use the shared in-app UI component");
+assert.ok(!appSource.includes("Alert.alert("), "Native Alert popups must not be used in the app UI");
 assert.ok(appSource.includes('text:"ඔව්, මට 18ට වැඩියි",onPress:()=>{setAdultLanguageAccess(true);setShowSlang(true)}'), "The affirmative 18+ choice must grant access to the slang glossary");
 assert.ok(appSource.includes('text:"නැහැ",style:"cancel",onPress:()=>{setAdultLanguageAccess(false);setShowSlang(false)}'), "The under-18 choice must keep the learner in normal lessons");
 assert.ok(appSource.includes("const [adultLanguageAccess,setAdultLanguageAccess]=useState(false);"), "18+ access must be session-only state");
@@ -35,10 +37,13 @@ for (const letter of ["Dž","Lj","Nj","Č","Ć","Đ","Š","Ž"]) assert.ok(alpha
 for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") assert.ok(alphabetSource.includes(`["${letter}"`), `English alphabet must include ${letter} in order`);
 assert.match(alphabetScreenSource, /Cyrillic/);
 assert.match(alphabetScreenSource, /English Alphabet/);
-assert.match(alphabetScreenSource, /උදාහරණය/);
+assert.match(alphabetScreenSource, /EXAMPLE WORD/);
 assert.match(alphabetSource, /SERBIAN_LETTER_NAMES/);
 assert.match(alphabetSource, /ENGLISH_LETTER_NAMES/);
-assert.match(alphabetScreenSource, /speak\(item\.spokenName,language\)/, "Letter name audio must be available");
+assert.match(alphabetScreenSource, /speak\(selected\.spokenName,\s*language\)/, "Selected letter name audio must be available");
+assert.match(alphabetScreenSource, /letterButton:/, "Alphabet letters must be presented as selectable grid buttons");
+assert.match(alphabetScreenSource, /detailPanel:/, "Selected letter details must appear in a dedicated panel");
+assert.match(alphabetScreenSource, /selected\.meaning/, "The selected letter panel must show the Sinhala meaning");
 assert.match(verbGuideSource, /biti/);
 assert.match(verbGuideSource, /imati/);
 assert.match(verbGuideSource, /Present Simple/);
@@ -48,6 +53,8 @@ assert.match(verbGuideSource, /Učiš li srpski\?/);
 assert.ok(!verbGuideSource.includes("Radiš li srpski?"), "The Serbian question must use the natural verb učiti");
 assert.match(verbGuideSource, /Does she live here\?/);
 assert.match(lessonPagerSource, /ක්‍රියාපද යොදන හැටි ඉගෙනගන්න/);
+assert.match(lessonPagerSource, /paddingVertical:\s*7/, "Lesson step buttons must use compact vertical spacing");
+assert.match(lessonPagerSource, /borderBottomWidth:\s*3/, "Lesson step buttons must retain the polished 3D lower edge");
 
 assert.match(appSource, /const \[translateSelectionMode,setTranslateSelectionMode\]=useState\(false\)/u,
   "Translator history must support a dedicated multi-select mode");
