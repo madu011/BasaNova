@@ -13,7 +13,7 @@ const makeStyles=C=>StyleSheet.create({
  heading:{fontSize:12,fontWeight:"900",color:C.teal,marginTop:10},
  detail:{fontSize:13,color:C.white,lineHeight:21,marginTop:4},
  read:{fontSize:12,color:C.gold,marginTop:5},
- action:{alignSelf:"flex-start",paddingVertical:7,paddingHorizontal:10,backgroundColor:C.panel2,borderRadius:9,borderWidth:1,borderColor:C.line,borderBottomWidth:3,borderBottomColor:C.line,marginTop:9,elevation:2},
+ action:{alignSelf:"flex-start",paddingVertical:7,paddingHorizontal:10,backgroundColor:C.panel2,borderRadius:9,borderWidth:1,borderColor:C.line,borderBottomWidth:3,borderBottomColor:C.line,marginTop:9},
 });
 export default function AlphabetScreen({language,colors,speak,onBack}){
  const s=makeStyles(colors);
