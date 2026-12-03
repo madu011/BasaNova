@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const buildPages = (lesson, listening) => {
   if (!lesson) return [];
@@ -37,7 +37,7 @@ const makeStyles = C => StyleSheet.create({
   stepDone: { borderColor: C.teal },
   stepText: { fontSize: 11, color: C.muted, fontWeight: "900" },
   stepTextActive: { color: C.bg },
-  page: { backgroundColor: C.bg, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: C.line, minHeight: 300 },
+  page: { backgroundColor: C.bg, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.panel2, minHeight: 300 },
   pageEyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 1.1, color: C.teal },
   pageTitle: { fontSize: 20, fontWeight: "900", color: C.white, marginTop: 12, marginBottom: 8, lineHeight: 28 },
   body: { fontSize: 14, color: C.white, lineHeight: 24, marginTop: 8 },
@@ -50,9 +50,9 @@ const makeStyles = C => StyleSheet.create({
   hintText: { fontSize: 13, color: C.teal, lineHeight: 21, fontWeight: "700" },
   meta: { fontSize: 11, color: C.muted, lineHeight: 18, marginTop: 16 },
   feedback: { fontSize: 13, color: C.teal, fontWeight: "800", lineHeight: 22, marginTop: 12 },
-  action: { backgroundColor: C.teal, padding: 13, borderRadius: 12, alignItems: "center", marginTop: 12 },
+  action: { backgroundColor: C.teal, padding: 13, borderRadius: 12, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: C.teal, borderBottomWidth: 4, borderBottomColor: C.tealDark || C.teal, shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.2, shadowRadius: 3, elevation: 4 },
   actionText: { color: C.bg, fontSize: 13, fontWeight: "900" },
-  secondaryAction: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line },
+  secondaryAction: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.line, elevation: 2 },
   secondaryActionText: { color: C.teal, fontSize: 13, fontWeight: "900" },
   option: { padding: 12, borderRadius: 11, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, marginTop: 9 },
   optionSelected: { borderColor: C.teal, backgroundColor: C.panel2 },
@@ -73,9 +73,16 @@ export default function LessonPager({
   speak, pronounce, colors, onOpenVerbGuide
 }) {
   const [pageIndex, setPageIndex] = useState(0);
+  const pageMotion = useRef(new Animated.Value(0)).current;
   const pages = useMemo(() => buildPages(lesson, listening), [lesson, listening]);
   const styles = useMemo(() => makeStyles(colors), [colors]);
   useEffect(() => { setPageIndex(0); }, [lesson?.id]);
+  useEffect(() => {
+    pageMotion.setValue(0);
+    const animation = Animated.timing(pageMotion, { toValue: 1, duration: 135, useNativeDriver: true });
+    animation.start();
+    return () => animation.stop();
+  }, [pageIndex, lesson?.id, pageMotion]);
 
   if (!lesson || pages.length === 0) return null;
   const safeIndex = Math.min(pageIndex, pages.length - 1);
@@ -332,7 +339,7 @@ export default function LessonPager({
         ))}
       </ScrollView>
 
-      <View style={styles.page}>{pageContent}</View>
+      <Animated.View style={[styles.page, { opacity: pageMotion, transform: [{ translateX: pageMotion.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>{pageContent}</Animated.View>
       <View style={styles.controls}>
         <TouchableOpacity
           accessibilityRole="button"
