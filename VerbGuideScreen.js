@@ -227,7 +227,7 @@ const makeStyles=C=>StyleSheet.create({
  panel:{backgroundColor:C.panel,padding:18,borderRadius:20,borderWidth:1,borderColor:C.line,marginTop:16},
  title:{fontSize:19,fontWeight:"900",color:C.white,lineHeight:27},
  sub:{fontSize:13,color:C.muted,lineHeight:22,marginTop:8},
- level:{paddingVertical:10,paddingHorizontal:13,borderRadius:10,borderWidth:1,borderColor:C.line,backgroundColor:C.bg},
+ level:{paddingVertical:10,paddingHorizontal:13,borderRadius:10,borderWidth:1,borderColor:C.line,borderBottomWidth:3,borderBottomColor:C.line,backgroundColor:C.bg,elevation:2},
  levelText:{fontSize:12,fontWeight:"900",color:C.muted},
  selected:{backgroundColor:C.teal,borderColor:C.teal},
  selectedText:{color:C.bg},
@@ -238,7 +238,7 @@ const makeStyles=C=>StyleSheet.create({
  form:{fontSize:15,fontWeight:"900",color:C.white},
  reading:{fontSize:12,color:C.gold,lineHeight:20,marginTop:4},
  meaning:{fontSize:13,color:C.muted,lineHeight:21,marginTop:3},
- action:{alignSelf:"flex-start",paddingVertical:6,paddingHorizontal:9,backgroundColor:C.panel2,borderRadius:8,marginTop:7},
+ action:{alignSelf:"flex-start",paddingVertical:6,paddingHorizontal:9,backgroundColor:C.panel2,borderRadius:8,borderWidth:1,borderColor:C.line,borderBottomWidth:3,borderBottomColor:C.line,marginTop:7,elevation:2},
  example:{backgroundColor:C.panel2,borderRadius:10,padding:11,marginTop:9},
 });
 export default function VerbGuideScreen({language,level,setLevel,colors,speak,onBack}){
