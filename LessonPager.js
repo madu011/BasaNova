@@ -32,7 +32,7 @@ const makeStyles = C => StyleSheet.create({
   progressFill: { height: 7, backgroundColor: C.teal, borderRadius: 8 },
   progressLabel: { fontSize: 11, color: C.muted, fontWeight: "800", marginTop: 7 },
   stepRow: { gap: 8, paddingVertical: 12 },
-  step: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: C.bg, borderWidth: 1, borderColor: C.line },
+  step: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderBottomWidth: 2, borderBottomColor: C.panel2 },
   stepActive: { backgroundColor: C.teal, borderColor: C.teal },
   stepDone: { borderColor: C.teal },
   stepText: { fontSize: 11, color: C.muted, fontWeight: "900" },
@@ -60,9 +60,9 @@ const makeStyles = C => StyleSheet.create({
   optionWrong: { borderColor: "#D96B6B", backgroundColor: "#482A31" },
   optionText: { color: C.white, fontSize: 13, fontWeight: "700", lineHeight: 20 },
   controls: { flexDirection: "row", gap: 10, marginTop: 14 },
-  control: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 12, borderRadius: 13 },
+  control: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 12, borderRadius: 13, borderBottomWidth: 3, borderBottomColor: C.line, shadowColor: "#000000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 2, elevation: 3 },
   back: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line },
-  next: { backgroundColor: C.teal },
+  next: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal },
   backText: { color: C.teal, fontWeight: "900", fontSize: 14 },
   nextText: { color: C.bg, fontWeight: "900", fontSize: 14 }
 });
