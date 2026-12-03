@@ -594,7 +594,7 @@ function AppCore(){
  const [placementAnswers,setPlacementAnswers]=useState({});
  const [placementResult,setPlacementResult]=useState(null);
   const [language,setLanguage]=useState(null),[tab,setTab]=useState("home"),[index,setIndex]=useState(0),[learned,setLearned]=useState({Serbian:[],English:[]}),[dialogIndex,setDialogIndex]=useState(0),[lineIndex,setLineIndex]=useState(0),[showSlang,setShowSlang]=useState(false),[studyGuideOpen,setStudyGuideOpen]=useState(false);
-  const adultLanguageAccess=false;
+  const [adultLanguageAccess,setAdultLanguageAccess]=useState(false);
  useEffect(()=>{const subscription=AppState.addEventListener("change",state=>{if(state==="active"){const today=localDateKey();if(missionDateRef.current!==today){missionDateRef.current=today;missionDoneRef.current.clear();setMissionDone([]);}}});return()=>subscription.remove();},[]);
  const previousLanguage=useRef(null);
  useEffect(()=>{if(previousLanguage.current!==null&&previousLanguage.current!==language){setA2ExamSubmitted(false);setB1ExamSubmitted(false);setB2ExamSubmitted(false);setC1ExamSubmitted(false);setC2ExamSubmitted(false);}previousLanguage.current=language;},[language]);
@@ -844,9 +844,12 @@ function AppCore(){
   setShowSlang(false);
   Alert.alert(
    "🔞 18+ වයස් සීමා කළ කොටස",
-   "මෙම කොටසේ වැඩිහිටියන්ට පමණක් සුදුසු රළු භාෂාව සහ අසභ්‍ය ප්‍රකාශ තිබෙනවා. App එක තුළ සැබෑ වයස තහවුරු කරන ක්‍රමයක් දැනට නැති නිසා මේ කොටස තාවකාලිකව lock කරලා තියෙනවා.",
-   [{text:"හරි",style:"cancel"}],
-   {cancelable:true}
+   "මෙම කොටසේ Serbian සහ English භාෂාවල රළු slang, swear words සහ අපහාසාත්මක ප්‍රකාශ තිබෙනවා. ඔබට වයස අවුරුදු 18ක් හෝ ඊට වැඩිද?",
+   [
+    {text:"නැහැ",style:"cancel",onPress:()=>{setAdultLanguageAccess(false);setShowSlang(false)}},
+    {text:"ඔව්, මට 18ට වැඩියි",onPress:()=>{setAdultLanguageAccess(true);setShowSlang(true)}}
+   ],
+   {cancelable:true,onDismiss:()=>setShowSlang(false)}
   );
  };
  const choose=lang=>{setLanguage(lang);setActiveCourseLevel("A1");setActiveLessonIndex(0);setIndex(0);setTab("learn");setPlacementComplete(false);setPlacementStep("choose");setPlacementLevel("A1");setVocabLevel("A1");setPlacementAnswers({});setPlacementResult(null);setVocabSearch("");setVocabLetter("ALL");setVocabDisplayLimit(60);setShowFavoritesOnly(false);setExpandedLessonId(null);setDialogIndex(0);setLineIndex(0);setShowSlang(false);};
