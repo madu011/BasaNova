@@ -1012,6 +1012,7 @@ function AppCore(){
      </View>
     </View>
     {placementResult&&<View style={s.note}><Text style={s.noteTitle}>{placementResult.fromZero?"A1 ආරම්භක මට්ටම තෝරාගත්තා":placementResult.passed?"✅ මට්ටම් පරීක්ෂණය සමත්!":"📘 තව පුහුණුව සඳහා පහළ මට්ටම තෝරාගත්තා"}</Text><Text style={s.sub}>{placementResult.total?("ලකුණු "+placementResult.score+"/"+placementResult.total+" · ආරම්භක මට්ටම "+placementResult.startLevel):"කිසිදු පරීක්ෂණයක් නොගෙන A1 සිට ආරම්භ කරයි."}</Text><TouchableOpacity onPress={()=>setPlacementResult(null)}><Text style={s.link}>හරි</Text></TouchableOpacity></View>}
+    <Action secondary onPress={()=>openAlphabetGuide("learn")}>🔤 අකුරු සහ උච්චාරණය බලන්න</Action>
     <Action secondary onPress={()=>openVerbGuide("learn")}>🧩 මේ පාඩමේ ක්‍රියාපද යොදන හැටි බලන්න</Action>
     <LessonPager
      lesson={activeLesson}
