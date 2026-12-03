@@ -930,7 +930,7 @@ function AppCore(){
   <TouchableOpacity accessibilityRole="button" accessibilityLabel="English පාඨමාලාව තෝරන්න" onPress={()=>choose("English")} style={s.course}><Text style={s.flag}>🇬🇧</Text><View style={{flex:1}}><Text style={s.courseTitle}>English</Text><Text style={s.sub}>සිංහලෙන් English භාෂාව මුල සිට ඉගෙනගන්න</Text><Text style={s.level}>BEGINNER → ADVANCED</Text></View><Text style={s.arrow}>›</Text></TouchableOpacity>
   <View style={s.note}><Text style={s.noteTitle}>ඔබට කැමති වෙලාවක පාඨමාලාව මාරු කළ හැකියි</Text><Text style={s.sub}>Serbian පාඩමක් අතරතුර English වචන මිශ්‍ර කරන්නේ නැහැ. භාෂා දෙකේම පාඩම් සහ ප්‍රගතිය වෙන වෙනමයි.</Text></View>
   <Action secondary onPress={()=>{setReportStatus("");setTab("support");}}>🐞 Crash / Bug එකක් වාර්තා කරන්න</Action>
-  <Text style={s.footer}>Created by Madhuranga Yasanath</Text></ScreenTransition>
+  <Text style={s.footer}>Created by Madhuranga Yasanath</Text>
  </ScrollView>:<>
   {language&&<View style={s.courseBar}><Text style={s.courseBarText}>{language==="Serbian"?"🇷🇸":"🇬🇧"}  {language} COURSE</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="වෙනත් භාෂාවක් තෝරන්න" onPress={()=>{setLanguage(null);setTab("home");setPlacementComplete(false);setPlacementStep("choose");setPlacementResult(null);}}><Text style={s.switch}>භාෂාව මාරු කරන්න ↗</Text></TouchableOpacity></View>}
   <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} overScrollMode="never" contentContainerStyle={s.content}>
@@ -1567,7 +1567,7 @@ function AppCore(){
     <Action secondary onPress={()=>setTab("home")}>← Home වෙත ආපසු</Action>
    </View>}
    {tab==="teacher"&&<View style={s.panel}><Text style={{fontSize:36}}>🤖</Text><Text style={s.cardTitle}>🤖 ඔබේ {language} AI ගුරුතුමා</Text><Text style={s.sub}>මෙය දැනට AI Teacher preview එකකි. සජීවී AI සංවාද සහ කතා හඳුනාගැනීම ඊළඟ අදියරේදී ආරක්ෂිත backend එකක් හරහා සම්බන්ධ කරමු.</Text><Action onPress={()=>speak(language==="Serbian"?"Zdravo, kako si?":"Hello, how are you?",language)}>🔊 {language} හඬ අහන්න</Action></View>}
-   <Text style={s.footer}>Created by Madhuranga Yasanath</Text>
+   <Text style={s.footer}>Created by Madhuranga Yasanath</Text></ScreenTransition>
   </ScrollView>
   <View style={s.nav}>{[["home","⌂","මුල්"],["speak","◉","කතා"],["learn","▤","පාඩම්"],["vocabulary","▣","පොත"],["translate","文","පරිවර්තකය"],["teacher","◎","AI ගුරු"],["progress","▥","ප්‍රගතිය"]].map(([id,ic,label])=><TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:tab===id}} onPress={()=>{if(id!=="vocabulary"){vocabularyLoadToken.current+=1;setVocabularyEntries([]);setVocabularyLoading(false);setVocabularyProgress(0);}if(id==="vocabulary"){setVocabLevel(activeCourseLevel);setVocabDisplayLimit(30);setVocabLetter("ALL");setVocabSearch("");setVocabReloadNonce(value=>value+1);}if(id!=="translate"&&translateAbortRef.current){translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);}setTab(id);}} style={s.navItem}><View style={s.navIconBox}><Text style={[s.navIcon,tab===id&&{color:C.teal}]}>{ic}</Text></View><Text numberOfLines={2} style={[s.navLabel,tab===id&&{color:C.teal}]}>{label}</Text><View style={[s.navIndicator,tab===id&&s.navIndicatorActive]}/></TouchableOpacity>)}</View>
  </>}
