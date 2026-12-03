@@ -64,6 +64,10 @@ assert.equal((alphabetData.match(/\{latin:/g) || []).length, 30, "Serbian Latin 
 assert.equal((alphabetData.match(/^ \["[A-Z]"/gm) || []).length, 26, "English alphabet must contain 26 ordered letters");
 assert.match(alphabetScreen, /SERBIAN_ALPHABET/);
 assert.match(alphabetScreen, /ENGLISH_ALPHABET/);
+assert.match(alphabetData, /SERBIAN_LETTER_NAMES/);
+assert.match(alphabetData, /ENGLISH_LETTER_NAMES/);
+assert.match(alphabetScreen, /speak\(item\.spokenName,language\)/, "Alphabet letter names must have speech playback");
+assert.match(app, /openAlphabetGuide\("learn"\)/, "Alphabet guide must be reachable from inside the Learn screen");
 for (const level of ["A1","A2","B1","B2","C1","C2"]) assert.ok(verbGuideScreen.includes(level), `Verb guide must include ${level}`);
 assert.match(app, /showCourseExtras/, "Optional reference and revision sections must remain available");
 assert.match(app, /currentLessonPracticeComplete=!activeLesson\?\.practice\?\.length\|\|/, "Lessons without practice questions must still be completable");
