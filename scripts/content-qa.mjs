@@ -15,6 +15,15 @@ assert.match(canonicalProgress, /Do not report tests as passed unless they were 
 // App interaction regression checks: selecting a language must not eagerly
 // build the entire vocabulary index or scan all 600 lessons on the home screen.
 const appSource = await readFile(new URL("../App.js", import.meta.url), "utf8");
+const slangSource = await readFile(new URL("../slangVocabulary.js", import.meta.url), "utf8");
+assert.match(slangSource, /export const SLANG_VOCAB = \{/u, "Slang dictionary must export its language collections");
+assert.match(slangSource, /word:"[^"]*\*{3}[^"]*"[^}]*redacted:true/u,
+  "Very strong family-directed phrases must remain visibly censored in the dictionary");
+assert.match(appSource, /showSlang\?\(adultLanguageAccess\?/u,
+  "Slang content must remain behind its existing age-restricted gate");
+assert.match(appSource, /item\.redacted\?<Text[^>]*>🔇/u,
+  "Censored phrases must not be played by text-to-speech");
+
 assert.match(appSource, /if\(!language\|\|tab!=="progress"\)return \[\];/u,
   "Full course progress must be deferred until the Progress tab is opened");
 assert.match(appSource, /if\(!language\|\|tab!=="vocabulary"\)\{/u,
