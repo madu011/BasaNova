@@ -158,3 +158,10 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - Corrected the interim popup behavior: the app now displays an 18+ restriction notice but does not unlock adult-only content from a self-declared “I am 18” button.
 - The glossary stays locked while there is no reliable age-assurance process. This avoids allowing younger learners to bypass the restriction.
 - Updated this handoff to remove the earlier interim note that incorrectly said a “Yes, I am 18+” response opened the glossary.
+
+
+## 2026-12-03 — 18+ slang consent popup unlock
+- Slang / Bad Words now always opens a native Android confirmation popup asking whether the learner is 18 or older.
+- “ඔව්, මට 18ට වැඩියි” unlocks and displays the existing slang glossary. “නැහැ” closes the popup and leaves the learner on normal lessons.
+- The age choice is kept only in component state for the current app session; it is not added to the persisted learner progress payload and is asked again in a new app session.
+- QA assertions now verify the affirmative/negative popup actions and session-only access state.
