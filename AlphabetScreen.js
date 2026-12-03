@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SERBIAN_ALPHABET, ENGLISH_ALPHABET } from "./alphabetData";
 
@@ -18,20 +18,25 @@ const makeStyles=C=>StyleSheet.create({
 export default function AlphabetScreen({language,colors,speak,onBack}){
  const s=makeStyles(colors);
  const serbian=language==="Serbian";
+ const [serbianScript,setSerbianScript]=useState("Latin");
+ const cyrillicOrder="АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ".split("");
+ const entries=serbian?(serbianScript==="Latin"?SERBIAN_ALPHABET:[...SERBIAN_ALPHABET].sort((a,b)=>cyrillicOrder.indexOf(a.cyrillic)-cyrillicOrder.indexOf(b.cyrillic))):ENGLISH_ALPHABET;
  return <View style={s.panel}>
   <Text style={s.title}>{serbian?"🇷🇸 Serbian අකුරු මාලාව":"🇬🇧 English Alphabet"}</Text>
-  <Text style={s.sub}>{serbian?"Serbian භාෂාවේ අකුරු 30ක් තියෙනවා. මෙහි Latin අනුපිළිවෙළට Cyrillic අකුරත්, අකුරේ නම, හඬ, උදාහරණ වචනය සහ සිංහල තේරුමත් දක්වා ඇත. Dž, Lj, Nj යන දෙඅකුරු එකතුවත් එක් අකුරක් ලෙස ගණන් ගනී.":"English භාෂාවේ අකුරු 26ක් A සිට Z දක්වා අනුපිළිවෙළට දක්වා ඇත. අකුරේ නම, සාමාන්‍ය ආරම්භක හඬක්, උදාහරණ වචනය සහ සිංහල තේරුම මෙහි ඇත."}</Text>
+  <Text style={s.sub}>{serbian?"Serbian භාෂාවේ අකුරු 30ක් තියෙනවා. Latin සහ Cyrillic අක්ෂර දෙකම මෙහි වෙන වෙනම නිවැරදි අනුපිළිවෙළට බලන්න පුළුවන්. අකුරේ නම, හඬ, උදාහරණ වචනය සහ සිංහල තේරුමත් දක්වා ඇත. Dž, Lj, Nj යන දෙඅකුරු එකතුවත් එක් අකුරක් ලෙස ගණන් ගනී.":"English භාෂාවේ අකුරු 26ක් A සිට Z දක්වා අනුපිළිවෙළට දක්වා ඇත. අකුරේ නම, සාමාන්‍ය ආරම්භක හඬක්, උදාහරණ වචනය සහ සිංහල තේරුම මෙහි ඇත."}</Text>
+  {serbian&&<View style={{flexDirection:"row",gap:8,marginTop:13}}>{["Latin","Cyrillic"].map(script=><TouchableOpacity key={script} accessibilityRole="button" accessibilityState={{selected:serbianScript===script}} onPress={()=>setSerbianScript(script)} style={[s.action,{flex:1,alignItems:"center",backgroundColor:serbianScript===script?colors.teal:colors.panel2}]}><Text style={{color:serbianScript===script?colors.bg:colors.teal,fontWeight:"900"}}>{script==="Latin"?"A B C · Latin":"А Б В · Кирилица"}</Text></TouchableOpacity>)}</View>}
   <View style={{backgroundColor:colors.panel2,borderRadius:12,padding:12,marginTop:12}}>
    <Text style={s.heading}>💡 මතක තබාගන්න</Text>
    <Text style={s.sub}>{serbian?"Serbian උච්චාරණය සාමාන්‍යයෙන් අකුරු අනුව ස්ථාවරයි. Č සහ Ć, Dž සහ Đ වෙනස් හඬවල්. Sinhala අකුරෙන් දක්වන හඬ ආසන්න මඟපෙන්වීමක් පමණයි.":"English අකුරක නම සහ වචනයකදී එන හඬ එකම දෙයක් නොවේ. එකම අකුරට වචනය අනුව හඬ කිහිපයක් තිබිය හැක. Sinhala හඬ ලිවීම ආසන්න මඟපෙන්වීමක් පමණයි."}</Text>
   </View>
-  {(serbian?SERBIAN_ALPHABET:ENGLISH_ALPHABET).map((item,index)=>{
-   const latin=serbian?item.latin:item.letter;
+  {entries.map((item,index)=>{
+   const latin=serbian?(serbianScript==="Latin"?item.latin:item.cyrillic):item.letter;
+   const paired=serbian?(serbianScript==="Latin"?item.cyrillic:item.latin):null;
    const example=item.word;
    return <View key={latin} style={s.row}>
     <View style={s.top}>
      <Text style={s.letter}>{latin}</Text>
-     {serbian&&<Text style={s.pair}>{item.cyrillic}</Text>}
+     {serbian&&<Text style={s.pair}>{paired}</Text>}
      <View style={{flex:1}}>
       <Text style={s.heading}>{serbian?"අකුරේ නම":"Letter name"}: {item.name}</Text>
       <Text style={s.read}>හඬ: {item.sound}</Text>
