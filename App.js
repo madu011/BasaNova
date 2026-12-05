@@ -648,6 +648,18 @@ function AppCore(){
  const [translateVoiceListening,setTranslateVoiceListening]=useState(false);
  const [translateVoiceStatus,setTranslateVoiceStatus]=useState("");
  const [translateVoiceError,setTranslateVoiceError]=useState("");
+ const [translateConversationMode,setTranslateConversationMode]=useState(false);
+ const [conversationLeftLanguage,setConversationLeftLanguage]=useState("Sinhala");
+ const [conversationRightLanguage,setConversationRightLanguage]=useState("Serbian");
+ const [conversationMessages,setConversationMessages]=useState([]);
+ const [conversationLiveText,setConversationLiveText]=useState("");
+ const [conversationVoiceListening,setConversationVoiceListening]=useState(false);
+ const [conversationVoicePreparing,setConversationVoicePreparing]=useState(false);
+ const [conversationVoiceStatus,setConversationVoiceStatus]=useState("");
+ const [conversationVoiceError,setConversationVoiceError]=useState("");
+ const [conversationTranslating,setConversationTranslating]=useState(false);
+ const [conversationTranslationError,setConversationTranslationError]=useState("");
+ const [conversationPending,setConversationPending]=useState(null);
  const translateDirectionRef=useRef("si-sr");
  translateDirectionRef.current=translateDirection;
  const [translateSelectionMode,setTranslateSelectionMode]=useState(false),[selectedTranslateHistory,setSelectedTranslateHistory]=useState([]);
@@ -666,12 +678,21 @@ function AppCore(){
  const translateVoiceBaseRef=useRef("");
  const translateVoiceFinalRef=useRef("");
  const translateVoicePartialRef=useRef("");
+ const translateVoiceContextRef=useRef("translator");
+ const conversationSpeakerRef=useRef("left");
+ const conversationSourceLanguageRef=useRef("Sinhala");
+ const conversationTargetLanguageRef=useRef("Serbian");
  const joinVoiceText=(...parts)=>parts.map(part=>String(part||"").trim()).filter(Boolean).join(" ").replace(/\\s+/g," ").slice(0,500);
  useEffect(()=>{
   const startSubscription=ExpoSpeechRecognitionModule.addListener("start",()=>{
    translateVoiceListeningRef.current=true;
-   setTranslateVoiceListening(true);
-   setTranslateVoiceStatus("🎙️ දැන් කතා කරන්න… වචන තිරයේ ටිකෙන් ටික පෙන්වයි.");
+   if(translateVoiceContextRef.current==="conversation"){
+    setConversationVoiceListening(true);
+    setConversationVoiceStatus("🎙️ දැන් කතා කරන්න… වචන live පෙන්වයි.");
+   }else{
+    setTranslateVoiceListening(true);
+    setTranslateVoiceStatus("🎙️ දැන් කතා කරන්න… වචන තිරයේ ටිකෙන් ටික පෙන්වයි.");
+   }
   });
   const resultSubscription=ExpoSpeechRecognitionModule.addListener("result",event=>{
    const transcript=String(event?.results?.[0]?.transcript||"").trim();
@@ -682,11 +703,23 @@ function AppCore(){
    }else{
     translateVoicePartialRef.current=transcript;
    }
-   setTranslateInput(joinVoiceText(translateVoiceBaseRef.current,translateVoiceFinalRef.current,translateVoicePartialRef.current));
+   if(translateVoiceContextRef.current==="conversation"){
+    setConversationLiveText(joinVoiceText(translateVoiceFinalRef.current,translateVoicePartialRef.current));
+   }else if(translateVoiceContextRef.current==="translator"){
+    setTranslateInput(joinVoiceText(translateVoiceBaseRef.current,translateVoiceFinalRef.current,translateVoicePartialRef.current));
+   }
   });
   const errorSubscription=ExpoSpeechRecognitionModule.addListener("error",event=>{
+   const context=translateVoiceContextRef.current;
    translateVoiceListeningRef.current=false;
-   translateVoiceAutoTranslateRef.current=false;
+   translateVoiceContextRef.current="translator";
+   if(context==="conversation"){
+    setConversationVoiceListening(false);
+    setConversationLiveText("");
+    setConversationVoiceStatus("");
+    if(event?.error!=="aborted")setConversationVoiceError(event?.error==="language-not-supported"?"මෙම දුරකථනයේ තෝරාගත් භාෂාවේ voice recognition සහාය නැහැ.":event?.error==="not-allowed"?"Microphone permission ලබාදෙන්න.":event?.error==="network"?"Voice recognition සඳහා Internet සම්බන්ධතාවය පරීක්ෂා කරන්න.":"Voice input අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+    return;
+   }
    setTranslateVoiceListening(false);
    if(event?.error==="aborted")return;
    const messages={
@@ -700,9 +733,33 @@ function AppCore(){
    setTranslateVoiceStatus("");
   });
   const endSubscription=ExpoSpeechRecognitionModule.addListener("end",()=>{
+   const context=translateVoiceContextRef.current;
    translateVoiceListeningRef.current=false;
-   setTranslateVoiceListening(false);
    const spokenText=joinVoiceText(translateVoiceFinalRef.current,translateVoicePartialRef.current);
+   translateVoiceContextRef.current="translator";
+   if(context==="conversation"){
+    setConversationVoiceListening(false);
+    setConversationLiveText("");
+    if(spokenText){
+     setConversationPending({
+      speaker:conversationSpeakerRef.current,
+      sourceLanguage:conversationSourceLanguageRef.current,
+      targetLanguage:conversationTargetLanguageRef.current,
+      source:spokenText,
+      createdAt:Date.now()
+     });
+     setConversationVoiceStatus("වාක්‍යය අනෙක් භාෂාවට පරිවර්තනය කරමින්…");
+    }else{
+     setConversationVoiceStatus("හඬක් හඳුනාගත්තේ නැහැ. නැවත උත්සාහ කරන්න.");
+    }
+    return;
+   }
+   if(context==="discard"){
+    setTranslateVoiceListening(false);
+    setConversationVoiceListening(false);
+    return;
+   }
+   setTranslateVoiceListening(false);
    const finalText=joinVoiceText(translateVoiceBaseRef.current,spokenText);
    if(finalText)setTranslateInput(finalText);
    const shouldTranslate=translateVoiceAutoTranslateRef.current&&!!spokenText;
@@ -722,9 +779,39 @@ function AppCore(){
  useEffect(()=>{
   if(tab!=="translate"&&translateVoiceListeningRef.current){
    translateVoiceAutoTranslateRef.current=false;
+   translateVoiceContextRef.current="discard";
    try{ExpoSpeechRecognitionModule.stop();}catch{}
   }
  },[tab]);
+ useEffect(()=>{
+  if(!conversationPending)return;
+  let active=true;
+  const controller=new AbortController();
+  setConversationTranslating(true);
+  setConversationTranslationError("");
+  (async()=>{
+   try{
+    const codes={Sinhala:"si",Serbian:"sr",English:"en"};
+    const from=codes[conversationPending.sourceLanguage];
+    const to=codes[conversationPending.targetLanguage];
+    const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(conversationPending.source)+"&langpair="+from+"|"+to;
+    const response=await fetch(url,{signal:controller.signal});
+    if(!response.ok)throw new Error("පරිවර්තන සේවාවට සම්බන්ධ වීමට නොහැකි වුණා.");
+    const data=await response.json();
+    const translated=String(data?.responseData?.translatedText||"").trim();
+    if(data?.responseStatus!==200||!translated||translated.toLowerCase().includes("invalid source"))throw new Error("මේ වාක්‍යය පරිවර්තනය කරන්න බැරි වුණා.");
+    if(active){
+     setConversationMessages(items=>[...items,{...conversationPending,translation:translated}].slice(-80));
+     setConversationVoiceStatus("පණිවිඩය සූදානම්. අනෙක් පුද්ගලයාට දැන් කතා කළ හැකියි.");
+    }
+   }catch(error){
+    if(active&&error?.name!=="AbortError")setConversationTranslationError(error?.message||"පරිවර්තනය අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+   }finally{
+    if(active){setConversationTranslating(false);setConversationPending(null);}
+   }
+  })();
+  return()=>{active=false;controller.abort();};
+ },[conversationPending]);
  const [vocabDisplayLimit,setVocabDisplayLimit]=useState(60);
  const [favoriteWords,setFavoriteWords]=useState({Serbian:[],English:[]});
  const [showFavoritesOnly,setShowFavoritesOnly]=useState(false);
@@ -971,6 +1058,100 @@ function AppCore(){
  const next=()=>setIndex(v=>(v+1)%words.length);
  const mark=()=>{setLearned(v=>({...v,[language]:v[language].includes(current.word)?v[language]:[...v[language],current.word]}));next();};
  const copySerbianTranslation=async()=>{if(!translateOutput)return;try{await Clipboard.setStringAsync(translateOutput);setTranslateCopied(true);}catch(error){setTranslateError("Copy කරන්න බැරි වුණා.");}};
+ const switchTranslateDirection=direction=>{
+  if(translateVoiceListeningRef.current){
+   translateVoiceAutoTranslateRef.current=false;
+   translateVoiceContextRef.current="discard";
+   try{ExpoSpeechRecognitionModule.stop();}catch{}
+  }
+  if(translateAbortRef.current){translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);}
+  translateVoiceFinalRef.current="";
+  translateVoicePartialRef.current="";
+  translateVoiceBaseRef.current="";
+  setTranslateDirection(direction);
+  setTranslateInput("");
+  setTranslateOutput("");
+  setTranslateError("");
+  setTranslateCopied(false);
+  setTranslateVoiceStatus("");
+  setTranslateVoiceError("");
+ };
+ const speechLocales={Sinhala:"si-LK",Serbian:"sr-RS",English:"en-US"};
+ const selectConversationLanguage=(side,value)=>{
+  const other=side==="left"?conversationRightLanguage:conversationLeftLanguage;
+  if(value===other){setConversationTranslationError("දෙපැත්තට වෙනස් භාෂා දෙකක් තෝරන්න.");return;}
+  if(side==="left")setConversationLeftLanguage(value);
+  else setConversationRightLanguage(value);
+  setConversationTranslationError("");
+ };
+ const startConversationVoice=async speaker=>{
+  if(translateVoiceListeningRef.current){
+   if(translateVoiceContextRef.current==="conversation"&&conversationSpeakerRef.current===speaker)stopConversationVoice();
+   else setConversationVoiceError("දැනට කතා කරන කෙනාගේ turn එක අවසන් වූ පසු අනෙක් කෙනාට මයික් එක භාවිතා කරන්න.");
+   return;
+  }
+  if(conversationVoicePreparing||conversationTranslating)return;
+  const sourceLanguage=speaker==="left"?conversationLeftLanguage:conversationRightLanguage;
+  const targetLanguage=speaker==="left"?conversationRightLanguage:conversationLeftLanguage;
+  setConversationVoiceError("");
+  setConversationTranslationError("");
+  setConversationVoiceStatus("Microphone එක සූදානම් කරමින්…");
+  setConversationVoicePreparing(true);
+  try{
+   const available=await ExpoSpeechRecognitionModule.isRecognitionAvailable();
+   if(!available)throw new Error("මෙම device එකේ speech recognition සේවාවක් ලබාගත නොහැක.");
+   const permission=await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+   if(!permission?.granted)throw new Error("Microphone සහ speech recognition permission ලබාදෙන්න.");
+   translateVoiceContextRef.current="conversation";
+   translateVoiceFinalRef.current="";
+   translateVoicePartialRef.current="";
+   translateVoiceBaseRef.current="";
+   conversationSpeakerRef.current=speaker;
+   conversationSourceLanguageRef.current=sourceLanguage;
+   conversationTargetLanguageRef.current=targetLanguage;
+   setConversationLiveText("");
+   setConversationVoiceStatus("🎙️ කතා කරන්න… වචන live පෙන්වයි.");
+   translateVoiceListeningRef.current=true;
+   setConversationVoiceListening(true);
+   ExpoSpeechRecognitionModule.start({
+    lang:speechLocales[sourceLanguage],
+    interimResults:true,
+    maxAlternatives:1,
+    continuous:Platform.OS!=="android"||Number(Platform.Version)>=33,
+    requiresOnDeviceRecognition:false,
+    addsPunctuation:false,
+    iosTaskHint:"dictation",
+    androidIntentOptions:{EXTRA_LANGUAGE_MODEL:"free_form",EXTRA_PARTIAL_RESULTS:true,EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS:1800}
+   });
+  }catch(error){
+   translateVoiceListeningRef.current=false;
+   translateVoiceContextRef.current="translator";
+   setConversationVoiceListening(false);
+   setConversationVoiceStatus("");
+   setConversationVoiceError(error?.message||"Voice input ආරම්භ කරන්න බැරි වුණා.");
+  }finally{
+   setConversationVoicePreparing(false);
+  }
+ };
+ const stopConversationVoice=()=>{
+  if(!translateVoiceListeningRef.current||translateVoiceContextRef.current!=="conversation")return;
+  setConversationVoiceStatus("කතා කිරීම නතර කරමින්…");
+  try{ExpoSpeechRecognitionModule.stop();}catch(error){
+   translateVoiceListeningRef.current=false;
+   translateVoiceContextRef.current="translator";
+   setConversationVoiceListening(false);
+   setConversationVoiceError("Microphone එක නතර කිරීමේදී ගැටලුවක් ඇතිවුණා.");
+  }
+ };
+ const clearConversation=()=>{
+  if(translateVoiceListeningRef.current&&translateVoiceContextRef.current==="conversation")return;
+  setConversationMessages([]);
+  setConversationPending(null);
+  setConversationLiveText("");
+  setConversationTranslationError("");
+  setConversationVoiceError("");
+  setConversationVoiceStatus("");
+ };
  const startTranslateVoice=async()=>{
   if(translateVoiceListeningRef.current){stopTranslateVoice();return;}
   setTranslateVoiceError("");
@@ -980,6 +1161,7 @@ function AppCore(){
    if(!available)throw new Error("මෙම device එකේ speech recognition සේවාවක් ලබාගත නොහැක.");
    const permission=await ExpoSpeechRecognitionModule.requestPermissionsAsync();
    if(!permission?.granted)throw new Error("Microphone සහ speech recognition permission ලබාදෙන්න.");
+   translateVoiceContextRef.current="translator";
    translateVoiceBaseRef.current=translateInput.trim();
    translateVoiceFinalRef.current="";
    translateVoicePartialRef.current="";
@@ -1661,7 +1843,59 @@ function AppCore(){
     </>}
     </>}{tab==="alphabet"&&<AlphabetScreen language={language} colors={C} speak={speak} onBack={()=>setTab(referenceReturnTab)}/>}{tab==="verbs"&&<VerbGuideScreen language={language} level={verbGuideLevel} setLevel={setVerbGuideLevel} colors={C} speak={speak} onBack={()=>setTab(referenceReturnTab)}/>}
     {tab==="speak"&&<View style={s.panel}><Text style={s.eyebrow}>🎙️ REAL-LIFE SPEAKING · {language.toUpperCase()}</Text><Text style={s.cardTitle}>{dialog.title}</Text><Text style={s.sub}>{dialog.context} · වාක්‍ය අහන්න, හඬින් නැවත කියන්න.</Text><View style={s.stats}><View style={s.stat}><Text style={s.statNum}>{dialogIndex+1}/{dialogs.length}</Text><Text style={s.sub}>සංවාදය</Text></View><View style={s.stat}><Text style={s.statNum}>{lineIndex+1}/{dialog.lines.length}</Text><Text style={s.sub}>වාක්‍යය</Text></View></View><View style={s.example}><Text style={s.eyebrow}>🗣️ SAY IT OUT LOUD</Text><Text style={s.exampleWord}>{dialog.lines[lineIndex][0]}</Text>{language==="Serbian"&&<Text style={s.sound}>සිංහල උච්චාරණය: {pronounceForCourse("Serbian",dialog.lines[lineIndex][0])}</Text>}<Text style={s.sub}>තේරුම: {dialog.lines[lineIndex][1]}</Text><Action onPress={()=>speak(dialog.lines[lineIndex][0],language)}>🔊 Serbian හඬ අහන්න</Action></View><Action onPress={()=>setLineIndex(v=>v+1>=dialog.lines.length?0:v+1)}>ඊළඟ වාක්‍යය →</Action><Action secondary onPress={()=>{setDialogIndex(v=>(v+1)%dialogs.length);setLineIndex(0);}}>වෙනත් සංවාදයක් →</Action><Text style={s.sub}>💡 මුලින් හඬ අහන්න. ඉන්පසු තිරය නොබලා ඔබම කියන්න. දිනපතා කෙටි සංවාද පුහුණුවෙන් කතා කිරීමේ හැකියාව දියුණු කරගමු.</Text></View>}
-    {tab==="translate"&&<View style={s.panel}><Text style={s.eyebrow}>BIDIRECTIONAL TRANSLATOR</Text><Text style={s.cardTitle}>භාෂා දෙක අතර පරිවර්තනය</Text><Text style={s.sub}>සිංහල ↔ Serbian. දිශාව තෝරලා වාක්‍යය ඇතුළත් කරන්න.</Text><View style={{flexDirection:"row",gap:8,flexWrap:"wrap"}}><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="si-sr"}} onPress={()=>{if(translateVoiceListeningRef.current){translateVoiceAutoTranslateRef.current=false;ExpoSpeechRecognitionModule.stop();}if(translateAbortRef.current){translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);}setTranslateDirection("si-sr");setTranslateOutput("");setTranslateError("");setTranslateCopied(false);}} style={[s.action,{flex:1,backgroundColor:translateDirection==="si-sr"?C.teal:C.panel,borderBottomColor:translateDirection==="si-sr"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="si-sr"?{color:C.bg}:{color:C.white}]}>සිංහල → Serbian</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="sr-si"}} onPress={()=>{if(translateVoiceListeningRef.current){translateVoiceAutoTranslateRef.current=false;ExpoSpeechRecognitionModule.stop();}if(translateAbortRef.current){translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);}setTranslateDirection("sr-si");setTranslateOutput("");setTranslateError("");setTranslateCopied(false);}} style={[s.action,{flex:1,backgroundColor:translateDirection==="sr-si"?C.teal:C.panel,borderBottomColor:translateDirection==="sr-si"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="sr-si"?{color:C.bg}:{color:C.white}]}>Serbian → සිංහල</Text></TouchableOpacity></View><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateVoiceListening}} disabled={translateLoading} onPress={translateVoiceListening?stopTranslateVoice:startTranslateVoice} style={[s.action,{marginTop:12,backgroundColor:translateVoiceListening?"#B84D55":C.panel2,borderColor:translateVoiceListening?"#B84D55":C.line,borderBottomColor:translateVoiceListening?"#87353D":C.line,flexDirection:"row",justifyContent:"center",alignItems:"center",gap:9}]}>
+    {tab==="translate"&&<View style={s.panel}><Text style={s.eyebrow}>BIDIRECTIONAL TRANSLATOR</Text><Text style={s.cardTitle}>භාෂා දෙක අතර පරිවර්තනය</Text><Text style={s.sub}>සිංහල ↔ Serbian. දිශාව තෝරලා වාක්‍යය ඇතුළත් කරන්න.</Text>
+<Text style={s.sub}>තනි පරිවර්තනය හෝ දෙන්නාගේ සජීවී සංවාදය තෝරන්න.</Text>
+ <View style={{flexDirection:"row",gap:8,marginTop:12}}>
+  <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:!translateConversationMode}} onPress={()=>{if(!translateVoiceListeningRef.current)setTranslateConversationMode(false);}} style={[s.action,{flex:1,marginTop:0,backgroundColor:!translateConversationMode?C.teal:C.panel2,borderColor:C.line,borderBottomColor:!translateConversationMode?C.tealDark:C.line}]}>
+   <Text style={[s.actionText,{color:!translateConversationMode?C.bg:C.white}]}>✍️ තනි පරිවර්තනය</Text>
+  </TouchableOpacity>
+  <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateConversationMode}} onPress={()=>{if(!translateVoiceListeningRef.current)setTranslateConversationMode(true);}} style={[s.action,{flex:1,marginTop:0,backgroundColor:translateConversationMode?C.teal:C.panel2,borderColor:C.line,borderBottomColor:translateConversationMode?C.tealDark:C.line}]}>
+   <Text style={[s.actionText,{color:translateConversationMode?C.bg:C.white}]}>💬 දෙදෙනා කතා කරන්න</Text>
+  </TouchableOpacity>
+ </View>
+ {translateConversationMode?<View style={{marginTop:14}}>
+  <Text style={s.eyebrow}>LIVE TWO-PERSON CONVERSATION</Text>
+  <Text style={s.sub}>දෙදෙනාට තම තමන්ගේ භාෂාවෙන් මාරුවෙන් මාරුවට කතා කරන්න. මයික් එක ඔබලා කතා කර අවසන් වූ විට නැවත ඔබන්න.</Text>
+  <View style={{flexDirection:"row",gap:10,marginTop:14}}>
+   {[
+    {side:"left",name:"පුද්ගලයා 1",lang:conversationLeftLanguage},
+    {side:"right",name:"පුද්ගලයා 2",lang:conversationRightLanguage}
+   ].map(person=><View key={person.side} style={{flex:1,minWidth:0,backgroundColor:C.bg,borderWidth:1,borderColor:C.line,borderRadius:14,padding:10}}>
+    <Text style={{fontSize:12,fontWeight:"900",color:C.white}}>{person.name}</Text>
+    <Text style={{fontSize:10,color:C.muted,marginTop:3}}>කතා කරන භාෂාව</Text>
+    <View style={{flexDirection:"row",flexWrap:"wrap",gap:5,marginTop:9}}>
+     {["Sinhala","Serbian","English"].map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:person.lang===value}} disabled={translateVoiceListening||conversationVoicePreparing||conversationTranslating} onPress={()=>selectConversationLanguage(person.side,value)} style={{paddingHorizontal:7,paddingVertical:7,borderRadius:8,borderWidth:1,borderColor:person.lang===value?C.teal:C.line,backgroundColor:person.lang===value?C.teal:C.panel2,opacity:translateVoiceListening||conversationVoicePreparing||conversationTranslating?0.6:1}}>
+      <Text style={{fontSize:10,fontWeight:"800",color:person.lang===value?C.bg:C.white}}>{value==="Sinhala"?"සිංහල":value==="Serbian"?"Serbian":"English"}</Text>
+     </TouchableOpacity>)}
+    </View>
+    <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationVoiceListening&&conversationSpeakerRef.current===person.side}} disabled={conversationVoicePreparing||conversationTranslating||(conversationVoiceListening&&conversationSpeakerRef.current!==person.side)} onPress={()=>conversationVoiceListening?stopConversationVoice():startConversationVoice(person.side)} style={{marginTop:12,minHeight:54,alignItems:"center",justifyContent:"center",padding:9,borderRadius:11,borderWidth:1,borderColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#B84D55":C.teal,borderBottomWidth:3,borderBottomColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#87353D":C.tealDark,backgroundColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#B84D55":C.panel2,opacity:conversationVoicePreparing||conversationTranslating||(conversationVoiceListening&&conversationSpeakerRef.current!==person.side)?0.55:1}}>
+     <Text style={{fontSize:19}}>{conversationVoiceListening&&conversationSpeakerRef.current===person.side?"■":"🎙️"}</Text>
+     <Text style={{fontSize:11,fontWeight:"900",color:C.white,textAlign:"center"}}>{conversationVoiceListening&&conversationSpeakerRef.current===person.side?"නතර කරන්න":person.lang+" කතා කරන්න"}</Text>
+    </TouchableOpacity>
+   </View>)}
+  </View>
+  <TouchableOpacity accessibilityRole="button" disabled={conversationVoiceListening||conversationVoicePreparing||conversationTranslating} onPress={()=>{setConversationLeftLanguage(conversationRightLanguage);setConversationRightLanguage(conversationLeftLanguage);setConversationTranslationError("");}} style={[s.action,s.secondary,{marginTop:10}]}>
+   <Text style={[s.actionText,{color:C.teal}]}>⇄ භාෂා දෙක මාරු කරන්න</Text>
+  </TouchableOpacity>
+  {!!conversationLiveText&&<View style={{marginTop:13,padding:12,borderRadius:12,backgroundColor:C.panel2,borderWidth:1,borderColor:C.teal}}>
+   <Text style={s.eyebrow}>🎙️ LIVE VOICE · {conversationSpeakerRef.current==="left"?conversationLeftLanguage:conversationRightLanguage}</Text>
+   <Text style={{fontSize:14,color:C.white,marginTop:7}}>{conversationLiveText}</Text>
+  </View>}
+  {!!conversationVoiceStatus&&<Text style={[s.sub,{color:C.teal}]}>{conversationVoiceStatus}</Text>}
+  {!!conversationVoiceError&&<Text style={s.translateError}>{conversationVoiceError}</Text>}
+  {!!conversationTranslationError&&<Text style={s.translateError}>{conversationTranslationError}</Text>}
+  {conversationTranslating&&<View style={{flexDirection:"row",alignItems:"center",gap:9,marginTop:13}}><ActivityIndicator size="small" color={C.teal}/><Text style={s.sub}>අනෙක් පුද්ගලයාගේ භාෂාවට පරිවර්තනය කරමින්…</Text></View>}
+  <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:18}}>
+   <Text style={s.cardTitle}>💬 සංවාද පණිවිඩ</Text>
+   <TouchableOpacity accessibilityRole="button" disabled={conversationVoiceListening||conversationVoicePreparing||conversationTranslating||conversationMessages.length===0} onPress={clearConversation} style={s.historyAction}><Text style={s.historyActionText}>මකන්න</Text></TouchableOpacity>
+  </View>
+  {conversationMessages.length===0?<Text style={s.sub}>තවම පණිවිඩ නැහැ. ඉහළ මයික් දෙකෙන් කෙනෙක් කතා කරන්න.</Text>:conversationMessages.map((item,index)=><View key={item.createdAt+"-"+index} style={{alignSelf:item.speaker==="left"?"flex-start":"flex-end",width:"91%",marginTop:12,backgroundColor:item.speaker==="left"?C.bg:C.panel2,borderWidth:1,borderColor:C.line,borderRadius:16,padding:13,borderBottomWidth:3,borderBottomColor:C.panel}}>
+   <Text style={{fontSize:10,fontWeight:"900",color:C.teal}}>{item.speaker==="left"?"පුද්ගලයා 1":"පුද්ගලයා 2"} · {item.sourceLanguage} → {item.targetLanguage}</Text>
+   <Text style={{fontSize:11,color:C.muted,marginTop:7}}>{item.source}</Text>
+   <Text style={{fontSize:20,lineHeight:28,fontWeight:"900",color:C.white,marginTop:6}}>{item.translation}</Text>
+  </View>)}
+  <Text style={s.translateHint}>පණිවිඩයේ කුඩා අකුරින් පෙන්වන්නේ කතා කළ මුල් වාක්‍යයයි. ලොකු අකුරින් පෙන්වන්නේ අනෙක් පුද්ගලයාට තේරෙන පරිවර්තනයයි. Sinhala, Serbian සහ English තුනම භාවිතා කළ හැකියි.</Text>
+ </View>:<><View style={{flexDirection:"row",gap:8,flexWrap:"wrap"}}><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="si-sr"}} onPress={()=>switchTranslateDirection("si-sr")} style={[s.action,{flex:1,backgroundColor:translateDirection==="si-sr"?C.teal:C.panel,borderBottomColor:translateDirection==="si-sr"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="si-sr"?{color:C.bg}:{color:C.white}]}>සිංහල → Serbian</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="sr-si"}} onPress={()=>switchTranslateDirection("sr-si")} style={[s.action,{flex:1,backgroundColor:translateDirection==="sr-si"?C.teal:C.panel,borderBottomColor:translateDirection==="sr-si"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="sr-si"?{color:C.bg}:{color:C.white}]}>Serbian → සිංහල</Text></TouchableOpacity></View><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateVoiceListening}} disabled={translateLoading} onPress={translateVoiceListening?stopTranslateVoice:startTranslateVoice} style={[s.action,{marginTop:12,backgroundColor:translateVoiceListening?"#B84D55":C.panel2,borderColor:translateVoiceListening?"#B84D55":C.line,borderBottomColor:translateVoiceListening?"#87353D":C.line,flexDirection:"row",justifyContent:"center",alignItems:"center",gap:9}]}>
   <Text style={{fontSize:18,color:translateVoiceListening?"#FFFFFF":C.teal}}>{translateVoiceListening?"■":"🎙️"}</Text>
   <Text style={[s.actionText,{color:translateVoiceListening?"#FFFFFF":C.teal}]}>{translateVoiceListening?"කතා කිරීම නතර කරන්න":translateDirection==="si-sr"?"සිංහලෙන් කතා කරන්න":"Serbian වලින් කතා කරන්න"}</Text>
  </TouchableOpacity>
@@ -1698,7 +1932,8 @@ function AppCore(){
   {!translateSelectionMode&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="මෙම පරිවර්තනය මකන්න" onPress={()=>deleteTranslateHistoryItem(item)} style={{paddingHorizontal:9,paddingVertical:8,marginLeft:5}}><Text style={{fontSize:19}}>🗑️</Text></TouchableOpacity>}
  </View>;
 })}
-</View><Text style={s.sub}>පෞද්ගලිකත්වය: ඔබ ඇතුළත් කරන වාක්‍යය බාහිර පරිවර්තන සේවාවකට යවනු ලැබේ. මුරපද, බැංකු විස්තර හෝ වෙනත් රහස්‍ය තොරතුරු ඇතුළත් නොකරන්න.</Text><Text style={s.sub}>සටහන: මෙය අන්තර්ජාල සේවාවක් බැවින් සම්බන්ධතාවය අවශ්‍යයි; භාවිත සීමා තිබිය හැක. පරිවර්තනය සම්පූර්ණයෙන් නිවැරදි බව සහතික නැහැ.</Text></View>}
+</View><Text style={s.sub}>පෞද්ගලිකත්වය: ඔබ ඇතුළත් කරන වාක්‍යය බාහිර පරිවර්තන සේවාවකට යවනු ලැබේ. මුරපද, බැංකු විස්තර හෝ වෙනත් රහස්‍ය තොරතුරු ඇතුළත් නොකරන්න.</Text><Text style={s.sub}>සටහන: මෙය අන්තර්ජාල සේවාවක් බැවින් සම්බන්ධතාවය අවශ්‍යයි; භාවිත සීමා තිබිය හැක. පරිවර්තනය සම්පූර්ණයෙන් නිවැරදි බව සහතික නැහැ.</Text></>}
+   </View>}
    {tab==="progress"&&<View style={s.panel}><Text style={s.cardTitle}>🏆 {language} පාඨමාලා ප්‍රගතිය</Text><Text style={s.progress}>{percent}%</Text><View style={s.track}><View style={[s.fill,{width:percent+"%"}]}/></View><Text style={s.sub}>{count} / {words.length} වචන ඉගෙනගෙන ඇත.</Text><View style={s.stats}><View style={s.stat}><Text style={s.statNum}>{totalLessonsCompleted}/{totalCourseLessons}</Text><Text style={s.sub}>සම්පූර්ණ කළ පාඩම්</Text></View><View style={s.stat}><Text style={s.statNum}>{totalCourseLessons?Math.round(totalLessonsCompleted/totalCourseLessons*100):0}%</Text><Text style={s.sub}>පාඩම් ප්‍රගතිය</Text></View></View><Text style={s.lessonHeading}>CEFR මට්ටම් අනුව ප්‍රගතිය</Text>{courseLessonProgress.map(item=><View key={item.level} style={{marginTop:12}}><View style={{flexDirection:"row",justifyContent:"space-between"}}><Text style={s.cardTitle}>{item.level}</Text><Text style={s.sub}>{item.completed}/{item.total} · {item.percent}%</Text></View><View style={s.track}><View style={[s.fill,{width:item.percent+"%"}]}/></View></View>)}<Text style={s.sub}>පාඩමක් සම්පූර්ණ ලෙස සටහන් වන්නේ එහි සියලු පුහුණු ප්‍රශ්න සහ සවන් දීමේ අභ්‍යාස පරීක්ෂා කළ පසුවයි. භාෂා දෙකේ ප්‍රගතිය වෙන වෙනම සුරැකේ.</Text></View>}
    {tab==="support"&&<View style={s.panel}>
     <Text style={s.eyebrow}>BASANOVA · HELP & FEEDBACK</Text>
