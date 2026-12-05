@@ -1192,3 +1192,11 @@ assert.ok(appSource.includes("liveListenSourceLanguageRef.current") && appSource
 assert.ok(appSource.includes("liveListenMessages.map(item=>") && appSource.includes("item.translation"), "Live Listening must show a continuous transcript/translation history");
 assert.ok(appSource.includes("const closeLiveListenScreen=()=>") && appSource.includes("liveListenFullScreen"), "Live Listening full-screen page must close cleanly");
 assert.ok(appSource.includes('if(context==="liveListen"){\n    translateVoiceListeningRef.current=false;') && appSource.includes("startLiveListenRecognition(sessionId)"), "Live Listening must restart recognition after an unexpected session end while active");
+
+assert.ok(appSource.includes("volumeChangeEventOptions:{enabled:true,intervalMillis:100}"), "Live Listening must enable native microphone volume events");
+assert.ok(appSource.includes('addListener("volumechange"') && appSource.includes("animateLiveListenMeter(level,true)"), "Live Listening equalizer must react to actual input-volume events");
+assert.ok(appSource.includes("liveListenMeterBarsRef.current.map") && appSource.includes("scaleY:bar"), "Live Listening must display animated equalizer bars in the screen header");
+assert.ok(appSource.includes("Listening Sensitivity") && appSource.includes("updateLiveListenSensitivityFromTouch"), "Live Listening must have a user-adjustable sensitivity control");
+assert.ok(appSource.includes("liveListenSensitivityRef.current/100") && appSource.includes("isTooQuiet"), "Sensitivity must change the audio threshold used to accept recognized segments");
+assert.ok(appSource.includes("physical microphone gain") && appSource.includes("සම්පූර්ණ copyrighted lyrics"), "The UI must explain actual mic-gain and full-song-lyrics limitations");
+assert.ok(appSource.includes("continuous:Platform.OS!==\"android\"||Number(Platform.Version)>=33"), "Continuous segmented recognition must be enabled on Android 13+ and use restart fallback on older Android versions");
