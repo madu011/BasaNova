@@ -57,6 +57,14 @@ assert.match(lessonPagerSource, /paddingVertical:\s*7/, "Lesson step buttons mus
 assert.match(lessonPagerSource, /borderBottomWidth:\s*3/, "Lesson step buttons must retain the polished 3D lower edge");
 
 assert.ok(appSource.includes('from "expo-speech-recognition"'), "Translator voice input must use the native speech recognition module");
+assert.ok(appSource.includes("const switchTranslateDirection=") && appSource.includes("setTranslateInput(\"\");"), "Changing translator direction must clear the previous source text");
+assert.ok(appSource.includes("const [translateConversationMode,setTranslateConversationMode]=useState(false)"), "Translator must include a two-person conversation mode");
+assert.ok(appSource.includes("const [conversationLeftLanguage,setConversationLeftLanguage]=useState(\"Sinhala\")"), "Conversation Mode must support a Sinhala speaker side");
+assert.ok(appSource.includes("const [conversationRightLanguage,setConversationRightLanguage]=useState(\"Serbian\")"), "Conversation Mode must support a Serbian speaker side");
+assert.ok(appSource.includes("English:\"en\"") && appSource.includes("English:\"en-US\""), "Conversation Mode must support English recognition and translation");
+assert.ok(appSource.includes("LIVE TWO-PERSON CONVERSATION") && appSource.includes("startConversationVoice(person.side)"), "Conversation Mode must provide separate microphone turns for both speakers");
+assert.ok(appSource.includes("{item.source}</Text>") && appSource.includes("{item.translation}</Text>"), "Conversation messages must show the original phrase smaller and the translated meaning prominently");
+assert.ok(appSource.includes("setConversationMessages(items=>[...items,{...conversationPending,translation:translated}]"), "Completed conversation turns must be added to the two-way message history");
 assert.ok(appSource.includes("interimResults:true"), "Translator voice input must show partial words while the user is speaking");
 assert.ok(appSource.includes('lang:translateDirection==="si-sr"?"si-LK":"sr-RS"'), "Translator voice input must use Sinhala or Serbian locale based on the selected direction");
 assert.ok(appSource.includes("continuous:Platform.OS!=="), "Translator voice input must use continuous dictation where the platform supports it");
