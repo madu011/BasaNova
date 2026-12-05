@@ -61,6 +61,13 @@ assert.ok(appSource.includes("const switchTranslateDirection=") && appSource.inc
 assert.ok(appSource.includes("const [translateConversationMode,setTranslateConversationMode]=useState(false)"), "Translator must include a two-person conversation mode");
 assert.ok(appSource.includes("const [conversationLeftLanguage,setConversationLeftLanguage]=useState(\"Sinhala\")"), "Conversation Mode must support a Sinhala speaker side");
 assert.ok(appSource.includes("const [conversationRightLanguage,setConversationRightLanguage]=useState(\"Serbian\")"), "Conversation Mode must support a Serbian speaker side");
+assert.ok(appSource.includes("const [conversationAutoMode,setConversationAutoMode]=useState(false)"), "Conversation Mode must offer a distinct hands-free Auto Live option");
+assert.ok(appSource.includes("const startAutoLive=async()=>") && appSource.includes("const stopAutoLive=()=>"), "Auto Live must start and stop with a single session control");
+assert.ok(appSource.includes("setConversationAutoNextSpeaker(nextSpeaker)") && appSource.includes("startConversationVoice(nextSpeaker)"), "Auto Live must alternate language recognition automatically after each translated turn");
+assert.ok(appSource.includes("continuous:conversationAutoLiveRef.current?false"), "Auto Live must finish one speaker turn before switching to the other language");
+assert.ok(appSource.includes("setConversationAutoLive(false)") && appSource.includes("Auto Live නතර කළා"), "Auto Live must pause safely on stop, navigation, and recognition errors");
+assert.ok(appSource.includes("Start Auto Live") && appSource.includes("Hands-free Auto Live"), "Conversation UI must explain the one-start hands-free chat option");
+assert.ok(appSource.includes("මේ සියල්ල එකම phone එකේ BasaNova app එක තුළ සිදුවේ"), "Conversation Mode must make clear both people use one device and one app");
 assert.ok(appSource.includes("English:\"en\"") && appSource.includes("English:\"en-US\""), "Conversation Mode must support English recognition and translation");
 assert.ok(appSource.includes("LIVE TWO-PERSON CONVERSATION") && appSource.includes("startConversationVoice(person.side)"), "Conversation Mode must provide separate microphone turns for both speakers");
 assert.ok(appSource.includes("{item.source}</Text>") && appSource.includes("{item.translation}</Text>"), "Conversation messages must show the original phrase smaller and the translated meaning prominently");
