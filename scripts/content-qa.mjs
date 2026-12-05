@@ -61,6 +61,12 @@ assert.match(lessonPagerSource, /borderBottomWidth:\s*3/, "Lesson step buttons m
 
 assert.ok(appSource.includes('from "expo-speech-recognition"'), "Translator voice input must use the native speech recognition module");
 assert.ok(appSource.includes("const switchTranslateDirection=") && appSource.includes("setTranslateInput(\"\");"), "Changing translator direction must clear the previous source text");
+assert.ok(appSource.includes("const normalizeTranslationText=value=>{"), "Translation API values must be normalized to plain text before rendering");
+assert.ok(appSource.includes("normalizeTranslationText(data?.responseData?.translatedText)"), "Both regular and conversation translations must reject object-shaped API responses safely");
+assert.ok(appSource.includes('translateInput:{minHeight:88,maxHeight:152'), "The translator text box must start compact and expand only as needed");
+assert.ok(appSource.indexOf('<TextInput accessibilityLabel={translateDirection') < appSource.indexOf('🎙️ Voice & Live Translation'), "Text translation input must appear before the optional voice tools");
+assert.ok(appSource.includes('typeof translateOutput==="string"&&!!translateOutput.trim()'), "The translation result card must only render normalized text");
+
 assert.ok(appSource.includes("const [conversationFullScreen,setConversationFullScreen]=useState(false)"), "Translator must provide a dedicated full-screen two-person conversation page");
 assert.ok(appSource.includes("const [conversationLeftLanguage,setConversationLeftLanguage]=useState(\"Sinhala\")"), "Conversation Mode must support a Sinhala speaker side");
 assert.ok(appSource.includes("const [conversationRightLanguage,setConversationRightLanguage]=useState(\"Serbian\")"), "Conversation Mode must support a Serbian speaker side");
