@@ -448,7 +448,7 @@ assert.match(appSource, /const key=lesson\.id\+"-"\+questionIndex/u,
   "Lesson progress keys must be derived from globally unique lesson IDs");
 
 // Defensive local-data restore and language-service safeguards.
-assert.match(appSource, /saved\.translateHistory\.filter\(item=>item&&typeof item==="object"&&typeof item\.source==="string"&&typeof item\.result==="string"\)\.slice\(0,100\)/u,
+assert.match(appSource, /saved\.translateHistory\.filter\(item=>item&&typeof item==="object"&&typeof item\.source==="string"&&typeof item\.result==="string"&&item\.result!=="\[object Object\]"\)\.slice\(0,100\)/u,
   "Restored translator history must reject malformed entries and remain bounded");
 assert.match(appSource, /const cleanLearnedWords=value=>Array\.isArray\(value\)\s*\?\[\.\.\.new Set\(value\.filter\(item=>typeof item==="string"&&item\.trim\(\)\)\.map\(item=>item\.trim\(\)\)\)\]\.slice\(0,2000\)\s*:\[\]/u,
   "Restored favourites must be trimmed, non-empty, unique and bounded");
