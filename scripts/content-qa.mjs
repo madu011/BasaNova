@@ -56,6 +56,12 @@ assert.match(lessonPagerSource, /ක්‍රියාපද යොදන හැ
 assert.match(lessonPagerSource, /paddingVertical:\s*7/, "Lesson step buttons must use compact vertical spacing");
 assert.match(lessonPagerSource, /borderBottomWidth:\s*3/, "Lesson step buttons must retain the polished 3D lower edge");
 
+assert.ok(appSource.includes('from "expo-speech-recognition"'), "Translator voice input must use the native speech recognition module");
+assert.ok(appSource.includes("interimResults:true"), "Translator voice input must show partial words while the user is speaking");
+assert.ok(appSource.includes('lang:translateDirection==="si-sr"?"si-LK":"sr-RS"'), "Translator voice input must use Sinhala or Serbian locale based on the selected direction");
+assert.ok(appSource.includes("continuous:Platform.OS!=="), "Translator voice input must use continuous dictation where the platform supports it");
+assert.ok(appSource.includes("translateVoiceListening?stopTranslateVoice:startTranslateVoice"), "Translator must expose a microphone start/stop control");
+assert.ok(appSource.includes("translateVoiceFinalRef"), "Final speech segments must be accumulated without duplicating interim speech");
 assert.match(appSource, /const \[translateSelectionMode,setTranslateSelectionMode\]=useState\(false\)/u,
   "Translator history must support a dedicated multi-select mode");
 assert.match(appSource, /const deleteTranslateHistoryItem=/u,
