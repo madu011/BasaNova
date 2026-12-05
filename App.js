@@ -651,6 +651,8 @@ function AppCore(){
  const [conversationFullScreen,setConversationFullScreen]=useState(false);
  const [liveListenFullScreen,setLiveListenFullScreen]=useState(false);
  const [liveListenSourceLanguage,setLiveListenSourceLanguage]=useState("Serbian");
+ const [liveListenSensitivity,setLiveListenSensitivity]=useState(100);
+ const [liveListenSliderWidth,setLiveListenSliderWidth]=useState(0);
  const [liveListenTargetLanguage,setLiveListenTargetLanguage]=useState("Sinhala");
  const [liveListenActive,setLiveListenActive]=useState(false);
  const [liveListenListening,setLiveListenListening]=useState(false);
@@ -711,7 +713,30 @@ function AppCore(){
  const liveListenQueueRef=useRef([]);
  const liveListenProcessingRef=useRef(false);
  const liveListenMessageIdRef=useRef(0);
+ const liveListenSensitivityRef=useRef(100);
+ liveListenSensitivityRef.current=liveListenSensitivity;
+ const liveListenCurrentPeakRef=useRef(-2);
+ const liveListenHasVolumeRef=useRef(false);
+ const liveListenMeterBarsRef=useRef(null);
+ if(!liveListenMeterBarsRef.current)liveListenMeterBarsRef.current=Array.from({length:9},()=>new Animated.Value(0.08));
  const joinVoiceText=(...parts)=>parts.map(part=>String(part||"").trim()).filter(Boolean).join(" ").replace(/\\s+/g," ").slice(0,500);
+ const animateLiveListenMeter=(rawLevel,isActive=true)=>{
+  const numeric=Number(rawLevel);
+  const level=Number.isFinite(numeric)?Math.max(0,Math.min(1,(numeric+2)/12)):0;
+  const pattern=[0.42,0.76,0.56,1,0.68,0.9,0.5,0.78,0.38];
+  const animations=liveListenMeterBarsRef.current.map((bar,index)=>Animated.timing(bar,{
+   toValue:isActive?Math.max(0.08,level*pattern[index]):0.08,
+   duration:95,
+   useNativeDriver:true
+  }));
+  Animated.parallel(animations).start();
+ };
+ const updateLiveListenSensitivityFromTouch=event=>{
+  const width=liveListenSliderWidth||1;
+  const x=Number(event?.nativeEvent?.locationX);
+  if(!Number.isFinite(x))return;
+  setLiveListenSensitivity(Math.max(0,Math.min(100,Math.round(x/width*100))));
+ };
  useEffect(()=>{
   const startSubscription=ExpoSpeechRecognitionModule.addListener("start",()=>{
    translateVoiceListeningRef.current=true;
@@ -734,7 +759,10 @@ function AppCore(){
     if(event?.isFinal){
      liveListenPartialRef.current="";
      setLiveListenPartial("");
-     enqueueLiveListenSegment(transcript);
+     const segmentPeak=liveListenHasVolumeRef.current?liveListenCurrentPeakRef.current:null;
+     liveListenCurrentPeakRef.current=-2;
+     liveListenHasVolumeRef.current=false;
+     enqueueLiveListenSegment(transcript,segmentPeak);
     }else{
      liveListenPartialRef.current=transcript;
      setLiveListenPartial(transcript);
@@ -830,9 +858,12 @@ function AppCore(){
     translateVoiceListeningRef.current=false;
     setLiveListenListening(false);
     const trailingText=String(liveListenPartialRef.current||"").trim();
+    const trailingPeak=liveListenHasVolumeRef.current?liveListenCurrentPeakRef.current:null;
+    liveListenCurrentPeakRef.current=-2;
+    liveListenHasVolumeRef.current=false;
     liveListenPartialRef.current="";
     setLiveListenPartial("");
-    if(trailingText)enqueueLiveListenSegment(trailingText);
+    if(trailingText)enqueueLiveListenSegment(trailingText,trailingPeak);
     translateVoiceContextRef.current="translator";
     if(liveListenActiveRef.current&&!liveListenStopRequestedRef.current){
      const sessionId=liveListenSessionRef.current;
@@ -893,11 +924,23 @@ function AppCore(){
    setTranslateVoiceStatus(shouldTranslate?"හඳුනාගත් වාක්‍යය පරිවර්තනය කරමින්…":(spokenText?"Voice input නතර කළා.":"හඬක් ඇතුළත් වුණේ නැහැ."));
    if(shouldTranslate)translateText(finalText,translateDirectionRef.current);
   });
+  const volumeSubscription=ExpoSpeechRecognitionModule.addListener("volumechange",event=>{
+   const level=Number(event?.value);
+   if(!Number.isFinite(level))return;
+   if(liveListenActiveRef.current&&translateVoiceContextRef.current==="liveListen"){
+    liveListenHasVolumeRef.current=true;
+    liveListenCurrentPeakRef.current=Math.max(liveListenCurrentPeakRef.current,level);
+    animateLiveListenMeter(level,true);
+   }else{
+    animateLiveListenMeter(-2,false);
+   }
+  });
   return ()=>{
    startSubscription.remove();
    resultSubscription.remove();
    errorSubscription.remove();
    endSubscription.remove();
+   volumeSubscription.remove();
    translateVoiceAutoTranslateRef.current=false;
    if(translateVoiceListeningRef.current){try{ExpoSpeechRecognitionModule.abort();}catch{}}
   };
@@ -1441,21 +1484,28 @@ function AppCore(){
   setLiveListenTranslating(false);
   if(liveListenActiveRef.current)setLiveListenStatus("🎧 දිගටම සවන් දෙමින්…");
  };
- const enqueueLiveListenSegment=(sourceText)=>{
+ const enqueueLiveListenSegment=(sourceText,peakVolume=null)=>{
   const source=String(sourceText||"").trim();
   if(!source)return;
   const id=++liveListenMessageIdRef.current;
+  const threshold=3-(liveListenSensitivityRef.current/100)*5;
+  const isTooQuiet=Number.isFinite(peakVolume)&&peakVolume<threshold;
   const item={
    id,
    source,
    sourceLanguage:liveListenSourceLanguageRef.current,
    targetLanguage:liveListenTargetLanguageRef.current,
-   translation:"",
-   status:"queued",
+   translation:isTooQuiet?"හඬ මට්ටම අඩුයි. Sensitivity වැඩි කරන්න.":"",
+   status:isTooQuiet?"quiet":"queued",
+   peakVolume:Number.isFinite(peakVolume)?peakVolume:null,
    createdAt:Date.now()
   };
-  liveListenQueueRef.current.push(item);
   setLiveListenMessages(items=>[...items,item].slice(-120));
+  if(isTooQuiet){
+   setLiveListenError("අඩු ශබ්ද කොටසක් පරිවර්තනයෙන් ඉවත් කළා. Sensitivity වැඩි කළාම අඩු හඬත් පිළිගනී.");
+   return;
+  }
+  liveListenQueueRef.current.push(item);
   setLiveListenQueueCount(liveListenQueueRef.current.length);
   processLiveListenQueue();
  };
@@ -1475,6 +1525,9 @@ function AppCore(){
    }
    if(!liveListenActiveRef.current||sessionId!==liveListenSessionRef.current)return;
    translateVoiceContextRef.current="liveListen";
+   liveListenCurrentPeakRef.current=-2;
+   liveListenHasVolumeRef.current=false;
+   animateLiveListenMeter(-2,false);
    translateVoiceFinalRef.current="";
    translateVoicePartialRef.current="";
    liveListenPartialRef.current="";
@@ -1485,7 +1538,8 @@ function AppCore(){
     lang:speechLocales[liveListenSourceLanguageRef.current],
     interimResults:true,
     maxAlternatives:1,
-    continuous:true,
+    continuous:Platform.OS!=="android"||Number(Platform.Version)>=33,
+    volumeChangeEventOptions:{enabled:true,intervalMillis:100},
     requiresOnDeviceRecognition:false,
     addsPunctuation:false,
     iosTaskHint:"dictation",
@@ -1684,9 +1738,15 @@ function AppCore(){
     <Text style={{fontSize:20,fontWeight:"900",color:C.white}}>🎧 Live Listening</Text>
     <Text style={{fontSize:10,color:C.muted}}>අඛණ්ඩව අහලා · කොටසින් කොටස translate</Text>
    </View>
-   <TouchableOpacity accessibilityRole="button" disabled={liveListenActive||liveListenListening||liveListenTranslating||liveListenMessages.length===0} onPress={clearLiveListenMessages} style={{paddingVertical:9,paddingHorizontal:10,borderRadius:10,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line,opacity:liveListenMessages.length?1:0.45}}>
-    <Text style={{fontSize:11,fontWeight:"900",color:C.gold}}>Clear</Text>
-   </TouchableOpacity>
+   <View style={{alignItems:"center",justifyContent:"center",minWidth:62}}>
+    <View accessibilityLabel={liveListenListening?"Microphone is hearing sound":"Microphone meter idle"} style={{height:26,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:3}}>
+     {liveListenMeterBarsRef.current.map((bar,index)=><Animated.View key={"live-meter-"+index} style={{width:3,height:22,borderRadius:4,backgroundColor:liveListenListening?C.teal:C.muted,transform:[{scaleY:bar}]}}/>)}
+    </View>
+    <Text style={{fontSize:8,fontWeight:"900",letterSpacing:0.8,color:liveListenListening?C.teal:C.muted}}>{liveListenListening?"HEARING":"MIC"}</Text>
+    <TouchableOpacity accessibilityRole="button" disabled={liveListenActive||liveListenListening||liveListenTranslating||liveListenMessages.length===0} onPress={clearLiveListenMessages} style={{paddingVertical:6,paddingHorizontal:10,marginTop:2,borderRadius:8,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line,opacity:liveListenMessages.length?1:0.45}}>
+     <Text style={{fontSize:10,fontWeight:"900",color:C.gold}}>Clear</Text>
+    </TouchableOpacity>
+   </View>
   </View>
   <View style={{flexDirection:"row",gap:9}}>
    {[
@@ -1704,6 +1764,33 @@ function AppCore(){
   <TouchableOpacity accessibilityRole="button" disabled={liveListenActive||liveListenPreparing||liveListenListening} onPress={()=>{setLiveListenSourceLanguage(liveListenTargetLanguage);setLiveListenTargetLanguage(liveListenSourceLanguage);}} style={{alignSelf:"center",paddingHorizontal:12,paddingVertical:7,marginTop:8,borderRadius:9,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line}}>
    <Text style={{fontSize:11,fontWeight:"800",color:C.teal}}>⇄ භාෂා දෙක මාරු කරන්න</Text>
   </TouchableOpacity>
+  <View style={{marginTop:10,paddingHorizontal:5}}>
+   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
+    <Text style={{fontSize:11,fontWeight:"900",color:C.white}}>🎚️ Listening Sensitivity</Text>
+    <Text style={{fontSize:11,fontWeight:"900",color:C.teal}}>{liveListenSensitivity}%</Text>
+   </View>
+   <View
+    onLayout={event=>setLiveListenSliderWidth(event.nativeEvent.layout.width)}
+    onStartShouldSetResponder={()=>true}
+    onMoveShouldSetResponder={()=>true}
+    onResponderGrant={updateLiveListenSensitivityFromTouch}
+    onResponderMove={updateLiveListenSensitivityFromTouch}
+    style={{height:34,justifyContent:"center",marginTop:4}}
+    accessibilityRole="adjustable"
+    accessibilityLabel="Listening sensitivity"
+    accessibilityValue={{min:0,max:100,now:liveListenSensitivity}}
+   >
+    <View style={{height:7,borderRadius:8,backgroundColor:C.line,overflow:"hidden"}}>
+     <View style={{height:7,width:liveListenSensitivity+"%",borderRadius:8,backgroundColor:C.teal}}/>
+    </View>
+    <View style={{position:"absolute",left:Math.max(0,Math.min(liveListenSliderWidth-18,liveListenSliderWidth*liveListenSensitivity/100-9)),top:8,width:18,height:18,borderRadius:9,backgroundColor:C.white,borderWidth:3,borderColor:C.teal}}/>
+   </View>
+   <View style={{flexDirection:"row",justifyContent:"space-between"}}>
+    <Text style={{fontSize:9,color:C.muted}}>අඩු හඬ පෙරහන</Text>
+    <Text style={{fontSize:9,color:C.teal}}>ඉතා අඩු හඬත් පිළිගන්න</Text>
+   </View>
+   <Text style={{fontSize:9,lineHeight:14,color:C.muted,marginTop:4}}>ඉහළ අගය තෝරද්දී අඩු මට්ටමේ ශබ්දයෙන් හඳුනාගත් වාක්‍යත් පරිවර්තනයට යවයි. මෙය app-side threshold එකක් මිස phone එකේ physical microphone gain එක නොවේ.</Text>
+  </View>
   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:12,padding:10,borderRadius:11,backgroundColor:liveListenActive?C.panel2:C.bg,borderWidth:1,borderColor:liveListenActive?C.teal:C.line}}>
    <View style={{flexDirection:"row",alignItems:"center",gap:8}}>
     <View style={{width:8,height:8,borderRadius:4,backgroundColor:liveListenActive?C.teal:C.muted}}/>
@@ -1719,11 +1806,12 @@ function AppCore(){
    {liveListenMessages.length===0?<View style={{alignItems:"center",justifyContent:"center",paddingVertical:24}}>
     <Text style={{fontSize:48}}>🎧</Text>
     <Text style={{fontSize:18,fontWeight:"900",color:C.white,marginTop:10}}>අඛණ්ඩව සවන් දීම</Text>
-    <Text style={{fontSize:12,color:C.muted,textAlign:"center",lineHeight:20,marginTop:7}}>{liveListenSourceLanguage} කතාව අහලා, හඳුනාගන්නා සෑම වාක්‍ය කොටසක්ම {liveListenTargetLanguage} වලට පරිවර්තනය කර මෙහි එකතු කරනවා.</Text>
+    <Text style={{fontSize:12,color:C.muted,textAlign:"center",lineHeight:20,marginTop:7}}>{liveListenSourceLanguage} කතාව අහලා, හඳුනාගන්නා වාක්‍ය කොටස් {liveListenTargetLanguage} වලට පරිවර්තනය කර මෙහි එකතු කරනවා.</Text>
+    <Text style={{fontSize:10,color:C.muted,textAlign:"center",lineHeight:16,marginTop:10}}>🎵 සංගීතයේ ශබ්දය equalizer එකෙන් පෙන්වයි. ගීතවල සම්පූර්ණ copyrighted lyrics වචනයෙන් වචනය පරිවර්තනය නොකරන අතර, ගායන හඬ හඳුනාගැනීමත් සහතික නැහැ.</Text>
    </View>:liveListenMessages.map(item=><View key={item.id} style={{alignSelf:"stretch",marginTop:9,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line,borderRadius:15,padding:12,borderBottomWidth:3,borderBottomColor:C.line}}>
     <Text style={{fontSize:10,fontWeight:"900",color:C.teal}}>{item.sourceLanguage} → {item.targetLanguage}</Text>
     <Text style={{fontSize:11,color:C.muted,marginTop:6}}>{item.source}</Text>
-    <Text style={{fontSize:19,lineHeight:26,fontWeight:"900",color:C.white,marginTop:5}}>{item.status==="done"?item.translation:item.status==="error"?"පරිවර්තනය ලබාගන්න බැරි වුණා.":"පරිවර්තනය කරමින්…"}</Text>
+    <Text style={{fontSize:19,lineHeight:26,fontWeight:"900",color:C.white,marginTop:5}}>{item.status==="done"?item.translation:item.status==="quiet"?"හඬ මට්ටම අඩුයි — Sensitivity වැඩි කරන්න.":item.status==="error"?"පරිවර්තනය ලබාගන්න බැරි වුණා.":"පරිවර්තනය කරමින්…"}</Text>
    </View>)}
   </ScrollView>
   {!!liveListenStatus&&<Text style={{fontSize:11,color:C.teal,textAlign:"center",marginTop:5}}>{liveListenStatus}</Text>}
