@@ -2,7 +2,7 @@
   "expo": {
     "name": "BasaNova",
     "slug": "basanova",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.madhurangayasanath.basanova",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#141817"
@@ -27,7 +27,8 @@
           "microphonePermission": "BasaNova uses the microphone to type your Sinhala or Serbian speech into the translator.",
           "speechRecognitionPermission": "BasaNova uses speech recognition to convert your voice into text.",
           "androidSpeechServicePackages": [
-            "com.google.android.googlequicksearchbox"
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts"
           ]
         }
       ]
