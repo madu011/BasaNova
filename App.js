@@ -848,7 +848,10 @@ function AppCore(){
   if(!conversationAutoLive||!conversationAutoMode||!conversationAutoNextSpeaker||conversationTranslating||conversationPending||conversationVoiceListening||conversationVoicePreparing)return;
   const nextSpeaker=conversationAutoNextSpeaker;
   const timer=setTimeout(()=>{
-   if(conversationAutoLiveRef.current&&tab==="translate")startConversationVoice(nextSpeaker);
+   if(conversationAutoLiveRef.current&&tab==="translate"){
+    setConversationAutoNextSpeaker(null);
+    startConversationVoice(nextSpeaker);
+   }
   },650);
   return()=>clearTimeout(timer);
  },[conversationAutoLive,conversationAutoMode,conversationAutoNextSpeaker,conversationTranslating,conversationPending,conversationVoiceListening,conversationVoicePreparing,tab]);
@@ -1951,7 +1954,7 @@ function AppCore(){
   {conversationAutoMode&&<View style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:C.panel2,borderWidth:1,borderColor:conversationAutoLive?C.teal:C.line}}>
    <Text style={s.cardTitle}>⚡ Hands-free Auto Live</Text>
    <Text style={s.sub}>එක් වරක් Start කරන්න. App එක පළමු භාෂාව අසා පරිවර්තනය යවයි; ඉන්පසු දෙවැනි භාෂාව අසා නැවත පරිවර්තනය කරයි. කතා කරන කෙනා මාරු වන විට සුළු නිශ්ශබ්ද විරාමයක් දෙන්න. දෙදෙනාම microphone භාවිතා කරන බව දැනුවත් විය යුතුයි.</Text>
-   <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationAutoLive}} disabled={conversationVoicePreparing||conversationTranslating||(!conversationAutoLive&&translateVoiceListeningRef.current)} onPress={conversationAutoLive?stopAutoLive:startAutoLive} style={[s.action,{marginTop:12,backgroundColor:conversationAutoLive?"#B84D55":C.teal,borderColor:conversationAutoLive?"#B84D55":C.teal,borderBottomColor:conversationAutoLive?"#87353D":C.tealDark}]}>
+   <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationAutoLive}} disabled={!conversationAutoLive&&(conversationVoicePreparing||conversationTranslating||translateVoiceListeningRef.current)} onPress={conversationAutoLive?stopAutoLive:startAutoLive} style={[s.action,{marginTop:12,backgroundColor:conversationAutoLive?"#B84D55":C.teal,borderColor:conversationAutoLive?"#B84D55":C.teal,borderBottomColor:conversationAutoLive?"#87353D":C.tealDark}]}>
     <Text style={[s.actionText,{color:conversationAutoLive?"#FFFFFF":C.bg}]}>{conversationAutoLive?"■ Auto Live නතර කරන්න":"▶ Start Auto Live"}</Text>
    </TouchableOpacity>
    {conversationAutoLive&&<Text style={[s.sub,{color:C.teal}]}>සවන් දෙන්නේ: {conversationSpeakerRef.current==="left"?conversationLeftLanguage:conversationRightLanguage} · ඊළඟට: {conversationSpeakerRef.current==="left"?conversationRightLanguage:conversationLeftLanguage}</Text>}
