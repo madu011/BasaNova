@@ -20,6 +20,9 @@ const alphabetSource = await readFile(new URL("../alphabetData.js", import.meta.
 const alphabetScreenSource = await readFile(new URL("../AlphabetScreen.js", import.meta.url), "utf8");
 const verbGuideSource = await readFile(new URL("../VerbGuideScreen.js", import.meta.url), "utf8");
 const lessonPagerSource = await readFile(new URL("../LessonPager.js", import.meta.url), "utf8");
+assert.ok(appSource.includes('const LATEST_RELEASE_API="https://api.github.com/repos/madu011/BasaNova/releases/latest"'), "Updater must query only GitHub latest release, not the full release history");
+assert.ok(appSource.includes("const findLatestReleaseApk=(release,version)=>{") && appSource.includes("const expectedName=`BasaNova-v${version}.apk`;"), "Updater must select the APK that matches the latest release version exactly");
+assert.ok(appSource.includes("asset?.name===expectedName") && appSource.includes("const apk=findLatestReleaseApk(release,latestVersion);"), "Updater must never select an older or unrelated APK asset");
 assert.ok(slangSource.includes('word:"Jebote!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(slangSource.includes('word:"Jebiga!"'), "Serbian everyday expletive must appear in normal spelling");
 assert.ok(!slangSource.includes("redacted:true") && !slangSource.includes("J***"), "Dictionary entries must not retain masked spellings");

@@ -114,6 +114,11 @@ const compareAppVersions=(left,right)=>{
  for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1;}
  return 0;
 };
+const findLatestReleaseApk=(release,version)=>{
+ const expectedName=`BasaNova-v${version}.apk`;
+ if(!Array.isArray(release?.assets))return null;
+ return release.assets.find(asset=>asset?.name===expectedName&&typeof asset.browser_download_url==="string")||null;
+};
 const localDateKey=()=>{const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");};
 const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 const cleanProgressMap=(value,valid)=>{
@@ -1060,7 +1065,7 @@ function AppCore(){
     const latestVersion=String(release.tag_name||"").replace(/^v/i,"").trim();
     if(!latestVersion)throw new Error("GitHub release version එක හමු වුණේ නැහැ.");
     const newer=compareAppVersions(latestVersion,APP_VERSION)>0;
-    const apk=Array.isArray(release.assets)?release.assets.find(asset=>asset&&/\.apk$/i.test(String(asset.name||""))&&typeof asset.browser_download_url==="string"):null;
+    const apk=findLatestReleaseApk(release,latestVersion);
     if(newer&&!apk)throw new Error("අලුත් version එක තිබෙනවා. නමුත් APK file එක Release එකට එක් කරලා නැහැ.");
     if(newer&&apk&&!/^https:\/\/github\.com\/madu011\/BasaNova\/releases\/download\//i.test(apk.browser_download_url))throw new Error("APK download link එක විශ්වාසදායක GitHub Release link එකක් නොවේ.");
     if(active)setUpdateInfo({status:newer?"available":"current",latestVersion,downloadUrl:apk?.browser_download_url||null,releaseUrl:release.html_url||null,error:null});
