@@ -1181,3 +1181,14 @@ assert.ok(appSource.includes("conversationAutoNoSpeechRetriesRef.current<=2"), "
 assert.ok(appSource.includes('context==="conversation"&&(event?.error==="aborted"||event?.error==="no-speech")'), "Conversation abort/no-speech events must retain their context until the final end event");
 assert.ok(appSource.includes('requestTranslation(englishText,"en",to)'), "Conversation translation must fall back through English when a direct language pair is unavailable");
 assert.ok(appSource.includes("BackHandler.addEventListener") && appSource.includes("closeConversationFullScreen"), "Android hardware back must close the dedicated Live Chat screen");
+
+assert.ok(appSource.includes("const [liveListenFullScreen,setLiveListenFullScreen]=useState(false)"), "Live Listening must have a separate full-screen menu and screen");
+assert.ok(appSource.includes("Continuous Live Listening විවෘත කරන්න") && appSource.includes("🎧 Live Listening"), "Translator must expose a separate continuous listening mode");
+assert.ok(appSource.includes('if(context==="liveListen")') && appSource.includes("enqueueLiveListenSegment(transcript)"), "Live Listening must route final speech segments into its own translation queue");
+assert.ok(appSource.includes("continuous:true") && appSource.includes("EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS:600000"), "Live Listening must keep native recognition continuously open across speech segments");
+assert.ok(appSource.includes("const processLiveListenQueue=async()=>") && appSource.includes("liveListenQueueRef.current.shift()"), "Live Listening must translate queued speech segments sequentially without stopping recognition");
+assert.ok(appSource.includes("const stopLiveListening=()=>") && appSource.includes("ExpoSpeechRecognitionModule.stop();"), "Live Listening must have an explicit stop action that flushes the last spoken segment");
+assert.ok(appSource.includes("liveListenSourceLanguageRef.current") && appSource.includes("liveListenTargetLanguageRef.current"), "Live Listening must retain the chosen source and target languages for every segment");
+assert.ok(appSource.includes("liveListenMessages.map(item=>") && appSource.includes("item.translation"), "Live Listening must show a continuous transcript/translation history");
+assert.ok(appSource.includes("const closeLiveListenScreen=()=>") && appSource.includes("liveListenFullScreen"), "Live Listening full-screen page must close cleanly");
+assert.ok(appSource.includes('if(context==="liveListen"){\n    translateVoiceListeningRef.current=false;') && appSource.includes("startLiveListenRecognition(sessionId)"), "Live Listening must restart recognition after an unexpected session end while active");
