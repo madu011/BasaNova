@@ -651,6 +651,9 @@ function AppCore(){
  const [translateConversationMode,setTranslateConversationMode]=useState(false);
  const [conversationLeftLanguage,setConversationLeftLanguage]=useState("Sinhala");
  const [conversationRightLanguage,setConversationRightLanguage]=useState("Serbian");
+ const [conversationAutoMode,setConversationAutoMode]=useState(false);
+ const [conversationAutoLive,setConversationAutoLive]=useState(false);
+ const [conversationAutoNextSpeaker,setConversationAutoNextSpeaker]=useState(null);
  const [conversationMessages,setConversationMessages]=useState([]);
  const [conversationLiveText,setConversationLiveText]=useState("");
  const [conversationVoiceListening,setConversationVoiceListening]=useState(false);
@@ -680,6 +683,7 @@ function AppCore(){
  const translateVoicePartialRef=useRef("");
  const translateVoiceContextRef=useRef("translator");
  const conversationSpeakerRef=useRef("left");
+ const conversationAutoLiveRef=useRef(false);
  const conversationSourceLanguageRef=useRef("Sinhala");
  const conversationTargetLanguageRef=useRef("Serbian");
  const joinVoiceText=(...parts)=>parts.map(part=>String(part||"").trim()).filter(Boolean).join(" ").replace(/\\s+/g," ").slice(0,500);
@@ -717,7 +721,15 @@ function AppCore(){
     setConversationVoiceListening(false);
     setConversationLiveText("");
     setConversationVoiceStatus("");
-    if(event?.error!=="aborted")setConversationVoiceError(event?.error==="language-not-supported"?"මෙම දුරකථනයේ තෝරාගත් භාෂාවේ voice recognition සහාය නැහැ.":event?.error==="not-allowed"?"Microphone permission ලබාදෙන්න.":event?.error==="network"?"Voice recognition සඳහා Internet සම්බන්ධතාවය පරීක්ෂා කරන්න.":"Voice input අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+    if(event?.error!=="aborted"){
+     setConversationVoiceError(event?.error==="language-not-supported"?"මෙම දුරකථනයේ තෝරාගත් භාෂාවේ voice recognition සහාය නැහැ.":event?.error==="not-allowed"?"Microphone permission ලබාදෙන්න.":event?.error==="network"?"Voice recognition සඳහා Internet සම්බන්ධතාවය පරීක්ෂා කරන්න.":"Voice input අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+     if(conversationAutoLiveRef.current){
+      conversationAutoLiveRef.current=false;
+      setConversationAutoLive(false);
+      setConversationAutoNextSpeaker(null);
+      setConversationVoiceStatus("Auto Live නතර කළා. දෝෂය නිවැරදි කර නැවත Start කරන්න.");
+     }
+    }
     return;
    }
    setTranslateVoiceListening(false);
@@ -750,7 +762,8 @@ function AppCore(){
      });
      setConversationVoiceStatus("වාක්‍යය අනෙක් භාෂාවට පරිවර්තනය කරමින්…");
     }else{
-     setConversationVoiceStatus("හඬක් හඳුනාගත්තේ නැහැ. නැවත උත්සාහ කරන්න.");
+     setConversationVoiceStatus(conversationAutoLiveRef.current?"🎙️ කතා කරනතුරු සවන් දෙමින්…":"හඬක් හඳුනාගත්තේ නැහැ. නැවත උත්සාහ කරන්න.");
+     if(conversationAutoLiveRef.current)setConversationAutoNextSpeaker(conversationSpeakerRef.current);
     }
     return;
    }
@@ -777,6 +790,11 @@ function AppCore(){
   };
  },[]);
  useEffect(()=>{
+  if(tab!=="translate"&&conversationAutoLiveRef.current){
+   conversationAutoLiveRef.current=false;
+   setConversationAutoLive(false);
+   setConversationAutoNextSpeaker(null);
+  }
   if(tab!=="translate"&&translateVoiceListeningRef.current){
    translateVoiceAutoTranslateRef.current=false;
    translateVoiceContextRef.current="discard";
@@ -802,16 +820,38 @@ function AppCore(){
     if(data?.responseStatus!==200||!translated||translated.toLowerCase().includes("invalid source"))throw new Error("මේ වාක්‍යය පරිවර්තනය කරන්න බැරි වුණා.");
     if(active){
      setConversationMessages(items=>[...items,{...conversationPending,translation:translated}].slice(-80));
-     setConversationVoiceStatus("පණිවිඩය සූදානම්. අනෙක් පුද්ගලයාට දැන් කතා කළ හැකියි.");
+     if(conversationAutoLiveRef.current){
+      const nextSpeaker=conversationPending.speaker==="left"?"right":"left";
+      setConversationAutoNextSpeaker(nextSpeaker);
+      setConversationVoiceStatus((nextSpeaker==="left"?"පුද්ගලයා 1":"පුද්ගලයා 2")+" දැන් කතා කරන්න. Auto Live සවන් දෙයි…");
+     }else{
+      setConversationVoiceStatus("පණිවිඩය සූදානම්. අනෙක් පුද්ගලයාට දැන් කතා කළ හැකියි.");
+     }
     }
    }catch(error){
-    if(active&&error?.name!=="AbortError")setConversationTranslationError(error?.message||"පරිවර්තනය අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+    if(active&&error?.name!=="AbortError"){
+     setConversationTranslationError(error?.message||"පරිවර්තනය අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+     if(conversationAutoLiveRef.current){
+      conversationAutoLiveRef.current=false;
+      setConversationAutoLive(false);
+      setConversationAutoNextSpeaker(null);
+      setConversationVoiceStatus("පරිවර්තනය අසාර්ථක වූ නිසා Auto Live නතර කළා.");
+     }
+    }
    }finally{
     if(active){setConversationTranslating(false);setConversationPending(null);}
    }
   })();
   return()=>{active=false;controller.abort();};
  },[conversationPending]);
+ useEffect(()=>{
+  if(!conversationAutoLive||!conversationAutoMode||!conversationAutoNextSpeaker||conversationTranslating||conversationPending||conversationVoiceListening||conversationVoicePreparing)return;
+  const nextSpeaker=conversationAutoNextSpeaker;
+  const timer=setTimeout(()=>{
+   if(conversationAutoLiveRef.current&&tab==="translate")startConversationVoice(nextSpeaker);
+  },650);
+  return()=>clearTimeout(timer);
+ },[conversationAutoLive,conversationAutoMode,conversationAutoNextSpeaker,conversationTranslating,conversationPending,conversationVoiceListening,conversationVoicePreparing,tab]);
  const [vocabDisplayLimit,setVocabDisplayLimit]=useState(60);
  const [favoriteWords,setFavoriteWords]=useState({Serbian:[],English:[]});
  const [showFavoritesOnly,setShowFavoritesOnly]=useState(false);
@@ -1117,7 +1157,7 @@ function AppCore(){
     lang:speechLocales[sourceLanguage],
     interimResults:true,
     maxAlternatives:1,
-    continuous:Platform.OS!=="android"||Number(Platform.Version)>=33,
+    continuous:conversationAutoLiveRef.current?false:(Platform.OS!=="android"||Number(Platform.Version)>=33),
     requiresOnDeviceRecognition:false,
     addsPunctuation:false,
     iosTaskHint:"dictation",
@@ -1127,11 +1167,34 @@ function AppCore(){
    translateVoiceListeningRef.current=false;
    translateVoiceContextRef.current="translator";
    setConversationVoiceListening(false);
+   if(conversationAutoLiveRef.current){
+    conversationAutoLiveRef.current=false;
+    setConversationAutoLive(false);
+    setConversationAutoNextSpeaker(null);
+   }
    setConversationVoiceStatus("");
    setConversationVoiceError(error?.message||"Voice input ආරම්භ කරන්න බැරි වුණා.");
   }finally{
    setConversationVoicePreparing(false);
   }
+ };
+ const startAutoLive=async()=>{
+  if(conversationVoicePreparing||conversationTranslating||translateVoiceListeningRef.current)return;
+  conversationAutoLiveRef.current=true;
+  setConversationAutoLive(true);
+  setConversationAutoMode(true);
+  setConversationAutoNextSpeaker(null);
+  setConversationVoiceError("");
+  setConversationTranslationError("");
+  setConversationVoiceStatus("Auto Live සක්‍රියයි. පළමු පුද්ගලයා ("+conversationLeftLanguage+") කතා කරන්න.");
+  await startConversationVoice("left");
+ };
+ const stopAutoLive=()=>{
+  conversationAutoLiveRef.current=false;
+  setConversationAutoLive(false);
+  setConversationAutoNextSpeaker(null);
+  setConversationVoiceStatus("Auto Live නතර කළා. පණිවිඩ ඉතිහාසය තවම තිබේ.");
+  if(translateVoiceListeningRef.current&&translateVoiceContextRef.current==="conversation")stopConversationVoice();
  };
  const stopConversationVoice=()=>{
   if(!translateVoiceListeningRef.current||translateVoiceContextRef.current!=="conversation")return;
@@ -1144,7 +1207,7 @@ function AppCore(){
   }
  };
  const clearConversation=()=>{
-  if(translateVoiceListeningRef.current&&translateVoiceContextRef.current==="conversation")return;
+  if(conversationAutoLiveRef.current||(translateVoiceListeningRef.current&&translateVoiceContextRef.current==="conversation"))return;
   setConversationMessages([]);
   setConversationPending(null);
   setConversationLiveText("");
@@ -1855,6 +1918,14 @@ function AppCore(){
  </View>
  {translateConversationMode?<View style={{marginTop:14}}>
   <Text style={s.eyebrow}>LIVE TWO-PERSON CONVERSATION</Text>
+  <View style={{flexDirection:"row",gap:8,marginTop:12}}>
+   <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:!conversationAutoMode}} disabled={conversationAutoLive||conversationVoiceListening||conversationVoicePreparing||conversationTranslating} onPress={()=>setConversationAutoMode(false)} style={[s.action,{flex:1,marginTop:0,backgroundColor:!conversationAutoMode?C.teal:C.panel2,borderColor:C.line,borderBottomColor:!conversationAutoMode?C.tealDark:C.line}]}>
+    <Text style={[s.actionText,{color:!conversationAutoMode?C.bg:C.white}]}>🎙️ Manual turns</Text>
+   </TouchableOpacity>
+   <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationAutoMode}} disabled={conversationAutoLive||conversationVoiceListening||conversationVoicePreparing||conversationTranslating} onPress={()=>setConversationAutoMode(true)} style={[s.action,{flex:1,marginTop:0,backgroundColor:conversationAutoMode?C.teal:C.panel2,borderColor:C.line,borderBottomColor:conversationAutoMode?C.tealDark:C.line}]}>
+    <Text style={[s.actionText,{color:conversationAutoMode?C.bg:C.white}]}>⚡ Auto Live</Text>
+   </TouchableOpacity>
+  </View>
   <Text style={s.sub}>දෙදෙනාට තම තමන්ගේ භාෂාවෙන් මාරුවෙන් මාරුවට කතා කරන්න. මයික් එක ඔබලා කතා කර අවසන් වූ විට නැවත ඔබන්න.</Text>
   <View style={{flexDirection:"row",gap:10,marginTop:14}}>
    {[
@@ -1864,19 +1935,27 @@ function AppCore(){
     <Text style={{fontSize:12,fontWeight:"900",color:C.white}}>{person.name}</Text>
     <Text style={{fontSize:10,color:C.muted,marginTop:3}}>කතා කරන භාෂාව</Text>
     <View style={{flexDirection:"row",flexWrap:"wrap",gap:5,marginTop:9}}>
-     {["Sinhala","Serbian","English"].map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:person.lang===value}} disabled={translateVoiceListening||conversationVoicePreparing||conversationTranslating} onPress={()=>selectConversationLanguage(person.side,value)} style={{paddingHorizontal:7,paddingVertical:7,borderRadius:8,borderWidth:1,borderColor:person.lang===value?C.teal:C.line,backgroundColor:person.lang===value?C.teal:C.panel2,opacity:translateVoiceListening||conversationVoicePreparing||conversationTranslating?0.6:1}}>
+     {["Sinhala","Serbian","English"].map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:person.lang===value}} disabled={translateVoiceListening||conversationVoicePreparing||conversationTranslating||conversationAutoLive} onPress={()=>selectConversationLanguage(person.side,value)} style={{paddingHorizontal:7,paddingVertical:7,borderRadius:8,borderWidth:1,borderColor:person.lang===value?C.teal:C.line,backgroundColor:person.lang===value?C.teal:C.panel2,opacity:translateVoiceListening||conversationVoicePreparing||conversationTranslating||conversationAutoLive?0.6:1}}>
       <Text style={{fontSize:10,fontWeight:"800",color:person.lang===value?C.bg:C.white}}>{value==="Sinhala"?"සිංහල":value==="Serbian"?"Serbian":"English"}</Text>
      </TouchableOpacity>)}
     </View>
-    <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationVoiceListening&&conversationSpeakerRef.current===person.side}} disabled={conversationVoicePreparing||conversationTranslating||(conversationVoiceListening&&conversationSpeakerRef.current!==person.side)} onPress={()=>conversationVoiceListening?stopConversationVoice():startConversationVoice(person.side)} style={{marginTop:12,minHeight:54,alignItems:"center",justifyContent:"center",padding:9,borderRadius:11,borderWidth:1,borderColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#B84D55":C.teal,borderBottomWidth:3,borderBottomColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#87353D":C.tealDark,backgroundColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#B84D55":C.panel2,opacity:conversationVoicePreparing||conversationTranslating||(conversationVoiceListening&&conversationSpeakerRef.current!==person.side)?0.55:1}}>
+    {!conversationAutoMode&&<TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationVoiceListening&&conversationSpeakerRef.current===person.side}} disabled={conversationVoicePreparing||conversationTranslating||(conversationVoiceListening&&conversationSpeakerRef.current!==person.side)} onPress={()=>conversationVoiceListening?stopConversationVoice():startConversationVoice(person.side)} style={{marginTop:12,minHeight:54,alignItems:"center",justifyContent:"center",padding:9,borderRadius:11,borderWidth:1,borderColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#B84D55":C.teal,borderBottomWidth:3,borderBottomColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#87353D":C.tealDark,backgroundColor:conversationVoiceListening&&conversationSpeakerRef.current===person.side?"#B84D55":C.panel2,opacity:conversationVoicePreparing||conversationTranslating||(conversationVoiceListening&&conversationSpeakerRef.current!==person.side)?0.55:1}}>
      <Text style={{fontSize:19}}>{conversationVoiceListening&&conversationSpeakerRef.current===person.side?"■":"🎙️"}</Text>
      <Text style={{fontSize:11,fontWeight:"900",color:C.white,textAlign:"center"}}>{conversationVoiceListening&&conversationSpeakerRef.current===person.side?"නතර කරන්න":person.lang+" කතා කරන්න"}</Text>
-    </TouchableOpacity>
+    </TouchableOpacity>}
    </View>)}
   </View>
-  <TouchableOpacity accessibilityRole="button" disabled={conversationVoiceListening||conversationVoicePreparing||conversationTranslating} onPress={()=>{setConversationLeftLanguage(conversationRightLanguage);setConversationRightLanguage(conversationLeftLanguage);setConversationTranslationError("");}} style={[s.action,s.secondary,{marginTop:10}]}>
+  <TouchableOpacity accessibilityRole="button" disabled={conversationVoiceListening||conversationVoicePreparing||conversationTranslating||conversationAutoLive} onPress={()=>{setConversationLeftLanguage(conversationRightLanguage);setConversationRightLanguage(conversationLeftLanguage);setConversationTranslationError("");}} style={[s.action,s.secondary,{marginTop:10}]}>
    <Text style={[s.actionText,{color:C.teal}]}>⇄ භාෂා දෙක මාරු කරන්න</Text>
   </TouchableOpacity>
+  {conversationAutoMode&&<View style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:C.panel2,borderWidth:1,borderColor:conversationAutoLive?C.teal:C.line}}>
+   <Text style={s.cardTitle}>⚡ Hands-free Auto Live</Text>
+   <Text style={s.sub}>එක් වරක් Start කරන්න. App එක පළමු භාෂාව අසා පරිවර්තනය යවයි; ඉන්පසු දෙවැනි භාෂාව අසා නැවත පරිවර්තනය කරයි. කතා කරන කෙනා මාරු වන විට සුළු නිශ්ශබ්ද විරාමයක් දෙන්න. දෙදෙනාම microphone භාවිතා කරන බව දැනුවත් විය යුතුයි.</Text>
+   <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:conversationAutoLive}} disabled={conversationVoicePreparing||conversationTranslating||(!conversationAutoLive&&translateVoiceListeningRef.current)} onPress={conversationAutoLive?stopAutoLive:startAutoLive} style={[s.action,{marginTop:12,backgroundColor:conversationAutoLive?"#B84D55":C.teal,borderColor:conversationAutoLive?"#B84D55":C.teal,borderBottomColor:conversationAutoLive?"#87353D":C.tealDark}]}>
+    <Text style={[s.actionText,{color:conversationAutoLive?"#FFFFFF":C.bg}]}>{conversationAutoLive?"■ Auto Live නතර කරන්න":"▶ Start Auto Live"}</Text>
+   </TouchableOpacity>
+   {conversationAutoLive&&<Text style={[s.sub,{color:C.teal}]}>සවන් දෙන්නේ: {conversationSpeakerRef.current==="left"?conversationLeftLanguage:conversationRightLanguage} · ඊළඟට: {conversationSpeakerRef.current==="left"?conversationRightLanguage:conversationLeftLanguage}</Text>}
+  </View>}
   {!!conversationLiveText&&<View style={{marginTop:13,padding:12,borderRadius:12,backgroundColor:C.panel2,borderWidth:1,borderColor:C.teal}}>
    <Text style={s.eyebrow}>🎙️ LIVE VOICE · {conversationSpeakerRef.current==="left"?conversationLeftLanguage:conversationRightLanguage}</Text>
    <Text style={{fontSize:14,color:C.white,marginTop:7}}>{conversationLiveText}</Text>
@@ -1887,14 +1966,14 @@ function AppCore(){
   {conversationTranslating&&<View style={{flexDirection:"row",alignItems:"center",gap:9,marginTop:13}}><ActivityIndicator size="small" color={C.teal}/><Text style={s.sub}>අනෙක් පුද්ගලයාගේ භාෂාවට පරිවර්තනය කරමින්…</Text></View>}
   <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:18}}>
    <Text style={s.cardTitle}>💬 සංවාද පණිවිඩ</Text>
-   <TouchableOpacity accessibilityRole="button" disabled={conversationVoiceListening||conversationVoicePreparing||conversationTranslating||conversationMessages.length===0} onPress={clearConversation} style={s.historyAction}><Text style={s.historyActionText}>මකන්න</Text></TouchableOpacity>
+   <TouchableOpacity accessibilityRole="button" disabled={conversationVoiceListening||conversationVoicePreparing||conversationTranslating||conversationAutoLive||conversationMessages.length===0} onPress={clearConversation} style={s.historyAction}><Text style={s.historyActionText}>මකන්න</Text></TouchableOpacity>
   </View>
-  {conversationMessages.length===0?<Text style={s.sub}>තවම පණිවිඩ නැහැ. ඉහළ මයික් දෙකෙන් කෙනෙක් කතා කරන්න.</Text>:conversationMessages.map((item,index)=><View key={item.createdAt+"-"+index} style={{alignSelf:item.speaker==="left"?"flex-start":"flex-end",width:"91%",marginTop:12,backgroundColor:item.speaker==="left"?C.bg:C.panel2,borderWidth:1,borderColor:C.line,borderRadius:16,padding:13,borderBottomWidth:3,borderBottomColor:C.panel}}>
+  {conversationMessages.length===0?<Text style={s.sub}>{conversationAutoMode?"Start Auto Live ඔබලා දෙන්නා මාරුවෙන් මාරුවට කතා කරන්න.":"තවම පණිවිඩ නැහැ. ඉහළ මයික් දෙකෙන් කෙනෙක් කතා කරන්න."}</Text>:conversationMessages.map((item,index)=><View key={item.createdAt+"-"+index} style={{alignSelf:item.speaker==="left"?"flex-start":"flex-end",width:"91%",marginTop:12,backgroundColor:item.speaker==="left"?C.bg:C.panel2,borderWidth:1,borderColor:C.line,borderRadius:16,padding:13,borderBottomWidth:3,borderBottomColor:C.panel}}>
    <Text style={{fontSize:10,fontWeight:"900",color:C.teal}}>{item.speaker==="left"?"පුද්ගලයා 1":"පුද්ගලයා 2"} · {item.sourceLanguage} → {item.targetLanguage}</Text>
    <Text style={{fontSize:11,color:C.muted,marginTop:7}}>{item.source}</Text>
    <Text style={{fontSize:20,lineHeight:28,fontWeight:"900",color:C.white,marginTop:6}}>{item.translation}</Text>
   </View>)}
-  <Text style={s.translateHint}>පණිවිඩයේ කුඩා අකුරින් පෙන්වන්නේ කතා කළ මුල් වාක්‍යයයි. ලොකු අකුරින් පෙන්වන්නේ අනෙක් පුද්ගලයාට තේරෙන පරිවර්තනයයි. Sinhala, Serbian සහ English තුනම භාවිතා කළ හැකියි.</Text>
+  <Text style={s.translateHint}>පණිවිඩයේ කුඩා අකුරින් පෙන්වන්නේ කතා කළ මුල් වාක්‍යයයි. ලොකු අකුරින් පෙන්වන්නේ අනෙක් පුද්ගලයාට තේරෙන පරිවර්තනයයි. Sinhala, Serbian සහ English තුනම භාවිතා කළ හැකියි. මේ සියල්ල එකම phone එකේ BasaNova app එක තුළ සිදුවේ.</Text>
  </View>:<><View style={{flexDirection:"row",gap:8,flexWrap:"wrap"}}><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="si-sr"}} onPress={()=>switchTranslateDirection("si-sr")} style={[s.action,{flex:1,backgroundColor:translateDirection==="si-sr"?C.teal:C.panel,borderBottomColor:translateDirection==="si-sr"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="si-sr"?{color:C.bg}:{color:C.white}]}>සිංහල → Serbian</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="sr-si"}} onPress={()=>switchTranslateDirection("sr-si")} style={[s.action,{flex:1,backgroundColor:translateDirection==="sr-si"?C.teal:C.panel,borderBottomColor:translateDirection==="sr-si"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="sr-si"?{color:C.bg}:{color:C.white}]}>Serbian → සිංහල</Text></TouchableOpacity></View><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateVoiceListening}} disabled={translateLoading} onPress={translateVoiceListening?stopTranslateVoice:startTranslateVoice} style={[s.action,{marginTop:12,backgroundColor:translateVoiceListening?"#B84D55":C.panel2,borderColor:translateVoiceListening?"#B84D55":C.line,borderBottomColor:translateVoiceListening?"#87353D":C.line,flexDirection:"row",justifyContent:"center",alignItems:"center",gap:9}]}>
   <Text style={{fontSize:18,color:translateVoiceListening?"#FFFFFF":C.teal}}>{translateVoiceListening?"■":"🎙️"}</Text>
   <Text style={[s.actionText,{color:translateVoiceListening?"#FFFFFF":C.teal}]}>{translateVoiceListening?"කතා කිරීම නතර කරන්න":translateDirection==="si-sr"?"සිංහලෙන් කතා කරන්න":"Serbian වලින් කතා කරන්න"}</Text>
