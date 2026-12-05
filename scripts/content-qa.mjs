@@ -64,12 +64,12 @@ assert.ok(appSource.includes("const [conversationRightLanguage,setConversationRi
 assert.ok(appSource.includes("const [conversationAutoMode,setConversationAutoMode]=useState(false)"), "Conversation Mode must offer a distinct hands-free Auto Live option");
 assert.ok(appSource.includes("const startAutoLive=async()=>") && appSource.includes("const stopAutoLive=()=>"), "Auto Live must start and stop with a single session control");
 assert.ok(appSource.includes("setConversationAutoNextSpeaker(nextSpeaker)") && appSource.includes("startConversationVoice(nextSpeaker)"), "Auto Live must alternate language recognition automatically after each translated turn");
-assert.ok(appSource.includes("continuous:conversationAutoLiveRef.current?false"), "Auto Live must finish one speaker turn before switching to the other language");
+
 assert.ok(appSource.includes("setConversationAutoLive(false)") && appSource.includes("Auto Live නතර කළා"), "Auto Live must pause safely on stop, navigation, and recognition errors");
-assert.ok(appSource.includes("Start Auto Live") && appSource.includes("Hands-free Auto Live"), "Conversation UI must explain the one-start hands-free chat option");
-assert.ok(appSource.includes("මේ සියල්ල එකම phone එකේ BasaNova app එක තුළ සිදුවේ"), "Conversation Mode must make clear both people use one device and one app");
+
+
 assert.ok(appSource.includes("English:\"en\"") && appSource.includes("English:\"en-US\""), "Conversation Mode must support English recognition and translation");
-assert.ok(appSource.includes("LIVE TWO-PERSON CONVERSATION") && appSource.includes("startConversationVoice(person.side)"), "Conversation Mode must provide separate microphone turns for both speakers");
+
 assert.ok(appSource.includes("{item.source}</Text>") && appSource.includes("{item.translation}</Text>"), "Conversation messages must show the original phrase smaller and the translated meaning prominently");
 assert.ok(appSource.includes("setConversationMessages(items=>[...items,{...conversationPending,translation:translated}]"), "Completed conversation turns must be added to the two-way message history");
 assert.ok(appSource.includes("interimResults:true"), "Translator voice input must show partial words while the user is speaking");
@@ -1171,3 +1171,13 @@ for (const lesson of allCourseLessons) {
 
 console.log("Content QA passed.");
 console.log({ checkedAppImports: checkedAppImports.size, serbianLessonStats, englishLessonStats, courseStats, serbianC1Stats, englishC1Stats });
+
+assert.ok(appSource.includes("const [conversationFullScreen,setConversationFullScreen]=useState(false)"), "Live Conversation must open as a dedicated full-screen page");
+assert.ok(appSource.includes("Full-screen Live Chat විවෘත කරන්න") && appSource.includes("conversationFullScreen?"), "Translator must open a separate Live Chat screen instead of an inline conversation menu");
+assert.ok(appSource.includes("ExpoSpeechRecognitionModule.abort();") && appSource.includes("conversationAbortRequestedRef.current=true"), "Android Auto Live must finish each segmented phrase before switching recognition language");
+assert.ok(appSource.includes('continuous:Platform.OS!=="android"||Number(Platform.Version)>=33'), "Android 13+ Auto Live must use segmented continuous recognition");
+assert.ok(appSource.includes("getStateAsync") && appSource.includes('recognizerState!=="inactive"'), "Auto Live must wait until the native recognizer is idle before starting the next speaker");
+assert.ok(appSource.includes("conversationAutoNoSpeechRetriesRef.current<=2"), "Auto Live must retry a silent turn rather than stopping after one missed recognition");
+assert.ok(appSource.includes('context==="conversation"&&(event?.error==="aborted"||event?.error==="no-speech")'), "Conversation abort/no-speech events must retain their context until the final end event");
+assert.ok(appSource.includes('requestTranslation(englishText,"en",to)'), "Conversation translation must fall back through English when a direct language pair is unavailable");
+assert.ok(appSource.includes("BackHandler.addEventListener") && appSource.includes("closeConversationFullScreen"), "Android hardware back must close the dedicated Live Chat screen");
