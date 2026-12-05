@@ -1184,7 +1184,7 @@ assert.ok(appSource.includes("BackHandler.addEventListener") && appSource.includ
 
 assert.ok(appSource.includes("const [liveListenFullScreen,setLiveListenFullScreen]=useState(false)"), "Live Listening must have a separate full-screen menu and screen");
 assert.ok(appSource.includes("Continuous Live Listening විවෘත කරන්න") && appSource.includes("🎧 Live Listening"), "Translator must expose a separate continuous listening mode");
-assert.ok(appSource.includes('if(context==="liveListen")') && appSource.includes("enqueueLiveListenSegment(transcript)"), "Live Listening must route final speech segments into its own translation queue");
+assert.ok(appSource.includes('if(context==="liveListen")') && appSource.includes("enqueueLiveListenSegment(transcript,segmentPeak)") && appSource.includes("liveListenQueueRef.current.push(item)"), "Live Listening must route final speech segments into its own translation queue");
 assert.ok(appSource.includes("continuous:true") && appSource.includes("EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS:600000"), "Live Listening must keep native recognition continuously open across speech segments");
 assert.ok(appSource.includes("const processLiveListenQueue=async()=>") && appSource.includes("liveListenQueueRef.current.shift()"), "Live Listening must translate queued speech segments sequentially without stopping recognition");
 assert.ok(appSource.includes("const stopLiveListening=()=>") && appSource.includes("ExpoSpeechRecognitionModule.stop();"), "Live Listening must have an explicit stop action that flushes the last spoken segment");
