@@ -451,8 +451,8 @@ assert.match(appSource, /setTimeout\(\(\)=>\{timedOut=true;controller\.abort\(\)
   "Translator requests must time out instead of running indefinitely");
 assert.match(appSource, /maxLength=\{500\}/u,
   "Translator input must be bounded to 500 characters");
-assert.ok((appSource.match(/if\(translateAbortRef\.current\)\{translateAbortRef\.current\.abort\(\);translateAbortRef\.current=null;setTranslateLoading\(false\);\}setTranslateDirection/gu) || []).length >= 2,
-  "Changing translator direction must cancel any in-flight request");
+assert.ok(appSource.includes("const switchTranslateDirection=direction=>{") && appSource.includes("translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);") && appSource.includes("setTranslateDirection(direction);"),
+  "Changing translator direction through the shared handler must cancel any in-flight request");
 assert.match(appSource, /response\.ok\)throw new Error/u,
   "Translator must handle non-success HTTP responses");
 assert.match(appSource, /data\?\.responseStatus!==200\|\|!result/u,
