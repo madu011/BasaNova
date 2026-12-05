@@ -262,7 +262,7 @@ function validateLessonNumbering(label, lessons) {
 // Device TTS remains available; the optional remote voice endpoint is deliberately removed.
 assert.doesNotMatch(appSource, /EXPO_PUBLIC_VOICE_API_URL|GOOGLE_TTS_ENDPOINT|expo-av|expo-file-system|RevenueCat|Stripe|Purchases|BillingClient|react-native-iap/iu,
   "App.js must not depend on a paid cloud-voice endpoint or billing integration");
-assert.match(appSource, /translateDirection==="si-sr"\?"si\|sr":"sr\|si"/u,
+assert.match(appSource, /direction==="si-sr"\?"si\|sr":"sr\|si"/u,
   "Translator must support both Sinhala-to-Serbian and Serbian-to-Sinhala directions");
 assert.match(appSource, /සිංහල → Serbian/u, "Translator must expose Sinhala-to-Serbian selection");
 assert.match(appSource, /Serbian → සිංහල/u, "Translator must expose Serbian-to-Sinhala selection");
