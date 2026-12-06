@@ -334,10 +334,22 @@ const checkedAppImports = new Set();
 for (const match of relativeNamedImports) {
   const importedNames = match[1].split(",").map(value => value.trim()).filter(Boolean)
     .map(value => value.split(/\s+as\s+/u)[0].trim());
-  const modulePath = match[2].endsWith(".js") ? match[2] : `${match[2]}.js`;
-  const module = await loadModule(modulePath);
-  for (const name of importedNames) {
-    assert.ok(Object.prototype.hasOwnProperty.call(module, name), `App.js imports missing export ${name} from ./${match[2]}`);
+  const nativeLocalModules = {
+    "modules/basanova-background-listener": "modules/basanova-background-listener/index.js",
+  };
+  const modulePath = nativeLocalModules[match[2]]
+    || (match[2].endsWith(".js") ? match[2] : `${match[2]}.js`);
+  if (nativeLocalModules[match[2]]) {
+    const bridgeSource = await readFile(new URL(`../${modulePath}`, import.meta.url), "utf8");
+    for (const name of importedNames) {
+      assert.match(bridgeSource, new RegExp(`export\\s+function\\s+${name}\\b`),
+        `App.js imports missing native bridge export ${name} from ./${match[2]}`);
+    }
+  } else {
+    const module = await loadModule(modulePath);
+    for (const name of importedNames) {
+      assert.ok(Object.prototype.hasOwnProperty.call(module, name), `App.js imports missing export ${name} from ./${match[2]}`);
+    }
   }
   checkedAppImports.add(modulePath);
 }

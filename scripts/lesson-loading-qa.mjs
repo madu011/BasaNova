@@ -117,11 +117,27 @@ assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.version, "0.3.6", "Expo app version must match the current versioned update release");
-assert.equal(config.android.versionCode, 19, "Android versionCode must match the current versioned update release");
+assert.equal(config.version, "0.3.7", "Expo app version must match the current versioned update release");
+assert.equal(config.android.versionCode, 20, "Android versionCode must match the current versioned update release");
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
+
+
+const backgroundModule = read("modules/basanova-background-listener/index.js");
+const backgroundManifest = read("modules/basanova-background-listener/android/src/main/AndroidManifest.xml");
+const backgroundService = read("modules/basanova-background-listener/android/src/main/java/expo/modules/basanovabackgroundlistener/BasaNovaMicrophoneService.kt");
+assert.match(app, /liveListenProcessingRef\.current>=2/, "Continuous live translation must allow overlapping translation workers while speech recognition continues");
+assert.match(app, /scheduleLiveListenRestart\(sessionId,false\)/, "Unexpected recognition session ends must reconnect automatically");
+assert.match(app, /startBackgroundListening\(\)/, "Android live listening must start the foreground microphone service before backgrounding");
+assert.match(app, /stopBackgroundListening\(\)/, "Stopping live listening must release the Android foreground service");
+assert.match(backgroundModule, /requireNativeModule\("BasaNovaBackgroundListener"\)/);
+assert.match(backgroundManifest, /android:foregroundServiceType="microphone"/);
+assert.match(backgroundManifest, /FOREGROUND_SERVICE_MICROPHONE/);
+assert.match(backgroundManifest, /android.permission.WAKE_LOCK/);
+assert.match(backgroundService, /startForeground\(/);
+assert.match(backgroundService, /PARTIAL_WAKE_LOCK/);
+assert.match(backgroundService, /setOngoing\(true\)/);
 
 const workflow = read(".github/workflows/android-apk.yml");
 const pronunciation = read("pronunciation.js");
@@ -159,4 +175,4 @@ assert.equal(pronounceForCourse("English", "rhetoric", "ර්හ්එට්ඔ
   "Malformed C1/C2 vocabulary readings must use the expanded pronunciation dictionary");
 assert.equal(pronounceForCourse("English", "intertextuality", "ඉන්ට්එර්ට්එක්ස්ට්අඇල්ඉට්යි"), "ඉන්ටර්ටෙක්ස්චුවැලිටි",
   "Malformed C2 specialist vocabulary must use its corrected Sinhala reading");
-console.log("PASS: 600 lessons, pronunciation regression tests, paged sections, crash/bug reporting, navigation, versioned APK release, and app icon.");
+console.log("PASS: 600 lessons, pronunciation regression tests, continuous parallel translation, Android background microphone service, paged sections, crash/bug reporting, navigation, versioned APK release, and app icon.");
