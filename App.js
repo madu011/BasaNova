@@ -1477,39 +1477,53 @@ function AppCore(){
   setLiveListenError("");
  };
  const processLiveListenQueue=async()=>{
-  if(liveListenProcessingRef.current)return;
-  liveListenProcessingRef.current=true;
+  // Speech recognition is independent from translation. Two workers keep short
+  // utterances moving through the translator without delaying microphone capture.
+  if(liveListenProcessingRef.current>=2)return;
+  liveListenProcessingRef.current+=1;
   setLiveListenTranslating(true);
-  while(liveListenQueueRef.current.length){
-   const segment=liveListenQueueRef.current[0];
-   try{
-    const requestTranslation=async(sourceText,sourceCode,targetCode)=>{
-     const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(sourceText)+"&langpair="+sourceCode+"|"+targetCode;
-     const response=await fetch(url);
-     if(!response.ok)throw new Error("පරිවර්තන සේවාවට සම්බන්ධ වීමට නොහැකි වුණා.");
-     const data=await response.json();
-     const result=String(data?.responseData?.translatedText||"").trim();
-     return data?.responseStatus===200&&result&&!result.toLowerCase().includes("invalid source")?result:null;
-    };
-    const codes={Sinhala:"si",Serbian:"sr",English:"en"};
-    const from=codes[segment.sourceLanguage],to=codes[segment.targetLanguage];
-    let translated=await requestTranslation(segment.source,from,to);
-    if(!translated&&from!=="en"&&to!=="en"){
-     const englishText=await requestTranslation(segment.source,from,"en");
-     if(englishText)translated=await requestTranslation(englishText,"en",to);
+  try{
+   while(liveListenQueueRef.current.length){
+    const segment=liveListenQueueRef.current.shift();
+    setLiveListenQueueCount(liveListenQueueRef.current.length);
+    try{
+     const requestTranslation=async(sourceText,sourceCode,targetCode)=>{
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),12000);
+      try{
+       const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(sourceText)+"&langpair="+sourceCode+"|"+targetCode;
+       const response=await fetch(url,{signal:controller.signal});
+       if(!response.ok)throw new Error("පරිවර්තන සේවාවට සම්බන්ධ වීමට නොහැකි වුණා.");
+       const data=await response.json();
+       const result=String(data?.responseData?.translatedText||"").trim();
+       return data?.responseStatus===200&&result&&!result.toLowerCase().includes("invalid source")?result:null;
+      }finally{
+       clearTimeout(timeout);
+      }
+     };
+     const codes={Sinhala:"si",Serbian:"sr",English:"en"};
+     const from=codes[segment.sourceLanguage],to=codes[segment.targetLanguage];
+     let translated=await requestTranslation(segment.source,from,to);
+     if(!translated&&from!=="en"&&to!=="en"){
+      const englishText=await requestTranslation(segment.source,from,"en");
+      if(englishText)translated=await requestTranslation(englishText,"en",to);
+     }
+     if(!translated)throw new Error("මෙම වාක්‍ය කොටස පරිවර්තනය කළ නොහැකි වුණා.");
+     setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:translated,status:"done"}:item));
+    }catch(error){
+     setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:"පරිවර්තනය ලබාගන්න බැරි වුණා.",status:"error"}:item));
+     setLiveListenError(error?.name==="AbortError"?"පරිවර්තනයට වැඩි කාලයක් ගත වුණා. ඊළඟ කොටස්වලට සවන් දීම දිගටම පවතී.":(error?.message||"පරිවර්තනය අසාර්ථකයි."));
     }
-    if(!translated)throw new Error("මෙම වාක්‍ය කොටස පරිවර්තනය කළ නොහැකි වුණා.");
-    setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:translated,status:"done"}:item));
-   }catch(error){
-    setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:"පරිවර්තනය ලබාගන්න බැරි වුණා.",status:"error"}:item));
-    setLiveListenError(error?.message||"පරිවර්තනය අසාර්ථකයි.");
    }
-   liveListenQueueRef.current.shift();
-   setLiveListenQueueCount(liveListenQueueRef.current.length);
+  }finally{
+   liveListenProcessingRef.current=Math.max(0,liveListenProcessingRef.current-1);
+   setLiveListenTranslating(liveListenProcessingRef.current>0);
+   if(liveListenQueueRef.current.length){
+    processLiveListenQueue();
+   }else if(liveListenProcessingRef.current===0&&liveListenActiveRef.current){
+    setLiveListenStatus("🎧 දිගටම සවන් දෙමින්… ඊළඟ වාක්‍යත් අල්ලාගෙන පරිවර්තනය කරයි.");
+   }
   }
-  liveListenProcessingRef.current=false;
-  setLiveListenTranslating(false);
-  if(liveListenActiveRef.current)setLiveListenStatus("🎧 දිගටම සවන් දෙමින්…");
  };
  const enqueueLiveListenSegment=(sourceText,peakVolume=null)=>{
   const source=String(sourceText||"").trim();
