@@ -126,12 +126,14 @@ assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
 
 const backgroundModule = read("modules/basanova-background-listener/index.js");
 const backgroundManifest = read("modules/basanova-background-listener/android/src/main/AndroidManifest.xml");
+const backgroundGradle = read("modules/basanova-background-listener/android/build.gradle");
 const backgroundService = read("modules/basanova-background-listener/android/src/main/java/expo/modules/basanovabackgroundlistener/BasaNovaMicrophoneService.kt");
 assert.match(app, /liveListenProcessingRef\.current>=2/, "Continuous live translation must allow overlapping translation workers while speech recognition continues");
 assert.match(app, /scheduleLiveListenRestart\(sessionId,false\)/, "Unexpected recognition session ends must reconnect automatically");
 assert.match(app, /startBackgroundListening\(\)/, "Android live listening must start the foreground microphone service before backgrounding");
 assert.match(app, /stopBackgroundListening\(\)/, "Stopping live listening must release the Android foreground service");
 assert.match(backgroundModule, /requireNativeModule\("BasaNovaBackgroundListener"\)/);
+assert.match(backgroundGradle, /namespace\s+"expo\.modules\.basanovabackgroundlistener"/, "The local Android module must declare its AGP namespace");
 assert.match(backgroundManifest, /android:foregroundServiceType="microphone"/);
 assert.match(backgroundManifest, /FOREGROUND_SERVICE_MICROPHONE/);
 assert.match(backgroundManifest, /android.permission.WAKE_LOCK/);
