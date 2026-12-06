@@ -5,6 +5,7 @@ import * as Speech from "expo-speech";
 import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
 import * as Clipboard from "expo-clipboard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { startBackgroundListening, stopBackgroundListening } from "./modules/basanova-background-listener";
 import appConfig from "./app.json";
 import LessonPager from "./LessonPager";
 import AlphabetScreen from "./AlphabetScreen";
@@ -719,6 +720,8 @@ function AppCore(){
  const conversationSourceLanguageRef=useRef("Sinhala");
  const conversationTargetLanguageRef=useRef("Serbian");
  const liveListenActiveRef=useRef(false);
+ const liveListenRestartTimerRef=useRef(null);
+ const liveListenRetryCountRef=useRef(0);
  const liveListenStopRequestedRef=useRef(false);
  const liveListenSessionRef=useRef(0);
  const liveListenStartLockRef=useRef(false);
@@ -815,21 +818,27 @@ function AppCore(){
    if(context==="liveListen"){
     setLiveListenListening(false);
     translateVoiceListeningRef.current=false;
-    if(liveListenStopRequestedRef.current||event?.error==="aborted"||event?.error==="no-speech"){
-     if(event?.error==="no-speech")setLiveListenStatus("හඬක් හඳුනාගත්තේ නැහැ. Listening session එක නැවත සූදානම් කරමින්…");
-     return;
-    }
+    if(liveListenStopRequestedRef.current||event?.error==="aborted")return;
+    const code=String(event?.error||"");
     const messages={
      "language-not-supported":"තෝරාගත් භාෂාව මෙම phone එකේ speech service එකෙන් හඳුනාගන්නේ නැහැ. Android voice input language settings පරීක්ෂා කරන්න.",
      "not-allowed":"Microphone permission ලබාදෙන්න.",
-     "network":"Voice recognition සේවාවට Internet සම්බන්ධතාවය පරීක්ෂා කරන්න.",
      "service-not-allowed":"මෙම phone එකේ speech recognition service එක ලබාගත නොහැක.",
-     "busy":"Speech service එක වෙනත් කාර්යයක යෙදී ඇත. නැවත උත්සාහ කරන්න.",
-     "client":"Speech service එකෙන් සම්බන්ධතාවය අවසන් කළා. නැවත Start කරන්න."
+     "network":"Voice service එකේ සම්බන්ධතාවය නැවත සකස් කරමින්…",
+     "busy":"Voice service එක කාර්යබහුලයි. නැවත සම්බන්ධ වෙමින්…",
+     "client":"Voice service එක නැවත ආරම්භ කරමින්…",
+     "audio-capture":"Microphone එක නැවත සම්බන්ධ කරමින්…",
+     "no-speech":"හඬක් හඳුනාගත්තේ නැහැ. නැවත සවන් දෙමින්…"
     };
-    setLiveListenError(messages[event?.error]||("Live listening error: "+String(event?.error||event?.message||"නැවත උත්සාහ කරන්න.")));
-    liveListenActiveRef.current=false;
-    setLiveListenActive(false);
+    setLiveListenError(messages[code]||("Live listening error: "+String(event?.message||code||"නැවත උත්සාහ කරමින්…")));
+    if(["language-not-supported","not-allowed","service-not-allowed"].includes(code)){
+     liveListenActiveRef.current=false;
+     setLiveListenActive(false);
+     setLiveListenStatus("දෝෂයක් නිසා සවන් දීම නතර කළා. Permission සහ භාෂා සැකසුම් පරීක්ෂා කරන්න.");
+     try{stopBackgroundListening();}catch{}
+    }else{
+     setLiveListenStatus("සම්බන්ධතාවය නැවත සකස් කරමින්… listening ස්වයංක්‍රීයව නැවත ආරම්භ වේ.");
+    }
     return;
    }
    if(context==="conversation"&&(event?.error==="aborted"||event?.error==="no-speech")){
@@ -882,15 +891,14 @@ function AppCore(){
     translateVoiceContextRef.current="translator";
     if(liveListenActiveRef.current&&!liveListenStopRequestedRef.current){
      const sessionId=liveListenSessionRef.current;
-     setLiveListenStatus("වාක්‍ය කොටස අවසන්. නැවත අඛණ්ඩව සවන් දෙමින්…");
-     setTimeout(()=>{
-      if(liveListenActiveRef.current&&liveListenSessionRef.current===sessionId)startLiveListenRecognition(sessionId);
-     },700);
+     scheduleLiveListenRestart(sessionId,false);
     }else{
      liveListenActiveRef.current=false;
      setLiveListenActive(false);
      setLiveListenListening(false);
      liveListenStopRequestedRef.current=false;
+     if(liveListenRestartTimerRef.current){clearTimeout(liveListenRestartTimerRef.current);liveListenRestartTimerRef.current=null;}
+     try{stopBackgroundListening();}catch{}
      setLiveListenStatus("සවන් දීම නතර කළා. පරිවර්තන ඉතිහාසය මෙහි තිබේ.");
     }
     return;
@@ -958,6 +966,10 @@ function AppCore(){
    volumeSubscription.remove();
    translateVoiceAutoTranslateRef.current=false;
    if(translateVoiceListeningRef.current){try{ExpoSpeechRecognitionModule.abort();}catch{}}
+   if(liveListenRestartTimerRef.current){clearTimeout(liveListenRestartTimerRef.current);liveListenRestartTimerRef.current=null;}
+   liveListenActiveRef.current=false;
+   liveListenSessionRef.current+=1;
+   try{stopBackgroundListening();}catch{}
   };
  },[]);
  useEffect(()=>{
@@ -1524,6 +1536,31 @@ function AppCore(){
   setLiveListenQueueCount(liveListenQueueRef.current.length);
   processLiveListenQueue();
  };
+ const scheduleLiveListenRestart=(sessionId,isRetry=false)=>{
+  if(!liveListenActiveRef.current||sessionId!==liveListenSessionRef.current||liveListenStopRequestedRef.current)return;
+  if(liveListenRestartTimerRef.current){clearTimeout(liveListenRestartTimerRef.current);liveListenRestartTimerRef.current=null;}
+  if(isRetry){
+   liveListenRetryCountRef.current+=1;
+   if(liveListenRetryCountRef.current>8){
+    liveListenActiveRef.current=false;
+    setLiveListenActive(false);
+    setLiveListenListening(false);
+    translateVoiceListeningRef.current=false;
+    setLiveListenStatus("Speech service එක නැවත සම්බන්ධ කරගන්න බැරි වුණා. නැවත Start කරන්න.");
+    setLiveListenError("Internet සහ microphone permission පරීක්ෂා කරන්න.");
+    try{stopBackgroundListening();}catch{}
+    return;
+   }
+  }
+  const delay=isRetry?Math.min(8000,650*Math.pow(2,liveListenRetryCountRef.current-1)):250;
+  setLiveListenStatus(isRetry?"Voice service එක නැවත සම්බන්ධ කරමින්…":"ඊළඟ වාක්‍යයට සවන් දෙමින්…");
+  liveListenRestartTimerRef.current=setTimeout(()=>{
+   liveListenRestartTimerRef.current=null;
+   if(liveListenActiveRef.current&&sessionId===liveListenSessionRef.current&&!liveListenStopRequestedRef.current){
+    startLiveListenRecognition(sessionId);
+   }
+  },delay);
+ };
  const startLiveListenRecognition=async sessionId=>{
   if(!liveListenActiveRef.current||sessionId!==liveListenSessionRef.current||liveListenStartLockRef.current)return;
   liveListenStartLockRef.current=true;
@@ -1570,13 +1607,11 @@ function AppCore(){
    setLiveListenStatus("🎧 දිගටම සවන් දෙමින්… වාක්‍ය කොටස් හඳුනාගත් විගස පරිවර්තනය වේ.");
   }catch(error){
    if(liveListenActiveRef.current&&sessionId===liveListenSessionRef.current){
-    liveListenActiveRef.current=false;
-    setLiveListenActive(false);
     setLiveListenListening(false);
     translateVoiceListeningRef.current=false;
     translateVoiceContextRef.current="translator";
-    setLiveListenError(error?.message||"Live listening ආරම්භ කරන්න බැරි වුණා.");
-    setLiveListenStatus("Listening නතර වුණා. නැවත Start කරන්න.");
+    setLiveListenError(error?.message||"Live listening ආරම්භ කරන්න බැරි වුණා. නැවත උත්සාහ කරමින්…");
+    scheduleLiveListenRestart(sessionId,true);
    }
   }finally{
    liveListenStartLockRef.current=false;
@@ -1588,6 +1623,8 @@ function AppCore(){
   liveListenSourceLanguageRef.current=liveListenSourceLanguage;
   liveListenTargetLanguageRef.current=liveListenTargetLanguage;
   liveListenStopRequestedRef.current=false;
+  liveListenRetryCountRef.current=0;
+  if(liveListenRestartTimerRef.current){clearTimeout(liveListenRestartTimerRef.current);liveListenRestartTimerRef.current=null;}
   liveListenActiveRef.current=true;
   const sessionId=++liveListenSessionRef.current;
   setLiveListenActive(true);
@@ -1598,12 +1635,15 @@ function AppCore(){
    if(!available)throw new Error("මෙම phone එකේ speech recognition service එක ලබාගත නොහැක.");
    const permission=await ExpoSpeechRecognitionModule.requestPermissionsAsync();
    if(!permission?.granted)throw new Error("Microphone සහ speech recognition permission ලබාදෙන්න.");
+   if(!liveListenActiveRef.current||sessionId!==liveListenSessionRef.current)return;
+   if(Platform.OS==="android")startBackgroundListening();
    if(liveListenActiveRef.current&&sessionId===liveListenSessionRef.current)await startLiveListenRecognition(sessionId);
   }catch(error){
    if(sessionId===liveListenSessionRef.current){
     liveListenActiveRef.current=false;
     setLiveListenActive(false);
     setLiveListenListening(false);
+    try{stopBackgroundListening();}catch{}
     setLiveListenError(error?.message||"Microphone එක ආරම්භ කරන්න බැරි වුණා.");
     setLiveListenStatus("");
    }
@@ -1612,6 +1652,7 @@ function AppCore(){
  const stopLiveListening=()=>{
   if(!liveListenActiveRef.current&&!liveListenListening&&!liveListenPreparing)return;
   liveListenStopRequestedRef.current=true;
+  if(liveListenRestartTimerRef.current){clearTimeout(liveListenRestartTimerRef.current);liveListenRestartTimerRef.current=null;}
   liveListenActiveRef.current=false;
   liveListenSessionRef.current+=1;
   setLiveListenActive(false);
@@ -1621,11 +1662,13 @@ function AppCore(){
     translateVoiceListeningRef.current=false;
     translateVoiceContextRef.current="translator";
     setLiveListenListening(false);
+    try{stopBackgroundListening();}catch{}
     setLiveListenStatus("සවන් දීම නතර කළා.");
    }
   }else{
    setLiveListenListening(false);
    liveListenStopRequestedRef.current=false;
+   try{stopBackgroundListening();}catch{}
    setLiveListenStatus("සවන් දීම නතර කළා. පරිවර්තන ඉතිහාසය මෙහි තිබේ.");
   }
  };
@@ -1637,6 +1680,7 @@ function AppCore(){
  };
  const closeLiveListenScreen=()=>{
   if(liveListenActiveRef.current||liveListenListening)stopLiveListening();
+  else try{stopBackgroundListening();}catch{}
   setLiveListenFullScreen(false);
  };
  const startTranslateVoice=async()=>{
@@ -1830,6 +1874,7 @@ function AppCore(){
    </View>)}
   </ScrollView>
   {!!liveListenStatus&&<Text style={{fontSize:11,color:C.teal,textAlign:"center",marginTop:5}}>{liveListenStatus}</Text>}
+  {Platform.OS==="android"&&<Text style={{fontSize:10,lineHeight:15,color:C.muted,textAlign:"center",marginTop:5}}>🔒 Screen එක Lock කළත් සවන් දීම දිගටම පවතී. Android notification එකෙන් microphone ක්‍රියාකාරී බව පෙන්වයි. Stop ඔබන තුරු listening නතර නොවේ.</Text>}
   {!!liveListenError&&<Text style={s.translateError}>{liveListenError}</Text>}
   {(liveListenTranslating||liveListenQueueCount>0)&&<View style={{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,marginTop:5}}>
    <ActivityIndicator size="small" color={C.teal}/>
