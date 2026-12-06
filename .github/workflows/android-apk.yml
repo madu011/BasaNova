@@ -24,7 +24,10 @@ on:
       - "slangVocabulary.js"
       - "assets/**"
       - "scripts/**"
+      - "modules/**"
       - ".github/workflows/android-apk.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       build_android_apk:
