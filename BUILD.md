@@ -8,6 +8,14 @@ A manual build is also available from [BasaNova Android Actions](https://github.
 
 For every new release, increment both `expo.version` and Android `versionCode` in `app.json`. Do not reuse an already published version tag for a different APK.
 
+## Continuous live translation
+
+The Live Listening screen uses Android segmented continuous speech recognition on Android 13 and newer. Final speech segments are queued immediately, while microphone recognition remains active; up to two translation requests are processed concurrently so a slow translation does not block later speech capture. Results stay in their original spoken order.
+
+On Android, starting Live Listening while BasaNova is visible also starts a microphone foreground service with an ongoing notification and a partial wake lock. This is intended to keep the session running while the screen is locked. Stop Listening releases the service and wake lock. Android may still stop the session if the user force-stops BasaNova, removes its task, revokes microphone permission, or the speech-recognition provider disconnects repeatedly.
+
+Speech recognition quality, background restrictions, and vendor battery-management behavior must be verified on a physical device. The service does not secretly record or save audio files; it only keeps the active listening session alive.
+
 ## In-app update behavior
 
 The Home screen checks the public BasaNova GitHub Releases API and compares the latest release tag with the installed app version. When a newer version exists, it displays the latest version and a **Download update** action that opens the matching APK from this repository's GitHub Release.
