@@ -134,6 +134,7 @@ assert.match(app, /startBackgroundListening\(\)/, "Android live listening must s
 assert.match(app, /stopBackgroundListening\(\)/, "Stopping live listening must release the Android foreground service");
 assert.match(backgroundModule, /requireNativeModule\("BasaNovaBackgroundListener"\)/);
 assert.match(backgroundGradle, /namespace\s+"expo\.modules\.basanovabackgroundlistener"/, "The local Android module must declare its AGP namespace");
+assert.match(backgroundGradle, /versionName\\s+"1\\.0\\.0"/, "The local Android module must declare its default version name for Expo Gradle");
 assert.match(backgroundManifest, /android:foregroundServiceType="microphone"/);
 assert.match(backgroundManifest, /FOREGROUND_SERVICE_MICROPHONE/);
 assert.match(backgroundManifest, /android.permission.WAKE_LOCK/);
