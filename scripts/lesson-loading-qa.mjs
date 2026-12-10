@@ -5,18 +5,22 @@ import { parse } from "@babel/parser";
 const read = path => readFileSync(path, "utf8");
 const app = read("App.js");
 const pager = read("LessonPager.js");
+const journey = read("LearningJourney.js");
 const alphabetScreen = read("AlphabetScreen.js");
 const verbGuideScreen = read("VerbGuideScreen.js");
 const alphabetData = read("alphabetData.js");
 assert.doesNotThrow(() => parse(pager, { sourceType: "module", plugins: ["jsx"] }), "LessonPager.js must parse as valid React Native JSX");
+assert.doesNotThrow(() => parse(journey, { sourceType: "module", plugins: ["jsx"] }), "LearningJourney.js must parse as valid React Native JSX");
 assert.doesNotThrow(() => parse(alphabetScreen, { sourceType: "module", plugins: ["jsx"] }), "AlphabetScreen.js must parse as valid React Native JSX");
 assert.doesNotThrow(() => parse(verbGuideScreen, { sourceType: "module", plugins: ["jsx"] }), "VerbGuideScreen.js must parse as valid React Native JSX");
 assert.doesNotThrow(() => parse(alphabetData, { sourceType: "module" }), "alphabetData.js must parse as valid JavaScript");
 assert.doesNotThrow(() => parse(app, { sourceType: "module", plugins: ["jsx"] }),
   "App.js must parse as valid React Native JSX");
 
-assert.match(app, /const PALETTES=\{dark:\{bg:"#141817",panel:"#1E2522",panel2:"#29332D",teal:"#A7D7B5"/u,
-  "Dark mode must use the warm charcoal/sage palette rather than navy blue");
+assert.match(app, /const PALETTES=\{dark:\{bg:"#171512",panel:"#25211B",panel2:"#332B20",teal:"#F6B23C"/u,
+  "Dark mode must use warm charcoal/amber colors");
+assert.match(app, /light:\{bg:"#FFF8E8",panel:"#FFFFFF",panel2:"#FFF0CC",teal:"#F3A712"/u, "Light mode must use a warm cream/amber palette");
+assert.match(app, /useState\("light"\)/u, "Warm light mode should be the initial theme");
 assert.doesNotMatch(app, /#(?:071426|10243D|142D49|24415F|0A1B30|38516E|B8C6D9)/iu,
   "Old blue/navy dark-theme colors must not remain in App.js");
 assert.match(app, /function ScreenTransition\(\{children\}\)/u);
@@ -39,8 +43,8 @@ assert.match(pager, /borderBottomWidth: 4, borderBottomColor: C\.tealDark/u,
 
 const registry = read("lessonRegistry.js");
 const config = JSON.parse(read("app.json")).expo;
-assert.equal(config.splash.backgroundColor, "#141817", "Splash screen must match the warm dark palette");
-assert.equal(config.android.adaptiveIcon.backgroundColor, "#141817", "Adaptive app icon backdrop must match the warm dark palette");
+assert.equal(config.splash.backgroundColor, "#FFF8E8", "Splash screen must match the warm cream palette");
+assert.equal(config.android.adaptiveIcon.backgroundColor, "#FFF8E8", "Adaptive app icon backdrop must match the warm cream palette");
 assert.match(app, /ActivityIndicator size="small" color=\{C\.bg\}/u, "Translator loading must use a native activity indicator");
 
 const languages = ["serbian", "english"];
@@ -81,6 +85,11 @@ assert.match(app, /completePlacement/);
 assert.match(app, /setTab\("learn"\)/);
 assert.match(app, /getCourseLesson\(language,vocabLevel,lessonIndex\)/);
 assert.match(app, /import LessonPager from "\.\/LessonPager"/, "App must use the shared step-by-step lesson viewer");
+assert.match(app, /import LearningJourney from "\.\/LearningJourney"/, "App must mount the new journey");
+assert.match(app, /<LearningJourney/u, "Learn tab must render the journey flow");
+assert.match(journey, /setScreen\("journey"\)/u, "Placement must lead to the journey map");
+assert.match(journey, /setScreen\("lessons"\)/u, "A course level must open its lesson list");
+assert.match(journey, /setScreen\("lesson"\)/u, "Each lesson must open on its own screen");
 assert.match(app, /<LessonPager/, "Every CEFR level must render through the page-based lesson viewer");
 assert.match(app, /<AlphabetScreen/, "Alphabet reference must be reachable from the app");
 assert.match(app, /<VerbGuideScreen/, "Verb usage reference must be reachable from the app");
@@ -102,10 +111,11 @@ assert.match(app, /openAlphabetGuide\("learn"\)/, "Alphabet guide must be reacha
 for (const level of ["A1","A2","B1","B2","C1","C2"]) assert.ok(verbGuideScreen.includes(level), `Verb guide must include ${level}`);
 assert.match(app, /showCourseExtras/, "Optional reference and revision sections must remain available");
 assert.match(app, /currentLessonPracticeComplete=!activeLesson\?\.practice\?\.length\|\|/, "Lessons without practice questions must still be completable");
-assert.match(pager, /addGroups\("vocabulary",\s*lesson\.vocabulary,\s*1\)/, "Vocabulary must be split into short pages");
-assert.match(pager, /addGroups\("examples",\s*lesson\.examples,\s*1\)/, "Examples must be split into short pages");
-assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*1\)/, "Each dialogue line must have its own page");
-assert.match(pager, /addGroups\("grammarTerms",\s*lesson\.grammarTerms,\s*1\)/, "Each grammar term must have its own page");
+assert.match(pager, /addGroups\("vocabulary",\s*lesson\.vocabulary,\s*3\)/, "Vocabulary must be grouped in threes");
+assert.match(pager, /addGroups\("examples",\s*lesson\.examples,\s*2\)/, "Examples must be grouped in twos");
+assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*2\)/, "Dialogue must be grouped in twos");
+assert.match(pager, /addGroups\("grammarTerms",\s*lesson\.grammarTerms,\s*2\)/, "Grammar terms must be grouped in twos");
+assert.match(pager, /PAGE_ART\\s*=\\s*\\{/u, "Lesson sections must have separate illustrations");
 assert.equal((pager.match(/<ScrollView/g) || []).length, 1, "Lesson content must not use vertical scrolling");
 assert.match(pager, /<ScrollView horizontal/, "Only the horizontal step selector may scroll");
 assert.match(pager, /type:\s*"practice",\s*questionIndex/, "Every practice question must have its own page");
@@ -117,8 +127,8 @@ assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.version, "0.3.7", "Expo app version must match the current versioned update release");
-assert.equal(config.android.versionCode, 20, "Android versionCode must match the current versioned update release");
+assert.equal(config.version, "0.3.8", "Expo app version must match the current versioned update release");
+assert.equal(config.android.versionCode, 21, "Android versionCode must match the current versioned update release");
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
@@ -158,6 +168,7 @@ assert.match(app, /Crash \/ Bug එකක් වාර්තා කරන්න/
 assert.match(app, /pronounceForCourse\(language,phrase,line\.reading\)/);
 assert.match(pager, /pronounce\(word, item\.reading\)/);
 assert.match(workflow, /pronunciation\.js/);
+assert.match(workflow, /LearningJourney\.js/, "New journey component must trigger CI");
 assert.match(workflow, /diagnostics\.js/);
 assert.match(workflow, /workflow_dispatch/, "Manual Android builds must remain supported");
 assert.match(workflow, /softprops\/action-gh-release@v2/, "Release workflow must publish the APK as a GitHub Release asset");
