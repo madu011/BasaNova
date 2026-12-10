@@ -87,3 +87,13 @@ App source and lesson-data changes pushed to `main` run QA, build a standalone A
 The Learn screen shows a short section at a time rather than one long scrolling lesson. Vocabulary, grammar, examples, dialogue, listening and practice questions use separate pages, with back/next controls and a progress indicator. Previously answered questions remain saved while moving between pages.
 
 See [BUILD.md](./BUILD.md) for release and installation details.
+
+
+## Learning experience redesign — v0.3.8
+
+- A course journey map presents the six CEFR levels (A1–C2) as separate learning destinations.
+- Each level opens its own lesson list, and each lesson opens in a focused lesson screen with a clear return path.
+- Vocabulary appears in compact groups of three. Grammar terms, examples and dialogue are split into small visual pages; listening and each practice question remain separate steps.
+- Lesson pages include section icons, Sinhala meanings and pronunciation support, device speech playback, answer feedback, retry and completion navigation.
+- Existing lesson IDs, answer keys, local progress state and language-specific lesson data remain unchanged. The journey list only loads lessons for the selected CEFR level.
+- The visual system uses warm amber/cream surfaces by default, with a separate warm charcoal dark theme and lightweight transitions.

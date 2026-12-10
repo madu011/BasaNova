@@ -1,7 +1,7 @@
 # BasaNova — Canonical Project Progress
 
 > **This file is the single source of truth for progress across chats.**
-> Last reconciled with GitHub `main`: 2026-11-26.
+> Last reconciled with GitHub `main`: 2026-12-10.
 > Canonical overall implementation baseline: **90%**.
 > Do not lower, recalculate, or replace this baseline with a release-readiness percentage merely because tests/build/device validation are still pending. Change it only after verified implementation work, and record the evidence and commit in the log below.
 
@@ -284,3 +284,13 @@
 - Version target: 0.2.7 / Android versionCode 10.
 - Added CI regressions for color tokens, native-driver animations, loading feedback, button depth and splash/adaptive icon colors. Latest Actions run 47028786808 was in progress when recorded; APK and Android-device performance verification remain pending.
 - Preserve the overall implementation baseline at 90%; QA, APK release and physical-device responsiveness remain separately tracked.
+
+
+## 2026-12-10 — learning journey and lesson screen redesign
+
+- Added a dedicated placement/journey/lesson-list/lesson-page flow for Serbian and English A1–C2.
+- The selected level's lesson list uses the existing lazy lesson registry; lesson IDs, answer keys, saved checks and completion logic are reused.
+- Added visual section icons. Vocabulary groups contain three items; grammar terms, examples and dialogue groups contain two; listening and each practice question remain separate pages.
+- Applied an amber/cream default theme plus a warm charcoal/amber dark theme; retained manual theme switching and lightweight native-driver transitions.
+- Version target: 0.3.8 / Android versionCode 21. QA, APK build/release and device validation remain separate gates.
+- Preserve the canonical implementation baseline at **90%** until current-commit verification supports an evidence-based adjustment.

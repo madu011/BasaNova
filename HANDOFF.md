@@ -191,3 +191,14 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - The first UI validation run found the ScreenTransition closing tag had been inserted in the language-selection ScrollView rather than the selected-course ScrollView.
 - Moved the closing tag to the matching footer in the selected-course ScrollView. This is a JSX structure correction; the native animation design remains unchanged.
 - Current validation run: https://github.com/madu011/BasaNova/actions/runs/47028928896. It was still running at the time of this note. Do not claim QA or APK success until this run completes.
+
+
+## 2026-12-10 — Ling-inspired BasaNova learning journey redesign
+
+- Added `LearningJourney.js` for a placement → CEFR journey map → selected-level lesson list → individual lesson screen flow.
+- The selected level list uses the existing lazy lesson registry and lists the existing 50 lesson records. Lesson IDs and saved answer/check state are unchanged.
+- Lesson sections use visual icons. Vocabulary is grouped in threes; grammar terms, examples and dialogue in twos; listening and every practice question remain individual pages. The existing LessonPager audio, Sinhala pronunciation, retry and completion logic is reused.
+- Replaced the default visual palette with amber/cream light mode and warm charcoal/amber dark mode. Manual theme switching remains.
+- Added static QA assertions and Android workflow path coverage for the new component. Version target: `0.3.8`; Android versionCode: `21`.
+- Changes are on a feature branch awaiting pull-request QA. No APK build, release publication or physical-device test is claimed.
+- Existing lesson data, IDs, answer keys, local progress storage, translator history and vocabulary favorites are not intentionally modified.
