@@ -115,7 +115,7 @@ assert.match(pager, /addGroups\("vocabulary",\s*lesson\.vocabulary,\s*3\)/, "Voc
 assert.match(pager, /addGroups\("examples",\s*lesson\.examples,\s*2\)/, "Examples must be grouped in twos");
 assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*2\)/, "Dialogue must be grouped in twos");
 assert.match(pager, /addGroups\("grammarTerms",\s*lesson\.grammarTerms,\s*2\)/, "Grammar terms must be grouped in twos");
-assert.match(pager, /PAGE_ART\\s*=\\s*\\{/u, "Lesson sections must have separate illustrations");
+assert.match(pager, /PAGE_ART\s*=\s*\{/u, "Lesson sections must have separate illustrations");
 assert.equal((pager.match(/<ScrollView/g) || []).length, 1, "Lesson content must not use vertical scrolling");
 assert.match(pager, /<ScrollView horizontal/, "Only the horizontal step selector may scroll");
 assert.match(pager, /type:\s*"practice",\s*questionIndex/, "Every practice question must have its own page");
