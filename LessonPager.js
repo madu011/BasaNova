@@ -11,18 +11,23 @@ const buildPages = (lesson, listening) => {
     }
   };
 
-  addGroups("vocabulary", lesson.vocabulary, 1);
+  addGroups("vocabulary", lesson.vocabulary, 3);
   if (lesson.grammar) pages.push({ type: "grammar" });
-  addGroups("grammarTerms", lesson.grammarTerms, 1);
-  addGroups("examples", lesson.examples, 1);
-  addGroups("dialogue", lesson.dialogue, 1);
+  addGroups("grammarTerms", lesson.grammarTerms, 2);
+  addGroups("examples", lesson.examples, 2);
+  addGroups("dialogue", lesson.dialogue, 2);
   if (Array.isArray(listening?.options) && listening.options.length > 0) pages.push({ type: "listening" });
   (lesson.practice || []).forEach((question, questionIndex) => pages.push({ type: "practice", questionIndex }));
   pages.push({ type: "finish" });
   return pages;
 };
 
+const PAGE_ART = { overview:["🗺️","පාඩමේ ගමන"], vocabulary:["📚","අලුත් වචන"], grammar:["🧠","ව්‍යාකරණය"], grammarTerms:["🧩","ව්‍යාකරණ කොටස්"], examples:["💬","උදාහරණ"], dialogue:["🗣️","කතා පුහුණුව"], listening:["🎧","සවන් දීම"], practice:["✍️","පුහුණු ප්‍රශ්නය"], finish:["🏆","පාඩමේ ජයග්‍රහණය"] };
+
 const makeStyles = C => StyleSheet.create({
+  artRow:{flexDirection:"row",alignItems:"center",gap:12,marginBottom:14,paddingBottom:12,borderBottomWidth:1,borderBottomColor:C.line},
+  artBox:{width:62,height:62,borderRadius:20,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line,alignItems:"center",justifyContent:"center"},
+  artEmoji:{fontSize:34}, artTitle:{color:C.gold,fontSize:12,fontWeight:"900"}, artCaption:{color:C.muted,fontSize:10,marginTop:4},
   root: { backgroundColor: C.panel, padding: 15, borderRadius: 20, borderWidth: 1, borderColor: C.line, marginTop: 16 },
   header: { marginBottom: 4 },
   eyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 1.1, color: C.teal },
@@ -51,7 +56,7 @@ const makeStyles = C => StyleSheet.create({
   meta: { fontSize: 11, color: C.muted, lineHeight: 18, marginTop: 16 },
   feedback: { fontSize: 13, color: C.teal, fontWeight: "800", lineHeight: 22, marginTop: 12 },
   action: { backgroundColor: C.teal, padding: 13, borderRadius: 12, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: C.teal, borderBottomWidth: 4, borderBottomColor: C.tealDark || C.teal, shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.2, shadowRadius: 3, elevation: 4 },
-  actionText: { color: C.bg, fontSize: 13, fontWeight: "900" },
+  actionText: { color: C.ink, fontSize: 13, fontWeight: "900" },
   secondaryAction: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.line, elevation: 2 },
   secondaryActionText: { color: C.teal, fontSize: 13, fontWeight: "900" },
   option: { padding: 12, borderRadius: 11, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, marginTop: 9 },
@@ -64,7 +69,7 @@ const makeStyles = C => StyleSheet.create({
   back: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line },
   next: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal },
   backText: { color: C.teal, fontWeight: "900", fontSize: 14 },
-  nextText: { color: C.bg, fontWeight: "900", fontSize: 14 }
+  nextText: { color: C.ink, fontWeight: "900", fontSize: 14 }
 });
 
 export default function LessonPager({
@@ -87,6 +92,7 @@ export default function LessonPager({
   if (!lesson || pages.length === 0) return null;
   const safeIndex = Math.min(pageIndex, pages.length - 1);
   const page = pages[safeIndex];
+  const art = PAGE_ART[page.type] || ["📘","පාඩම"];
   const progress = Math.round(((safeIndex + 1) / pages.length) * 100);
   const answerMap = answers || {};
   const checkedMap = checked || {};
@@ -339,7 +345,10 @@ export default function LessonPager({
         ))}
       </ScrollView>
 
-      <Animated.View style={[styles.page, { opacity: pageMotion, transform: [{ translateX: pageMotion.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>{pageContent}</Animated.View>
+      <Animated.View style={[styles.page, { opacity: pageMotion, transform: [{ translateX: pageMotion.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+        <View style={styles.artRow}><View style={styles.artBox}><Text style={styles.artEmoji}>{art[0]}</Text></View><View style={{flex:1}}><Text style={styles.artTitle}>{art[1]}</Text><Text style={styles.artCaption}>BasaNova · {level} · {language}</Text></View></View>
+        {pageContent}
+      </Animated.View>
       <View style={styles.controls}>
         <TouchableOpacity
           accessibilityRole="button"
