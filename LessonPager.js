@@ -41,7 +41,7 @@ const makeStyles = C => StyleSheet.create({
   stepActive: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal, transform: [{ translateY: -1 }], elevation: 3 },
   stepDone: { backgroundColor: C.panel2, borderColor: C.tealDark || C.teal, borderBottomColor: C.tealDark || C.teal },
   stepText: { fontSize: 11, color: C.muted, fontWeight: "900" },
-  stepTextActive: { color: C.bg },
+  stepTextActive: { color: C.ink },
   page: { backgroundColor: C.bg, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.panel2, minHeight: 300 },
   pageEyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 1.1, color: C.teal },
   pageTitle: { fontSize: 20, fontWeight: "900", color: C.white, marginTop: 12, marginBottom: 8, lineHeight: 28 },
