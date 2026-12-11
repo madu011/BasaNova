@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import LessonPager from "./LessonPager";
 
 const LEVELS = [
@@ -13,6 +13,13 @@ const LEVELS = [
 const LESSON_ICONS=["👋","🌍","🎧","📚","🗣️","🧠","🧭","☕","🏠","🛍️","🚉","💼"];
 const makeStyles=C=>StyleSheet.create({
  root:{width:"100%",paddingBottom:14},
+ routeRunner:{position:"absolute",right:-7,top:7,fontSize:17},
+ nodeActive:{backgroundColor:C.gold,borderColor:C.gold},
+ lockedCard:{opacity:0.48},
+ levelIconActive:{borderWidth:2,borderColor:C.gold},
+ lockLabel:{fontSize:10,color:C.muted,fontWeight:"900",marginTop:7},
+ nextLabel:{fontSize:10,color:C.gold,fontWeight:"900",marginTop:7},
+ pathGlow:{height:5,backgroundColor:C.gold,borderRadius:5,marginTop:5},
  topRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:8,marginBottom:14},
  eyebrow:{fontSize:10,fontWeight:"900",letterSpacing:1.4,color:C.gold},
  heading:{fontSize:26,lineHeight:33,fontWeight:"900",color:C.white,marginTop:7},
@@ -84,7 +91,17 @@ export default function LearningJourney({
 }) {
  const [screen,setScreen]=useState(placementComplete?"journey":"placement");
  const styles=React.useMemo(()=>makeStyles(colors),[colors]);
+ const routePulse=React.useRef(new Animated.Value(0)).current;
  useEffect(()=>{setScreen(placementComplete?"journey":"placement");},[placementComplete]);
+ useEffect(()=>{
+  if(screen!=="journey")return undefined;
+  const pulse=Animated.loop(Animated.sequence([
+   Animated.timing(routePulse,{toValue:1,duration:820,easing:Easing.inOut(Easing.quad),useNativeDriver:true}),
+   Animated.timing(routePulse,{toValue:0,duration:820,easing:Easing.inOut(Easing.quad),useNativeDriver:true})
+  ]));
+  pulse.start();
+  return ()=>{pulse.stop();routePulse.setValue(0);};
+ },[screen,routePulse]);
  const totalLessons=getCourseLessonCount(language,activeCourseLevel);
  const lessonRows=screen==="lessons"?Array.from({length:totalLessons},(_,lessonIndex)=>{
   const item=getCourseLesson(language,activeCourseLevel,lessonIndex);
@@ -96,10 +113,14 @@ export default function LearningJourney({
   });
   const listen=getListeningForLesson(activeCourseLevel,lessonIndex,item);
   const listeningComplete=!listen||(checked?.[item.id+"-listen"]===true&&answers?.[item.id+"-listen"]===listen.answer);
-  return {lesson:item,index:lessonIndex,practiceChecked,questionCount:practice.length+(listen?1:0),isComplete:practiceComplete&&listeningComplete,isCurrent:lessonIndex===activeLessonIndex};
+  const lessonComplete=(!practice.length||practiceComplete)&&listeningComplete;
+  return {lesson:item,index:lessonIndex,practiceChecked,questionCount:practice.length+(listen?1:0),isComplete:lessonComplete,isCurrent:lessonIndex===activeLessonIndex};
  }).filter(Boolean):[];
+ const nextOpenIndex=lessonRows.findIndex(item=>!item.isComplete);
+ const unlockedThrough=nextOpenIndex===-1?totalLessons-1:nextOpenIndex;
+ lessonRows.forEach(item=>{item.isLocked=item.index>unlockedThrough;item.isNext=item.index===nextOpenIndex;});
  const openLevel=level=>{setActiveCourseLevel(level);setActiveLessonIndex(0);setScreen("lessons");};
- const openLesson=index=>{setActiveLessonIndex(index);setScreen("lesson");};
+ const openLesson=index=>{const target=lessonRows.find(item=>item.index===index);if(target?.isLocked)return;setActiveLessonIndex(index);setScreen("lesson");};
  const backButton=(label,onPress)=><TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.back}><Text style={styles.backText}>{label}</Text></TouchableOpacity>;
  const langTitle=language==="Serbian"?"Serbian":"English";
 
@@ -140,13 +161,25 @@ export default function LearningJourney({
   </View><View style={styles.heroIcon}><Text style={styles.heroEmoji}>🗺️</Text></View></View></View>
   <Text style={styles.sectionTitle}>🏅 ඔබේ පාඨමාලා මාර්ගය</Text>
   <Text style={styles.sectionHint}>A1 සිට C2 දක්වා මට්ටම් 6ක්. ඔබට ඕනෑම මට්ටමක් විවෘත කළ හැකියි.</Text>
-  {LEVELS.map((item,index)=><View key={item.level} style={styles.pathRow}>
-   <View style={styles.rail}><View style={styles.node}><Text style={styles.nodeText}>{index+1}</Text></View>{index<LEVELS.length-1&&<View style={styles.railLine}/>}</View>
-   <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.level+" "+item.name+" පාඩම් විවෘත කරන්න"} onPress={()=>openLevel(item.level)} style={[styles.levelCard,activeCourseLevel===item.level&&{borderColor:colors.teal}]}>
-    <View style={styles.levelIcon}><Text style={styles.levelEmoji}>{item.icon}</Text></View>
-    <View style={{flex:1}}><Text style={styles.levelName}>{item.level} · {item.name}</Text><Text style={styles.levelSub}>{item.si}</Text><Text style={styles.levelMeta}>📘 පාඩම් 50ක් · විවෘත කරන්න</Text></View><Text style={styles.arrow}>›</Text>
+  {LEVELS.map((item,index)=>{
+   const isCurrent=activeCourseLevel===item.level;
+   const pulseScale=routePulse.interpolate({inputRange:[0,1],outputRange:[1,1.17]});
+   const runnerY=routePulse.interpolate({inputRange:[0,1],outputRange:[5,-7]});
+   const runnerOpacity=routePulse.interpolate({inputRange:[0,0.5,1],outputRange:[0.55,1,0.55]});
+   const rowOffset=index%2===0?0:10;
+   return <View key={item.level} style={[styles.pathRow,{marginLeft:rowOffset,marginRight:10-rowOffset}]}>
+   <View style={styles.rail}>
+    <Animated.View style={[styles.node,isCurrent&&styles.nodeActive,isCurrent&&{transform:[{scale:pulseScale}]}]}>
+     <Text style={[styles.nodeText,isCurrent&&{color:colors.panel}]}>{index+1}</Text>
+    </Animated.View>
+    {isCurrent&&<Animated.Text style={[styles.routeRunner,{opacity:runnerOpacity,transform:[{translateY:runnerY}]}]}>✨</Animated.Text>}
+    {index<LEVELS.length-1&&<View style={styles.railLine}/>}
+   </View>
+   <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.level+" "+item.name+" පාඩම් විවෘත කරන්න"} onPress={()=>openLevel(item.level)} style={[styles.levelCard,isCurrent&&{borderColor:colors.gold,backgroundColor:colors.panel2}]}>
+    <Animated.View style={[styles.levelIcon,isCurrent&&styles.levelIconActive,isCurrent&&{transform:[{scale:pulseScale}]}]}><Text style={styles.levelEmoji}>{item.icon}</Text></Animated.View>
+    <View style={{flex:1}}><Text style={styles.levelName}>{item.level} · {item.name}</Text><Text style={styles.levelSub}>{item.si}</Text><Text style={styles.levelMeta}>{isCurrent?"📍 ඔබ දැනට ඉන්නේ මෙතැන":"📘 පාඩම් 50ක් · විවෘත කරන්න"}</Text></View><Text style={styles.arrow}>›</Text>
    </TouchableOpacity>
-  </View>)}
+  </View>})}
   <Text style={styles.sectionTitle}>⚡ ඉක්මන් ප්‍රවේශය</Text>
   <View style={styles.shortcutGrid}>{[
    ["📖","වචන පොත",onOpenVocabulary],["🗣️","කතා පුහුණුව",onOpenSpeaking],
@@ -165,15 +198,19 @@ export default function LearningJourney({
     <Text style={styles.heroCaption}>සෑම පාඩමකම වචන, ව්‍යාකරණ, උදාහරණ, සංවාද සහ පුහුණු ප්‍රශ්න වෙන වෙනම ඇත.</Text>
    </View><View style={styles.heroIcon}><Text style={styles.heroEmoji}>📚</Text></View></View></View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow}>{LEVELS.map(item=><TouchableOpacity key={item.level} accessibilityRole="button" accessibilityState={{selected:activeCourseLevel===item.level}} onPress={()=>openLevel(item.level)} style={[styles.pill,activeCourseLevel===item.level&&styles.pillActive]}><Text style={[styles.pillText,activeCourseLevel===item.level&&styles.pillTextActive]}>{item.level}</Text></TouchableOpacity>)}</ScrollView>
-   <View style={styles.summary}><View><Text style={styles.summaryNum}>{completed}/{totalLessons}</Text><Text style={styles.summaryText}>සම්පූර්ණ කළ පාඩම්</Text></View><Text style={styles.summaryText}>ඔබේ ඊළඟ පියවර →</Text></View>
+   <View style={styles.summary}><View><Text style={styles.summaryNum}>{completed}/{totalLessons}</Text><Text style={styles.summaryText}>සම්පූර්ණ කළ පාඩම්</Text></View><View style={{alignItems:"flex-end"}}><Text style={styles.summaryText}>{nextOpenIndex===-1?"🏆 මේ මට්ටම සම්පූර්ණයි":"⭐ ඊළඟට: පාඩම "+(nextOpenIndex+1)}</Text><View style={{width:96,height:5,backgroundColor:colors.line,borderRadius:5,marginTop:7,overflow:"hidden"}}><View style={[styles.pathGlow,{width:Math.round(completed/Math.max(1,totalLessons)*100)+"%"}]}/></View></View></View>
    <Text style={styles.sectionTitle}>📘 {activeCourseLevel} · පාඩම් ලැයිස්තුව</Text>
-   {lessonRows.map(item=><TouchableOpacity key={item.lesson.id} accessibilityRole="button" accessibilityLabel={"පාඩම "+(item.index+1)+" "+item.lesson.title+" විවෘත කරන්න"} onPress={()=>openLesson(item.index)} style={[styles.card,item.isCurrent&&{borderColor:colors.teal}]}>
-    <View style={styles.cardIcon}><Text style={styles.cardEmoji}>{item.isComplete?"✅":LESSON_ICONS[item.index%LESSON_ICONS.length]}</Text></View>
+   {lessonRows.map(item=>{
+    const isLocked=item.index>unlockedThrough;
+    const isNext=item.index===nextOpenIndex;
+    return <TouchableOpacity key={item.lesson.id} accessibilityRole="button" disabled={isLocked} accessibilityState={{disabled:isLocked,selected:item.isCurrent}} accessibilityLabel={"පාඩම "+(item.index+1)+" "+(isLocked?"අගුළු දමා ඇත":item.lesson.title+" විවෘත කරන්න")} onPress={()=>openLesson(item.index)} style={[styles.card,item.isCurrent&&{borderColor:colors.teal},isLocked&&styles.lockedCard]}>
+    <View style={styles.cardIcon}><Text style={styles.cardEmoji}>{item.isComplete?"✅":isLocked?"🔒":isNext?"⭐":LESSON_ICONS[item.index%LESSON_ICONS.length]}</Text></View>
     <View style={{flex:1}}><Text style={styles.cardTitle}>Lesson {item.index+1} · {item.lesson.title}</Text><Text numberOfLines={2} style={styles.cardSub}>{item.lesson.objective||"මෙම පාඩමේ අලුත් දේ ඉගෙනගන්න."}</Text>
-     <Text style={styles.cardMeta}>{item.isComplete?"සම්පූර්ණයි ✓":(item.questionCount?(item.practiceChecked+"/"+item.questionCount+" පියවර පරීක්ෂා කරලා"):"නව පාඩම")} · {item.isCurrent?"දැනට තෝරා ඇත":"විවෘත කරන්න"}</Text>
-     <Text style={styles.stars}>{item.isComplete?"★ ★ ★":"☆ ☆ ☆"}</Text>
-    </View><Text style={styles.cardArrow}>›</Text>
-   </TouchableOpacity>)}
+     <Text style={styles.cardMeta}>{item.isComplete?"සම්පූර්ණයි ✓":isLocked?"🔒 කලින් පාඩම සම්පූර්ණ කරන්න":item.questionCount?(item.practiceChecked+"/"+item.questionCount+" පියවර පරීක්ෂා කරලා"):"ඊළඟට විවෘතයි"}</Text>
+     <Text style={styles.stars}>{item.isComplete?"★ ★ ★":isNext?"★ ☆ ☆":isLocked?"🔒":"☆ ☆ ☆"}</Text>
+    </View><Text style={styles.cardArrow}>{isLocked?"🔒":"›"}</Text>
+   </TouchableOpacity>;
+   })}
    <TouchableOpacity accessibilityRole="button" onPress={()=>setScreen("journey")} style={[styles.back,{marginTop:17,alignItems:"center"}]}><Text style={styles.backText}>← සියලු මට්ටම් වෙත ආපසු</Text></TouchableOpacity>
   </View>;
  }
