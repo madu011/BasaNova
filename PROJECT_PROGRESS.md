@@ -294,3 +294,12 @@
 - Applied an amber/cream default theme plus a warm charcoal/amber dark theme; retained manual theme switching and lightweight native-driver transitions.
 - Version target: 0.3.8 / Android versionCode 21. QA, APK build/release and device validation remain separate gates.
 - Preserve the canonical implementation baseline at **90%** until current-commit verification supports an evidence-based adjustment.
+
+
+## 2026-12-11 — animated game-style step-by-step journey
+
+- Added a native-driver pulse to the current CEFR route marker and a moving sparkle, with subtle alternating level-card offsets.
+- Lessons within a selected level now unlock sequentially using the existing saved answer/check maps. Completed lessons remain available for revision; the first incomplete lesson is playable; later lessons are locked.
+- Added a visible next-step label and lesson progress bar. Fixed zero-practice completion to match the main app logic.
+- No lesson IDs, lesson records or saved progress keys changed.
+- Version target: 0.3.9 / Android versionCode 22. QA, APK build/signature and device smoke tests remain separate gates.
