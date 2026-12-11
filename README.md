@@ -97,3 +97,11 @@ See [BUILD.md](./BUILD.md) for release and installation details.
 - Lesson pages include section icons, Sinhala meanings and pronunciation support, device speech playback, answer feedback, retry and completion navigation.
 - Existing lesson IDs, answer keys, local progress state and language-specific lesson data remain unchanged. The journey list only loads lessons for the selected CEFR level.
 - The visual system uses warm amber/cream surfaces by default, with a separate warm charcoal dark theme and lightweight transitions.
+
+
+## Animated step-by-step journey — v0.3.9
+
+- The CEFR map now pulses the current-level marker using a lightweight native-driver animation and shows a moving sparkle on the route.
+- Level cards alternate slightly across the screen to give the path a game-map feel.
+- Within a level, completed lessons remain available for revision, the first incomplete lesson is the next playable step, and later lessons stay locked until that step is completed.
+- Progress counts and the in-level progress bar are derived from the existing saved answer/check state. The saved data format is unchanged.

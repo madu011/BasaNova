@@ -202,3 +202,13 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - Added static QA assertions and Android workflow path coverage for the new component. Version target: `0.3.8`; Android versionCode: `21`.
 - Changes are on a feature branch awaiting pull-request QA. No APK build, release publication or physical-device test is claimed.
 - Existing lesson data, IDs, answer keys, local progress storage, translator history and vocabulary favorites are not intentionally modified.
+
+
+## 2026-12-11 — animated step-by-step game journey
+
+- Added a subtle React Native native-driver pulse on the selected CEFR level node and a moving sparkle marker, with alternating card offsets to make the path feel game-like.
+- Within a level, completed lessons remain replayable; the first incomplete lesson is the next playable step; later lessons are disabled and locked until that step is completed.
+- The lesson progress count/bar and next-step label use the existing saved answer/check maps.
+- Corrected the no-practice lesson completion check to match App.js: a lesson with no practice questions is complete when its listening requirement (if any) is complete.
+- Existing lesson IDs, answer keys, content and AsyncStorage progress schema remain unchanged.
+- Target release: 0.3.9 / Android versionCode 22. QA/APK/device validation remain separate gates.

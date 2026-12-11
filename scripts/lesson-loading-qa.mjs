@@ -90,6 +90,11 @@ assert.match(app, /<LearningJourney/u, "Learn tab must render the journey flow")
 assert.match(journey, /setScreen\("journey"\)/u, "Placement must lead to the journey map");
 assert.match(journey, /setScreen\("lessons"\)/u, "A course level must open its lesson list");
 assert.match(journey, /setScreen\("lesson"\)/u, "Each lesson must open on its own screen");
+assert.match(journey, /Animated\.loop\(Animated\.sequence/u, "Journey route must animate using a lightweight native-driver loop");
+assert.match(journey, /routeRunner/u, "Current journey node must include the moving route marker");
+assert.match(journey, /nextOpenIndex/u, "The next lesson must be derived from saved completion state");
+assert.match(journey, /disabled=\{isLocked\}/u, "Lessons after the next incomplete lesson must be locked");
+assert.match(journey, /!practice\.length\|\|practiceComplete/u, "Lessons without practice must follow App.js completion rules");
 assert.match(app, /<LessonPager/, "Every CEFR level must render through the page-based lesson viewer");
 assert.match(app, /<AlphabetScreen/, "Alphabet reference must be reachable from the app");
 assert.match(app, /<VerbGuideScreen/, "Verb usage reference must be reachable from the app");
@@ -127,8 +132,8 @@ assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.version, "0.3.8", "Expo app version must match the current versioned update release");
-assert.equal(config.android.versionCode, 21, "Android versionCode must match the current versioned update release");
+assert.equal(config.version, "0.3.9", "Expo app version must match the current versioned update release");
+assert.equal(config.android.versionCode, 22, "Android versionCode must match the current versioned update release");
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
