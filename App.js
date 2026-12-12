@@ -44,7 +44,7 @@ import { SLANG_VOCAB } from "./slangVocabulary";
 let cachedA2Assessments = null;
 const getA2Assessments = () => {
  if (!cachedA2Assessments) {
-  const compactLessons = language => { const result=[]; forEachCourseLesson(language,"A2",lesson=>result.push({vocabulary:lesson.vocabulary||[]})); return result; };
+  const compactLessons = language => { const result=[]; forEachCourseLesson(language,"A2",lesson=>result.push({vocabulary:lesson.vocabulary||[],listeningPractice:lesson.listeningPractice||null})); return result; };
   cachedA2Assessments = buildA2Assessments(compactLessons("Serbian"),compactLessons("English"));
  }
  return cachedA2Assessments;
