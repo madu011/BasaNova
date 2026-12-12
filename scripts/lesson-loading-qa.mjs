@@ -4,6 +4,10 @@ import { parse } from "@babel/parser";
 
 const read = path => readFileSync(path, "utf8");
 const app = read("App.js");
+const a2FinalExams = read("a2FinalExams.js");
+assert.match(app, /listeningPractice:lesson\.listeningPractice\|\|null/u, "A2 compact lesson records must preserve listeningPractice");
+assert.match(a2FinalExams, /lesson\?\.listeningPractice/u, "A2 listening question generation must guard missing lesson tasks");
+assert.match(a2FinalExams, /listeningLessons\.length \? Math\.min/u, "A2 assessment generation must safely handle an empty listening pool");
 const pager = read("LessonPager.js");
 const journey = read("LearningJourney.js");
 const alphabetScreen = read("AlphabetScreen.js");
