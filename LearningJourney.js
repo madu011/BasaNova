@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, BackHandler, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import LessonPager from "./LessonPager";
 
 const LEVELS = [
@@ -13,6 +13,10 @@ const LEVELS = [
 const LESSON_ICONS=["👋","🌍","🎧","📚","🗣️","🧠","🧭","☕","🏠","🛍️","🚉","💼"];
 const makeStyles=C=>StyleSheet.create({
  root:{width:"100%",paddingBottom:14},
+ fullScreenRoot:{flex:1,width:"100%",backgroundColor:C.bg,paddingHorizontal:14,paddingTop:8,paddingBottom:8},
+ lessonTopRow:{flexDirection:"row",alignItems:"center",gap:12,paddingBottom:10,borderBottomWidth:1,borderBottomColor:C.line},
+ lessonMeta:{flex:1,minWidth:0},
+ lessonPagerContainer:{flex:1,minHeight:0,width:"100%",paddingTop:10},
  routeRunner:{position:"absolute",right:-7,top:7,fontSize:17},
  nodeActive:{backgroundColor:C.gold,borderColor:C.gold},
  lockedCard:{opacity:0.48},
@@ -87,12 +91,19 @@ export default function LearningJourney({
  activeCourseLevel,setActiveCourseLevel,activeLessonIndex,setActiveLessonIndex,
  getCourseLesson,getCourseLessonCount,getListeningForLesson,lesson,listening,
  answers,setAnswers,checked,setChecked,complete,onComplete,speak,pronounce,colors,
- onOpenAlphabet,onOpenVerb,onOpenVocabulary,onOpenSpeaking,onOpenProgress
+ onOpenAlphabet,onOpenVerb,onOpenVocabulary,onOpenSpeaking,onOpenProgress,onFullScreenChange
 }) {
  const [screen,setScreen]=useState(placementComplete?"journey":"placement");
  const styles=React.useMemo(()=>makeStyles(colors),[colors]);
  const routePulse=React.useRef(new Animated.Value(0)).current;
  useEffect(()=>{setScreen(placementComplete?"journey":"placement");},[placementComplete]);
+ useEffect(()=>{onFullScreenChange?.(screen==="lesson");},[screen,onFullScreenChange]);
+ useEffect(()=>()=>{onFullScreenChange?.(false);},[onFullScreenChange]);
+ useEffect(()=>{
+  if(screen!=="lesson")return undefined;
+  const subscription=BackHandler.addEventListener("hardwareBackPress",()=>{setScreen("lessons");return true;});
+  return ()=>subscription.remove();
+ },[screen]);
  useEffect(()=>{
   if(screen!=="journey")return undefined;
   const pulse=Animated.loop(Animated.sequence([
@@ -216,15 +227,19 @@ export default function LearningJourney({
  }
 
  const selectedLevel=LEVELS.find(item=>item.level===activeCourseLevel)||LEVELS[0];
- return <View style={styles.root}>
-  <View style={styles.topRow}>{backButton("‹ පාඩම් ලැයිස්තුව",()=>setScreen("lessons"))}<Text style={styles.eyebrow}>{activeCourseLevel} · LESSON {activeLessonIndex+1}</Text></View>
-  <View style={styles.hero}><View style={styles.heroTop}><View style={{flex:1}}>
-   <Text style={styles.eyebrow}>{selectedLevel.name.toUpperCase()} · {langTitle.toUpperCase()}</Text><Text style={styles.heroTitle}>📘 {lesson?.title||("Lesson "+(activeLessonIndex+1))}</Text>
-   <Text style={styles.heroCaption}>මෙම පාඩම සම්පූර්ණ කළ පසු පාඩම් ලැයිස්තුවෙන් ඊළඟ පියවර තෝරන්න.</Text>
-  </View><View style={styles.heroIcon}><Text style={styles.heroEmoji}>{LESSON_ICONS[activeLessonIndex%LESSON_ICONS.length]}</Text></View></View></View>
+ return <View style={styles.fullScreenRoot}>
+  <View style={styles.lessonTopRow}>
+   {backButton("‹ පාඩම්",()=>setScreen("lessons"))}
+   <View style={styles.lessonMeta}>
+    <Text style={styles.eyebrow}>{activeCourseLevel} · LESSON {activeLessonIndex+1} / {totalLessons}</Text>
+    <Text numberOfLines={1} style={styles.cardTitle}>{selectedLevel.si} · {langTitle}</Text>
+   </View>
+  </View>
+  <View style={styles.lessonPagerContainer}>
   {lesson?<LessonPager lesson={lesson} level={activeCourseLevel} lessonNumber={activeLessonIndex+1} totalLessons={totalLessons}
    listening={listening} language={language} answers={answers} setAnswers={setAnswers} checked={checked} setChecked={setChecked}
    complete={complete} onComplete={()=>{onComplete();setScreen("lessons");}} onOpenVerbGuide={onOpenVerb}
    speak={speak} pronounce={pronounce} colors={colors}/>:<View style={styles.notice}><Text style={styles.noticeText}>මෙම පාඩම දැන් පූරණය කරන්න බැරි වුණා. පාඩම් ලැයිස්තුවට ආපසු ගොස් නැවත උත්සාහ කරන්න.</Text></View>}
+ </View>
  </View>;
 }

@@ -35,7 +35,8 @@ function makeVocabularyQuestion(item, pool, id, index) {
 }
 
 function makeListeningQuestion(lesson, id) {
-  const task = lesson.listeningPractice;
+  const task = lesson?.listeningPractice;
+  if (!task || !Array.isArray(task.options) || task.options.length < 3) return null;
   return {
     id,
     type: "listening",
@@ -55,8 +56,9 @@ function buildAssessment(lessons, count, prefix) {
     && lesson.listeningPractice.options?.length >= 3
     && Number.isInteger(lesson.listeningPractice.answer)
   );
-  const listeningCount = count === 20 ? 6 : 3;
-  const vocabularyCount = count - listeningCount;
+  const requestedListeningCount = count === 20 ? 6 : 3;
+  const listeningCount = listeningLessons.length ? Math.min(requestedListeningCount, count) : 0;
+  const vocabularyCount = vocabulary.length ? count - listeningCount : 0;
   const selected = [];
   for (let i = 0; i < vocabularyCount; i++) {
     const item = vocabulary[(i * 13 + (count === 20 ? 5 : 2)) % vocabulary.length];
@@ -64,7 +66,8 @@ function buildAssessment(lessons, count, prefix) {
   }
   for (let i = 0; i < listeningCount; i++) {
     const lesson = listeningLessons[(i * 7 + (count === 20 ? 3 : 1)) % listeningLessons.length];
-    selected.push(makeListeningQuestion(lesson, prefix + "-l" + (i + 1)));
+    const question = makeListeningQuestion(lesson, prefix + "-l" + (i + 1));
+    if (question) selected.push(question);
   }
   return selected;
 }

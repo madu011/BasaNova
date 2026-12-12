@@ -212,3 +212,9 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - Corrected the no-practice lesson completion check to match App.js: a lesson with no practice questions is complete when its listening requirement (if any) is complete.
 - Existing lesson IDs, answer keys, content and AsyncStorage progress schema remain unchanged.
 - Target release: 0.3.9 / Android versionCode 22. QA/APK/device validation remain separate gates.
+
+
+## 2026-12-12 — A2 Serbian Learn crash fix
+
+- Root cause: App.js compacted A2 lessons to vocabulary only, while a2FinalExams.js reads listeningPractice. This left an empty listening pool and passed an undefined lesson to makeListeningQuestion.
+- Preserve listeningPractice, guard absent tasks and empty pools, and add regression checks. Target v0.4.0 / Android versionCode 23. Build/device retest pending.
