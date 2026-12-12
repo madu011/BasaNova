@@ -94,6 +94,10 @@ assert.match(app, /<LearningJourney/u, "Learn tab must render the journey flow")
 assert.match(journey, /setScreen\("journey"\)/u, "Placement must lead to the journey map");
 assert.match(journey, /setScreen\("lessons"\)/u, "A course level must open its lesson list");
 assert.match(journey, /setScreen\("lesson"\)/u, "Each lesson must open on its own screen");
+assert.match(journey, /onFullScreenChange\?\.\(screen==="lesson"\)/u, "Opening a lesson must switch the app into its immersive full-screen layout");
+assert.match(journey, /BackHandler\.addEventListener\("hardwareBackPress"/u, "Android back must return from a lesson to the lesson list");
+assert.match(journey, /styles\.fullScreenRoot/u, "Lesson content must use a dedicated full-screen root");
+assert.match(app, /lessonFullScreen/u, "The app shell must hide its navigation while a lesson is open");
 assert.match(journey, /Animated\.loop\(Animated\.sequence/u, "Journey route must animate using a lightweight native-driver loop");
 assert.match(journey, /routeRunner/u, "Current journey node must include the moving route marker");
 assert.match(journey, /nextOpenIndex/u, "The next lesson must be derived from saved completion state");
@@ -126,6 +130,8 @@ assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*2\)/, "Dialogu
 assert.match(pager, /addGroups\("grammarTerms",\s*lesson\.grammarTerms,\s*2\)/, "Grammar terms must be grouped in twos");
 assert.match(pager, /PAGE_ART\s*=\s*\{/u, "Lesson sections must have separate illustrations");
 assert.equal((pager.match(/<ScrollView/g) || []).length, 1, "Lesson content must not use vertical scrolling");
+assert.match(pager, /root:\s*\{\s*flex:\s*1/u, "The lesson pager must fill the available full-screen area");
+assert.match(pager, /page:\s*\{\s*flex:\s*1/u, "Each lesson step must fill the available lesson page");
 assert.match(pager, /<ScrollView horizontal/, "Only the horizontal step selector may scroll");
 assert.match(pager, /type:\s*"practice",\s*questionIndex/, "Every practice question must have its own page");
 assert.match(pager, /setPageIndex\(index\)/, "Learners must be able to jump back to a previous lesson section");
@@ -136,8 +142,8 @@ assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.version, "0.3.9", "Expo app version must match the current versioned update release");
-assert.equal(config.android.versionCode, 22, "Android versionCode must match the current versioned update release");
+assert.equal(config.version, "0.4.0", "Expo app version must match the current versioned update release");
+assert.equal(config.android.versionCode, 23, "Android versionCode must match the current versioned update release");
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");
