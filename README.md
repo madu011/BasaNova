@@ -105,3 +105,10 @@ See [BUILD.md](./BUILD.md) for release and installation details.
 - Level cards alternate slightly across the screen to give the path a game-map feel.
 - Within a level, completed lessons remain available for revision, the first incomplete lesson is the next playable step, and later lessons stay locked until that step is completed.
 - Progress counts and the in-level progress bar are derived from the existing saved answer/check state. The saved data format is unchanged.
+
+
+## A2 assessment crash fix — v0.4.0
+
+- Preserve A2 lesson listeningPractice when compacting lesson data for assessments.
+- Guard missing listening tasks and empty listening pools.
+- Add regression checks for the Learn-screen crash.
