@@ -308,3 +308,9 @@
 ## 2026-12-12 — A2 assessment crash fix
 
 - Preserve listeningPractice in compact A2 records; safely handle missing tasks/empty pools; add exact regression assertions. Target v0.4.0 / Android versionCode 23. QA/build/device retest pending.
+
+
+## 2026-12-12 — Full-screen lesson scroll and layout correction
+
+- Confirmed clipped lesson content was caused by missing vertical scrolling within LessonPager and a disabled app-level ScrollView wrapping the immersive screen.
+- Full-screen lessons now use a dedicated flex View, hide the global BasaNova header and provide nested vertical scrolling for each page's content. Target v0.4.1 / Android versionCode 24.

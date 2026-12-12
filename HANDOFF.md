@@ -218,3 +218,10 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 
 - Root cause: App.js compacted A2 lessons to vocabulary only, while a2FinalExams.js reads listeningPractice. This left an empty listening pool and passed an undefined lesson to makeListeningQuestion.
 - Preserve listeningPractice, guard absent tasks and empty pools, and add regression checks. Target v0.4.0 / Android versionCode 23. Build/device retest pending.
+
+
+## 2026-12-12 — Full-screen lesson scroll and viewport fix
+
+- User screenshot showed lesson pages were clipped because LessonPager had only a horizontal step selector and no vertical content scroller. The app-level ScrollView was also being disabled while full-screen, leaving long lesson content trapped.
+- Use a dedicated flex View for the full-screen Learn view; hide the app brand header during lesson study; add an Android nested-enabled vertical ScrollView inside each active lesson page while keeping progress, step selector and back/next controls visible.
+- Target v0.4.1 / Android versionCode 24. Build, signature checks and device retest remain required.

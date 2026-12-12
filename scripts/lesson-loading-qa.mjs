@@ -129,7 +129,11 @@ assert.match(pager, /addGroups\("examples",\s*lesson\.examples,\s*2\)/, "Example
 assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*2\)/, "Dialogue must be grouped in twos");
 assert.match(pager, /addGroups\("grammarTerms",\s*lesson\.grammarTerms,\s*2\)/, "Grammar terms must be grouped in twos");
 assert.match(pager, /PAGE_ART\s*=\s*\{/u, "Lesson sections must have separate illustrations");
-assert.equal((pager.match(/<ScrollView/g) || []).length, 1, "Lesson content must not use vertical scrolling");
+assert.equal((pager.match(/<ScrollView/g) || []).length, 2, "Lesson steps must provide a horizontal step selector and a vertical content scroller");
+assert.match(pager, /style=\{styles\.pageScroll\}/u, "Lesson content must scroll vertically inside the active page");
+assert.match(pager, /nestedScrollEnabled/u, "Lesson content scrolling must work in the Android screen container");
+assert.match(app, /const MainContentContainer=lessonFullScreen\?View:ScrollView/u, "Full-screen lessons must not be trapped inside the app-level ScrollView");
+assert.match(app, /!lessonFullScreen&&\(<View style=\{s\.header\}>/u, "The BasaNova app header must be hidden while a lesson is open");
 assert.match(pager, /root:\s*\{\s*flex:\s*1/u, "The lesson pager must fill the available full-screen area");
 assert.match(pager, /page:\s*\{\s*flex:\s*1/u, "Each lesson step must fill the available lesson page");
 assert.match(pager, /<ScrollView horizontal/, "Only the horizontal step selector may scroll");
@@ -142,8 +146,8 @@ assert.match(app, /if\(cancelled\|\|token!==vocabularyLoadToken\.current\)return
 
 assert.equal(config.icon, "./assets/icon.png", "Expo app icon must be configured");
 assert.ok(existsSync("assets/icon.png"), "Configured app icon asset must exist");
-assert.equal(config.version, "0.4.0", "Expo app version must match the current versioned update release");
-assert.equal(config.android.versionCode, 23, "Android versionCode must match the current versioned update release");
+assert.equal(config.version, "0.4.1", "Expo app version must match the current versioned update release");
+assert.equal(config.android.versionCode, 24, "Android versionCode must match the current versioned update release");
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.version, config.version, "package.json and Expo versions must match");
 assert.equal(config.android.adaptiveIcon.foregroundImage, "./assets/icon.png");

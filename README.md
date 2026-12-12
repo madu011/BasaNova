@@ -112,3 +112,10 @@ See [BUILD.md](./BUILD.md) for release and installation details.
 - Preserve A2 lesson listeningPractice when compacting lesson data for assessments.
 - Guard missing listening tasks and empty listening pools.
 - Add regression checks for the Learn-screen crash.
+
+
+## Lesson full-screen scrolling fix — v0.4.1
+
+- Use a dedicated full-screen View instead of the app-level ScrollView while a lesson is open.
+- Hide the BasaNova brand header during lesson study.
+- Add vertical scrolling inside each lesson step while keeping the progress/step selector and navigation controls visible.

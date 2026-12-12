@@ -42,7 +42,9 @@ const makeStyles = C => StyleSheet.create({
   stepDone: { backgroundColor: C.panel2, borderColor: C.tealDark || C.teal, borderBottomColor: C.tealDark || C.teal },
   stepText: { fontSize: 11, color: C.muted, fontWeight: "900" },
   stepTextActive: { color: C.ink },
-  page: { flex: 1, minHeight: 0, backgroundColor: C.panel, padding: 18, borderRadius: 18, borderWidth: 1, borderColor: C.line },
+  page: { flex: 1, minHeight: 0, backgroundColor: C.panel, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: "hidden" },
+  pageScroll: { flex: 1, minHeight: 0, width: "100%" },
+  pageScrollContent: { paddingBottom: 22, flexGrow: 1 },
   pageEyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 1.1, color: C.teal },
   pageTitle: { fontSize: 20, fontWeight: "900", color: C.white, marginTop: 12, marginBottom: 8, lineHeight: 28 },
   body: { fontSize: 14, color: C.white, lineHeight: 24, marginTop: 8 },
@@ -346,8 +348,10 @@ export default function LessonPager({
       </ScrollView>
 
       <Animated.View style={[styles.page, { opacity: pageMotion, transform: [{ translateX: pageMotion.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
-        <View style={styles.artRow}><View style={styles.artBox}><Text style={styles.artEmoji}>{art[0]}</Text></View><View style={{flex:1}}><Text style={styles.artTitle}>{art[1]}</Text><Text style={styles.artCaption}>BasaNova · {level} · {language}</Text></View></View>
-        {pageContent}
+        <ScrollView style={styles.pageScroll} contentContainerStyle={styles.pageScrollContent} nestedScrollEnabled keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>
+          <View style={styles.artRow}><View style={styles.artBox}><Text style={styles.artEmoji}>{art[0]}</Text></View><View style={{flex:1}}><Text style={styles.artTitle}>{art[1]}</Text><Text style={styles.artCaption}>BasaNova · {level} · {language}</Text></View></View>
+          {pageContent}
+        </ScrollView>
       </Animated.View>
       <View style={styles.controls}>
         <TouchableOpacity
