@@ -2,7 +2,7 @@
   "expo": {
     "name": "BasaNova",
     "slug": "basanova",
-    "version": "0.3.9",
+    "version": "0.4.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.madhurangayasanath.basanova",
-      "versionCode": 22,
+      "versionCode": 23,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFF8E8"
