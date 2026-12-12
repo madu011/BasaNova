@@ -303,3 +303,8 @@
 - Added a visible next-step label and lesson progress bar. Fixed zero-practice completion to match the main app logic.
 - No lesson IDs, lesson records or saved progress keys changed.
 - Version target: 0.3.9 / Android versionCode 22. QA, APK build/signature and device smoke tests remain separate gates.
+
+
+## 2026-12-12 — A2 assessment crash fix
+
+- Preserve listeningPractice in compact A2 records; safely handle missing tasks/empty pools; add exact regression assertions. Target v0.4.0 / Android versionCode 23. QA/build/device retest pending.
