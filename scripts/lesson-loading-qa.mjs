@@ -27,7 +27,7 @@ assert.match(app, /light:\{bg:"#FFF8E8",panel:"#FFFFFF",panel2:"#FFF0CC",teal:"#
 assert.match(app, /useState\("light"\)/u, "Warm light mode should be the initial theme");
 assert.doesNotMatch(app, /#(?:071426|10243D|142D49|24415F|0A1B30|38516E|B8C6D9)/iu,
   "Old blue/navy dark-theme colors must not remain in App.js");
-assert.match(app, /function ScreenTransition\(\{children\}\)/u);
+assert.match(app, /function ScreenTransition\(\{children,fullScreen=false\}\)/u, "ScreenTransition must support the immersive lesson layout");
 assert.match(app, /Animated\.timing\(progress,\{toValue:1,duration:155,useNativeDriver:true\}\)/u,
   "Tab transitions must use short native-driver animations");
 assert.match(app, /<ScreenTransition key=\{tab\}>/u,
