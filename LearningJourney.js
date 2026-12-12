@@ -236,11 +236,6 @@ export default function LearningJourney({
    </View>
   </View>
   <View style={styles.lessonPagerContainer}>
-  <View style={styles.topRow}>{backButton("‹ පාඩම් ලැයිස්තුව",()=>setScreen("lessons"))}<Text style={styles.eyebrow}>{activeCourseLevel} · LESSON {activeLessonIndex+1}</Text></View>
-  <View style={styles.hero}><View style={styles.heroTop}><View style={{flex:1}}>
-   <Text style={styles.eyebrow}>{selectedLevel.name.toUpperCase()} · {langTitle.toUpperCase()}</Text><Text style={styles.heroTitle}>📘 {lesson?.title||("Lesson "+(activeLessonIndex+1))}</Text>
-   <Text style={styles.heroCaption}>මෙම පාඩම සම්පූර්ණ කළ පසු පාඩම් ලැයිස්තුවෙන් ඊළඟ පියවර තෝරන්න.</Text>
-  </View><View style={styles.heroIcon}><Text style={styles.heroEmoji}>{LESSON_ICONS[activeLessonIndex%LESSON_ICONS.length]}</Text></View></View></View>
   {lesson?<LessonPager lesson={lesson} level={activeCourseLevel} lessonNumber={activeLessonIndex+1} totalLessons={totalLessons}
    listening={listening} language={language} answers={answers} setAnswers={setAnswers} checked={checked} setChecked={setChecked}
    complete={complete} onComplete={()=>{onComplete();setScreen("lessons");}} onOpenVerbGuide={onOpenVerb}
