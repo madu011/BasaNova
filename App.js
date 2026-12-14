@@ -123,28 +123,29 @@ const findLatestReleaseApk=(release,version)=>{
 };
 const localDateKey=()=>{const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");};
 const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
-const normalizeTranslationText=(value,depth=0)=>{
- if(depth>5||value==null)return "";
+const normalizeTranslationText=value=>{
  if(typeof value==="string"){
   const text=value.trim();
   if(!text||/^\\[object\\s+object\\]$/i.test(text)||/^(?:undefined|null)$/i.test(text))return "";
   return text;
  }
  if(typeof value==="number"&&Number.isFinite(value))return String(value);
- if(Array.isArray(value)){
-  for(const item of value){const text=normalizeTranslationText(item,depth+1);if(text)return text;}
-  return "";
- }
- if(isRecord(value)){
-  for(const key of ["translatedText","translation","translationText","translation_text","text","value","result","output","content"]){
-   const text=normalizeTranslationText(value[key],depth+1);if(text)return text;
+ if(value&&typeof value==="object"&&!Array.isArray(value)){
+  for(const key of ["translatedText","text","translation","value","result","output","content"]){
+   const text=normalizeTranslationText(value[key]);
+   if(text)return text;
   }
+ }
+ if(Array.isArray(value)){
+  for(const item of value){const text=normalizeTranslationText(item);if(text)return text;}
  }
  return "";
 };
 const extractMyMemoryTranslation=data=>{
  if(!isRecord(data)||(data.responseStatus!=null&&Number(data.responseStatus)!==200))return "";
- const candidates=[data?.responseData?.translatedText,data?.responseData?.translation,data?.responseData?.matches,data?.translation?.translatedText,data?.translatedText,data?.matches];
+ const result=normalizeTranslationText(data?.responseData?.translatedText);
+ if(result&&!/^invalid source/i.test(result))return result;
+ const candidates=[data?.responseData?.translation,data?.responseData?.matches,data?.translation?.translatedText,data?.translatedText,data?.matches];
  for(const candidate of candidates){const text=normalizeTranslationText(candidate);if(text&&!/^invalid source/i.test(text))return text;}
  return "";
 };
