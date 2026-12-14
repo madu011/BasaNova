@@ -124,14 +124,58 @@ const findLatestReleaseApk=(release,version)=>{
 const localDateKey=()=>{const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");};
 const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 const normalizeTranslationText=value=>{
- if(typeof value==="string")return value.trim();
+ if(typeof value==="string"){
+  const text=value.trim();
+  if(!text||/^\\[object\\s+object\\]$/i.test(text)||/^(?:undefined|null)$/i.test(text))return "";
+  return text;
+ }
  if(typeof value==="number"&&Number.isFinite(value))return String(value);
- if(value&&typeof value==="object"){
-  for(const key of ["translatedText","text","translation","value","result"]){
-   if(typeof value[key]==="string"&&value[key].trim())return value[key].trim();
+ if(value&&typeof value==="object"&&!Array.isArray(value)){
+  for(const key of ["translatedText","text","translation","value","result","output","content"]){
+   const text=normalizeTranslationText(value[key]);
+   if(text)return text;
   }
  }
+ if(Array.isArray(value)){
+  for(const item of value){const text=normalizeTranslationText(item);if(text)return text;}
+ }
  return "";
+};
+const extractMyMemoryTranslation=data=>{
+ if(!isRecord(data)||(data.responseStatus!=null&&Number(data.responseStatus)!==200))return "";
+ const result=normalizeTranslationText(data?.responseData?.translatedText);
+ if(result&&!/^invalid source/i.test(result))return result;
+ const candidates=[data?.responseData?.translation,data?.responseData?.matches,data?.translation?.translatedText,data?.translatedText,data?.matches];
+ for(const candidate of candidates){const text=normalizeTranslationText(candidate);if(text&&!/^invalid source/i.test(text))return text;}
+ return "";
+};
+const requestMyMemoryTranslation=async(sourceText,sourceCode,targetCode,signal)=>{
+ const source=String(sourceText||"").trim();if(!source||!sourceCode||!targetCode)return "";
+ const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(source)+"&langpair="+encodeURIComponent(sourceCode+"|"+targetCode);
+ const controller={signal};
+ const response=await fetch(url,{signal:controller.signal});if(!response.ok)return "";
+ return extractMyMemoryTranslation(await response.json());
+};
+const translateWithMyMemoryFallback=async(sourceText,sourceCode,targetCode,signal)=>{
+ let translated="";
+ try{translated=await requestMyMemoryTranslation(sourceText,sourceCode,targetCode,signal);}catch(error){if(error?.name==="AbortError")throw error;}
+ if(translated)return translated;
+ if(sourceCode==="en"||targetCode==="en")return "";
+ let englishText="";
+ try{englishText=await requestMyMemoryTranslation(sourceText,sourceCode,"en",signal);}catch(error){if(error?.name==="AbortError")throw error;}
+ if(!englishText)return "";
+ try{return await requestMyMemoryTranslation(englishText,"en",targetCode,signal);}catch(error){if(error?.name==="AbortError")throw error;return "";}
+};
+const getAndroidSpeechRecognitionOptions=()=>{
+ if(Platform.OS!=="android")return {};
+ try{
+  const services=typeof ExpoSpeechRecognitionModule.getSpeechRecognitionServices==="function"?ExpoSpeechRecognitionModule.getSpeechRecognitionServices():[];
+  const defaultService=typeof ExpoSpeechRecognitionModule.getDefaultRecognitionService==="function"?ExpoSpeechRecognitionModule.getDefaultRecognitionService():null;
+  const defaultPackage=defaultService?.packageName||"";
+  const preferredPackage=Number(Platform.Version)>=33?"com.google.android.tts":"com.google.android.googlequicksearchbox";
+  const selectedPackage=Array.isArray(services)&&services.includes(preferredPackage)?preferredPackage:Array.isArray(services)&&defaultPackage&&services.includes(defaultPackage)?defaultPackage:"";
+  return {...(selectedPackage?{androidRecognitionServicePackage:selectedPackage}:{}),androidAudioFocus:true};
+ }catch{return {androidAudioFocus:true};}
 };
 const cleanProgressMap=(value,valid)=>{
  if(!isRecord(value))return {};
@@ -772,7 +816,8 @@ function AppCore(){
    }
   });
   const resultSubscription=ExpoSpeechRecognitionModule.addListener("result",event=>{
-   const transcript=String(event?.results?.[0]?.transcript||"").trim();
+   const firstResult=Array.isArray(event?.results)?event.results[0]:null;
+   const transcript=String((typeof firstResult==="string"?firstResult:firstResult?.transcript)??event?.transcript??"").trim();
    if(!transcript)return;
    const context=translateVoiceContextRef.current;
    if(context==="liveListen"){
@@ -811,6 +856,16 @@ function AppCore(){
     }
    }else if(context==="translator"){
     setTranslateInput(joinVoiceText(translateVoiceBaseRef.current,translateVoiceFinalRef.current,translateVoicePartialRef.current));
+   }
+  });
+  const noMatchSubscription=ExpoSpeechRecognitionModule.addListener("nomatch",()=>{
+   const context=translateVoiceContextRef.current;
+   if(context==="liveListen"){
+    setLiveListenStatus("ශබ්දය ඇහුණත් වචන හඳුනාගත්තේ නැහැ. Android හි Google Speech Recognition & Synthesis සේවාව සහ තෝරාගත් භාෂාව පරීක්ෂා කරන්න.");
+   }else if(context==="conversation"){
+    setConversationVoiceStatus("හඬ ඇහුණත් වචන හඳුනාගත්තේ නැහැ. නැවත පැහැදිලිව කතා කරන්න.");
+   }else if(context==="translator"){
+    setTranslateVoiceStatus("හඬ ඇහුණත් වචන හඳුනාගත්තේ නැහැ. නැවත පැහැදිලිව කතා කරන්න.");
    }
   });
   const errorSubscription=ExpoSpeechRecognitionModule.addListener("error",event=>{
@@ -965,6 +1020,7 @@ function AppCore(){
    resultSubscription.remove();
    errorSubscription.remove();
    endSubscription.remove();
+   noMatchSubscription.remove();
    volumeSubscription.remove();
    translateVoiceAutoTranslateRef.current=false;
    if(translateVoiceListeningRef.current){try{ExpoSpeechRecognitionModule.abort();}catch{}}
@@ -997,19 +1053,7 @@ function AppCore(){
     const codes={Sinhala:"si",Serbian:"sr",English:"en"};
     const from=codes[conversationPending.sourceLanguage];
     const to=codes[conversationPending.targetLanguage];
-    const requestTranslation=async(sourceText,sourceCode,targetCode)=>{
-     const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(sourceText)+"&langpair="+sourceCode+"|"+targetCode;
-     const response=await fetch(url,{signal:controller.signal});
-     if(!response.ok)throw new Error("පරිවර්තන සේවාවට සම්බන්ධ වීමට නොහැකි වුණා.");
-     const data=await response.json();
-     const result=normalizeTranslationText(data?.responseData?.translatedText);
-     return data?.responseStatus===200&&result&&!result.toLowerCase().includes("invalid source")?result:null;
-    };
-    let translated=await requestTranslation(conversationPending.source,from,to);
-    if(!translated&&from!=="en"&&to!=="en"){
-     const englishText=await requestTranslation(conversationPending.source,from,"en");
-     if(englishText)translated=await requestTranslation(englishText,"en",to);
-    }
+    const translated=await translateWithMyMemoryFallback(conversationPending.source,from,to,controller.signal);
     if(!translated)throw new Error("මේ භාෂා දෙක අතර පරිවර්තනය ලබාගන්න බැරි වුණා. Internet සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.");
     if(active){
      setConversationMessages(items=>[...items,{...conversationPending,translation:translated}].slice(-80));
@@ -1388,6 +1432,7 @@ function AppCore(){
     requiresOnDeviceRecognition:false,
     addsPunctuation:false,
     iosTaskHint:"dictation",
+   ...getAndroidSpeechRecognitionOptions(),
     androidIntentOptions:{EXTRA_LANGUAGE_MODEL:"free_form",EXTRA_PARTIAL_RESULTS:true,EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS:1800}
    });
   }catch(error){
@@ -1492,28 +1537,15 @@ function AppCore(){
     const segment=liveListenQueueRef.current.shift();
     setLiveListenQueueCount(liveListenQueueRef.current.length);
     try{
-     const requestTranslation=async(sourceText,sourceCode,targetCode)=>{
-      const controller=new AbortController();
-      const timeout=setTimeout(()=>controller.abort(),12000);
-      try{
-       const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(sourceText)+"&langpair="+sourceCode+"|"+targetCode;
-       const response=await fetch(url,{signal:controller.signal});
-       if(!response.ok)throw new Error("පරිවර්තන සේවාවට සම්බන්ධ වීමට නොහැකි වුණා.");
-       const data=await response.json();
-       const result=String(data?.responseData?.translatedText||"").trim();
-       return data?.responseStatus===200&&result&&!result.toLowerCase().includes("invalid source")?result:null;
-      }finally{
-       clearTimeout(timeout);
-      }
-     };
-     const codes={Sinhala:"si",Serbian:"sr",English:"en"};
-     const from=codes[segment.sourceLanguage],to=codes[segment.targetLanguage];
-     let translated=await requestTranslation(segment.source,from,to);
-     if(!translated&&from!=="en"&&to!=="en"){
-      const englishText=await requestTranslation(segment.source,from,"en");
-      if(englishText)translated=await requestTranslation(englishText,"en",to);
-     }
-     if(!translated)throw new Error("මෙම වාක්‍ය කොටස පරිවර්තනය කළ නොහැකි වුණා.");
+     const controller=new AbortController();
+     const timeout=setTimeout(()=>controller.abort(),12000);
+     try{
+      const codes={Sinhala:"si",Serbian:"sr",English:"en"};
+      const from=codes[segment.sourceLanguage],to=codes[segment.targetLanguage];
+      const translated=await translateWithMyMemoryFallback(segment.source,from,to,controller.signal);
+      if(!translated)throw new Error("මෙම වාක්‍ය කොටස පරිවර්තනය කළ නොහැකි වුණා.");
+      setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:translated,status:"done"}:item));
+     }finally{clearTimeout(timeout);}
      setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:translated,status:"done"}:item));
     }catch(error){
      setLiveListenMessages(items=>items.map(item=>item.id===segment.id?{...item,translation:"පරිවර්තනය ලබාගන්න බැරි වුණා.",status:"error"}:item));
@@ -1614,6 +1646,7 @@ function AppCore(){
     requiresOnDeviceRecognition:false,
     addsPunctuation:false,
     iosTaskHint:"dictation",
+   ...getAndroidSpeechRecognitionOptions(),
     androidIntentOptions:{
      EXTRA_LANGUAGE_MODEL:"free_form",
      EXTRA_PARTIAL_RESULTS:true,
@@ -1727,6 +1760,7 @@ function AppCore(){
     requiresOnDeviceRecognition:false,
     addsPunctuation:false,
     iosTaskHint:"dictation",
+   ...getAndroidSpeechRecognitionOptions(),
     androidIntentOptions:{EXTRA_LANGUAGE_MODEL:"free_form",EXTRA_PARTIAL_RESULTS:true,EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS:1800}
    });
   }catch(error){
@@ -1757,7 +1791,34 @@ function AppCore(){
   setTranslateInput(value);
   setTranslateOutput("");
  };
- const translateText=async(sourceOverride=null,directionOverride=null)=>{const source=String(sourceOverride??translateInput).trim();const direction=directionOverride??translateDirection;if(!source||translateLoading||source.length>500)return;const controller=new AbortController();translateAbortRef.current=controller;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;controller.abort();},15000);setTranslateLoading(true);setTranslateError("");setTranslateOutput("");try{const langpair=direction==="si-sr"?"si|sr":"sr|si";const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(source)+"&langpair="+langpair;const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error("සේවාවට සම්බන්ධ වීමට නොහැකි වුණා.");const data=await response.json();const result=normalizeTranslationText(data?.responseData?.translatedText);if(data?.responseStatus!==200||!result||result.toLowerCase().includes("invalid source"))throw new Error("මේ වාක්‍යය පරිවර්තනය කරන්න බැරි වුණා. වෙනත් විදිහකට ලියලා බලන්න.");if(translateAbortRef.current!==controller)return;setTranslateOutput(result);setTranslateHistory(items=>[{source,result,direction,createdAt:Date.now()},...items.filter(item=>item.source!==source||item.direction!==direction)].slice(0,12));setTranslateCopied(false);}catch(error){if(translateAbortRef.current===controller){if(timedOut)setTranslateError("පරිවර්තනයට වැඩි කාලයක් ගත වුණා. නැවත උත්සාහ කරන්න.");else if(error?.name!=="AbortError")setTranslateError(error.message||"පරිවර්තනය අසාර්ථකයි. Internet connection එක පරීක්ෂා කරන්න.");}}finally{clearTimeout(timeout);if(translateAbortRef.current===controller){translateAbortRef.current=null;setTranslateLoading(false);}}};
+ const translateText=async(sourceOverride=null,directionOverride=null)=>{
+  const source=typeof sourceOverride==="string"?sourceOverride.trim():String(translateInput||"").trim();
+  const direction=directionOverride==="sr-si"||directionOverride==="si-sr"?directionOverride:translateDirection;
+  if(!source||translateLoading||source.length>500)return;
+  const controller=new AbortController();
+  translateAbortRef.current=controller;
+  let timedOut=false;
+  const timeout=setTimeout(()=>{timedOut=true;controller.abort();},15000);
+  setTranslateLoading(true);setTranslateError("");setTranslateOutput("");
+  try{
+   const langpair=direction==="si-sr"?"si|sr":"sr|si";
+   const [from,to]=langpair.split("|");
+   const result=await translateWithMyMemoryFallback(source,from,to,controller.signal);
+   if(!result)throw new Error("මේ වාක්‍යය පරිවර්තනය කරන්න බැරි වුණා. වෙනත් විදිහකට ලියලා බලන්න.");
+   if(translateAbortRef.current!==controller)return;
+   setTranslateOutput(result);
+   setTranslateHistory(items=>[{source,result,direction,createdAt:Date.now()},...items.filter(item=>item.source!==source||item.direction!==direction)].slice(0,12));
+   setTranslateCopied(false);
+  }catch(error){
+   if(translateAbortRef.current===controller){
+    if(timedOut)setTranslateError("පරිවර්තනයට වැඩි කාලයක් ගත වුණා. නැවත උත්සාහ කරන්න.");
+    else if(error?.name!=="AbortError")setTranslateError(error.message||"පරිවර්තනය අසාර්ථකයි. Internet connection එක පරීක්ෂා කරන්න.");
+   }
+  }finally{
+   clearTimeout(timeout);
+   if(translateAbortRef.current===controller){translateAbortRef.current=null;setTranslateLoading(false);}
+  }
+ };
 
  const getTranslateHistoryKey=item=>JSON.stringify([item?.createdAt??null,item?.direction||"si-sr",item?.source||"",item?.result||""]);
  const toggleTranslateHistorySelection=item=>{
@@ -1767,7 +1828,7 @@ function AppCore(){
  const openTranslateHistoryItem=item=>{
   setTranslateDirection(item.direction||"si-sr");
   setTranslateInput(item.source);
-  setTranslateOutput(item.result);
+  setTranslateOutput(normalizeTranslationText(item?.result));
   setTranslateError("");
   setTranslateCopied(false);
  };
@@ -2569,7 +2630,7 @@ function AppCore(){
       <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:translateDirection==="sr-si"}} onPress={()=>switchTranslateDirection("sr-si")} style={[s.action,{flex:1,marginTop:0,backgroundColor:translateDirection==="sr-si"?C.teal:C.panel,borderBottomColor:translateDirection==="sr-si"?C.tealDark:C.line}]}><Text style={[s.actionText,translateDirection==="sr-si"?{color:C.bg}:{color:C.white}]}>Serbian → සිංහල</Text></TouchableOpacity>
      </View>
      <TextInput accessibilityLabel={translateDirection==="si-sr"?"පරිවර්තනය සඳහා සිංහල වාක්‍යය ලියන්න":"පරිවර්තනය සඳහා Serbian වාක්‍යය ලියන්න"} value={translateInput} onChangeText={handleTranslateInputChange} maxLength={500} multiline placeholder={translateDirection==="si-sr"?"උදා: මට වතුර එකක් දෙන්න":"Na primer: Molim vas, jednu vodu."} placeholderTextColor={C.muted} style={s.translateInput}/>
-     <TouchableOpacity accessibilityRole="button" accessibilityLabel={translateDirection==="si-sr"?"සිංහල වාක්‍යය Serbian භාෂාවට පරිවර්තනය කරන්න":"Serbian වාක්‍යය සිංහලට පරිවර්තනය කරන්න"} disabled={translateLoading||!translateInput.trim()} onPress={translateText} style={[s.action,{marginTop:10},(translateLoading||!translateInput.trim())&&{opacity:0.55}]}>
+     <TouchableOpacity accessibilityRole="button" accessibilityLabel={translateDirection==="si-sr"?"සිංහල වාක්‍යය Serbian භාෂාවට පරිවර්තනය කරන්න":"Serbian වාක්‍යය සිංහලට පරිවර්තනය කරන්න"} disabled={translateLoading||!translateInput.trim()} onPress={()=>translateText()} style={[s.action,{marginTop:10},(translateLoading||!translateInput.trim())&&{opacity:0.55}]}>
       {translateLoading?<View style={{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9}}><ActivityIndicator size="small" color={C.bg}/><Text style={s.actionText}>පරිවර්තනය කරමින්...</Text></View>:<Text style={s.actionText}>පරිවර්තනය කරන්න</Text>}
      </TouchableOpacity>
      {!!translateError&&<Text style={s.translateError}>{translateError}</Text>}

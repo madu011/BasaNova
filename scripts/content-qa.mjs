@@ -483,8 +483,10 @@ assert.ok(appSource.includes("const switchTranslateDirection=direction=>{") && a
   "Changing translator direction through the shared handler must cancel any in-flight request");
 assert.match(appSource, /response\.ok\)throw new Error/u,
   "Translator must handle non-success HTTP responses");
-assert.match(appSource, /data\?\.responseStatus!==200\|\|!result/u,
-  "Translator must reject unsuccessful or empty service responses");
+assert.match(appSource, /data\.responseStatus!=null&&Number\(data\.responseStatus\)!==200/u,
+  "Translator must reject unsuccessful service responses in the shared response validator");
+assert.match(appSource, /if\(!result\)throw new Error/u,
+  "Translator must reject empty normalized service responses before displaying them");
 assert.match(appSource, /items\.filter\(item=>item\.source!==source\|\|item\.direction!==direction\)\]\.slice\(0,12\)/u,
   "Translator history must deduplicate by source and direction and stay within 12 visible entries");
 assert.match(appSource, /මුරපද, බැංකු විස්තර හෝ වෙනත් රහස්‍ය තොරතුරු ඇතුළත් නොකරන්න/u,
@@ -1200,7 +1202,8 @@ assert.ok(appSource.includes('continuous:Platform.OS!=="android"||Number(Platfor
 assert.ok(appSource.includes("getStateAsync") && appSource.includes('recognizerState!=="inactive"'), "Auto Live must wait until the native recognizer is idle before starting the next speaker");
 assert.ok(appSource.includes("conversationAutoNoSpeechRetriesRef.current<=2"), "Auto Live must retry a silent turn rather than stopping after one missed recognition");
 assert.ok(appSource.includes('context==="conversation"&&(event?.error==="aborted"||event?.error==="no-speech")'), "Conversation abort/no-speech events must retain their context until the final end event");
-assert.ok(appSource.includes('requestTranslation(englishText,"en",to)'), "Conversation translation must fall back through English when a direct language pair is unavailable");
+assert.ok(appSource.includes('requestMyMemoryTranslation(englishText,"en",targetCode,signal)'), "Shared translation must fall back through English when a direct language pair is unavailable");
+assert.ok(appSource.includes("translateWithMyMemoryFallback(conversationPending.source,from,to,controller.signal)"), "Conversation translation must use the shared language-pair fallback");
 assert.ok(appSource.includes("BackHandler.addEventListener") && appSource.includes("closeConversationFullScreen"), "Android hardware back must close the dedicated Live Chat screen");
 
 assert.ok(appSource.includes("const [liveListenFullScreen,setLiveListenFullScreen]=useState(false)"), "Live Listening must have a separate full-screen menu and screen");
