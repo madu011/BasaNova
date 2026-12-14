@@ -1202,7 +1202,8 @@ assert.ok(appSource.includes('continuous:Platform.OS!=="android"||Number(Platfor
 assert.ok(appSource.includes("getStateAsync") && appSource.includes('recognizerState!=="inactive"'), "Auto Live must wait until the native recognizer is idle before starting the next speaker");
 assert.ok(appSource.includes("conversationAutoNoSpeechRetriesRef.current<=2"), "Auto Live must retry a silent turn rather than stopping after one missed recognition");
 assert.ok(appSource.includes('context==="conversation"&&(event?.error==="aborted"||event?.error==="no-speech")'), "Conversation abort/no-speech events must retain their context until the final end event");
-assert.ok(appSource.includes('requestTranslation(englishText,"en",to)'), "Conversation translation must fall back through English when a direct language pair is unavailable");
+assert.ok(appSource.includes('requestMyMemoryTranslation(englishText,"en",targetCode,signal)'), "Shared translation must fall back through English when a direct language pair is unavailable");
+assert.ok(appSource.includes("translateWithMyMemoryFallback(conversationPending.source,from,to,controller.signal)"), "Conversation translation must use the shared language-pair fallback");
 assert.ok(appSource.includes("BackHandler.addEventListener") && appSource.includes("closeConversationFullScreen"), "Android hardware back must close the dedicated Live Chat screen");
 
 assert.ok(appSource.includes("const [liveListenFullScreen,setLiveListenFullScreen]=useState(false)"), "Live Listening must have a separate full-screen menu and screen");
