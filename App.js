@@ -1800,7 +1800,8 @@ function AppCore(){
   const timeout=setTimeout(()=>{timedOut=true;controller.abort();},15000);
   setTranslateLoading(true);setTranslateError("");setTranslateOutput("");
   try{
-   const from=direction==="si-sr"?"si":"sr",to=direction==="si-sr"?"sr":"si";
+   const langpair=direction==="si-sr"?"si|sr":"sr|si";
+   const [from,to]=langpair.split("|");
    const result=await translateWithMyMemoryFallback(source,from,to,controller.signal);
    if(!result)throw new Error("මේ වාක්‍යය පරිවර්තනය කරන්න බැරි වුණා. වෙනත් විදිහකට ලියලා බලන්න.");
    if(translateAbortRef.current!==controller)return;
