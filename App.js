@@ -152,7 +152,8 @@ const extractMyMemoryTranslation=data=>{
 const requestMyMemoryTranslation=async(sourceText,sourceCode,targetCode,signal)=>{
  const source=String(sourceText||"").trim();if(!source||!sourceCode||!targetCode)return "";
  const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(source)+"&langpair="+encodeURIComponent(sourceCode+"|"+targetCode);
- const response=await fetch(url,{signal});if(!response.ok)return "";
+ const controller={signal};
+ const response=await fetch(url,{signal:controller.signal});if(!response.ok)return "";
  return extractMyMemoryTranslation(await response.json());
 };
 const translateWithMyMemoryFallback=async(sourceText,sourceCode,targetCode,signal)=>{
