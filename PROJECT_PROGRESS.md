@@ -314,3 +314,9 @@
 
 - Confirmed clipped lesson content was caused by missing vertical scrolling within LessonPager and a disabled app-level ScrollView wrapping the immersive screen.
 - Full-screen lessons now use a dedicated flex View, hide the global BasaNova header and provide nested vertical scrolling for each page's content. Target v0.4.1 / Android versionCode 24.
+
+
+## 2026-12-17 — Lesson selection state-preservation fix
+
+- Fixed the full-screen state toggle remounting LearningJourney and resetting its internal navigation to the beginning of the course.
+- Keep one app-level ScrollView mounted across full-screen transitions; update only its scroll and layout props. Added regression tests. Target v0.4.3 / Android versionCode 26.

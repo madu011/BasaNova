@@ -225,3 +225,10 @@ The user asked to fix all remaining BasaNova errors. Continue grouped source aud
 - User screenshot showed lesson pages were clipped because LessonPager had only a horizontal step selector and no vertical content scroller. The app-level ScrollView was also being disabled while full-screen, leaving long lesson content trapped.
 - Use a dedicated flex View for the full-screen Learn view; hide the app brand header during lesson study; add an Android nested-enabled vertical ScrollView inside each active lesson page while keeping progress, step selector and back/next controls visible.
 - Target v0.4.1 / Android versionCode 24. Build, signature checks and device retest remain required.
+
+
+## 2026-12-17 — Lesson selection returning to course start
+
+- Root cause: App.js switched the main content wrapper between `ScrollView` and `View` when `lessonFullScreen` changed. React unmounted and remounted LearningJourney, resetting its internal `screen` state from `lesson` to the initial course screen.
+- Fix: always keep the same app-level ScrollView mounted; toggle only `scrollEnabled` and `contentContainerStyle`. LessonPager keeps its own nested vertical ScrollView, so the outer scroll can remain disabled while studying.
+- Added regression assertions that the wrapper type stays stable and LearningJourney is not remounted. Target v0.4.3 / Android versionCode 26.
