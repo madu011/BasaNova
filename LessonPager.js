@@ -28,23 +28,23 @@ const makeStyles = C => StyleSheet.create({
   artRow:{flexDirection:"row",alignItems:"center",gap:12,marginBottom:14,paddingBottom:12,borderBottomWidth:1,borderBottomColor:C.line},
   artBox:{width:62,height:62,borderRadius:20,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line,alignItems:"center",justifyContent:"center"},
   artEmoji:{fontSize:34}, artTitle:{color:C.gold,fontSize:12,fontWeight:"900"}, artCaption:{color:C.muted,fontSize:10,marginTop:4},
-  root: { flex: 1, width: "100%", backgroundColor: C.bg, padding: 0, borderRadius: 0, borderWidth: 0, marginTop: 0 },
-  header: { marginBottom: 4 },
+  root: { flex: 1, minHeight: 0, width: "100%", backgroundColor: C.bg, padding: 0, borderRadius: 0, borderWidth: 0, marginTop: 0, position: "relative", overflow: "hidden" },
+  header: { marginBottom: 4, flexShrink: 0 },
   eyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 1.1, color: C.teal },
   title: { fontSize: 20, fontWeight: "900", color: C.white, marginTop: 10, lineHeight: 28 },
   subtitle: { fontSize: 13, color: C.muted, lineHeight: 21, marginTop: 7 },
   progressTrack: { height: 7, backgroundColor: C.bg, borderRadius: 8, overflow: "hidden", marginTop: 14 },
   progressFill: { height: 7, backgroundColor: C.teal, borderRadius: 8 },
   progressLabel: { fontSize: 11, color: C.muted, fontWeight: "800", marginTop: 7 },
-  stepRow: { gap: 8, paddingVertical: 7, paddingHorizontal: 2, alignItems: "center" },
+  stepRow: { gap: 8, paddingVertical: 7, paddingHorizontal: 2, alignItems: "center", flexShrink: 0 },
   step: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderBottomWidth: 3, borderBottomColor: C.panel2, shadowColor: "#000000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.14, shadowRadius: 2, elevation: 2 },
   stepActive: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal, transform: [{ translateY: -1 }], elevation: 3 },
   stepDone: { backgroundColor: C.panel2, borderColor: C.tealDark || C.teal, borderBottomColor: C.tealDark || C.teal },
   stepText: { fontSize: 11, color: C.muted, fontWeight: "900" },
   stepTextActive: { color: C.ink },
-  page: { flex: 1, minHeight: 0, backgroundColor: C.panel, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: "hidden" },
+  page: { flex: 1, minHeight: 0, flexShrink: 1, marginBottom: 72, backgroundColor: C.panel, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: "hidden" },
   pageScroll: { flex: 1, minHeight: 0, width: "100%" },
-  pageScrollContent: { paddingBottom: 22, flexGrow: 1 },
+  pageScrollContent: { paddingBottom: 28, flexGrow: 1 },
   pageEyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 1.1, color: C.teal },
   pageTitle: { fontSize: 20, fontWeight: "900", color: C.white, marginTop: 12, marginBottom: 8, lineHeight: 28 },
   body: { fontSize: 14, color: C.white, lineHeight: 24, marginTop: 8 },
@@ -66,7 +66,7 @@ const makeStyles = C => StyleSheet.create({
   optionCorrect: { borderColor: "#3BBF87", backgroundColor: "#153D36" },
   optionWrong: { borderColor: "#D96B6B", backgroundColor: "#482A31" },
   optionText: { color: C.white, fontSize: 13, fontWeight: "700", lineHeight: 20 },
-  controls: { flexDirection: "row", gap: 10, marginTop: 14 },
+  controls: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10, flexDirection: "row", gap: 10, marginTop: 0, paddingTop: 8, paddingBottom: 8, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
   control: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 12, borderRadius: 13, borderBottomWidth: 3, borderBottomColor: C.line, shadowColor: "#000000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 2, elevation: 3 },
   back: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line },
   next: { backgroundColor: C.teal, borderColor: C.teal, borderBottomColor: C.tealDark || C.teal },
@@ -362,15 +362,14 @@ export default function LessonPager({
         >
           <Text style={styles.backText}>← ආපසු</Text>
         </TouchableOpacity>
-        {page.type !== "finish" && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => setPageIndex(value => Math.min(pages.length - 1, value + 1))}
-            style={[styles.control, styles.next]}
-          >
-            <Text style={styles.nextText}>ඊළඟට →</Text>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          accessibilityRole="button"
+          disabled={safeIndex >= pages.length - 1}
+          onPress={() => setPageIndex(value => Math.min(pages.length - 1, value + 1))}
+          style={[styles.control, styles.next, safeIndex >= pages.length - 1 && { opacity: 0.4 }]}
+        >
+          <Text style={styles.nextText}>{safeIndex >= pages.length - 1 ? "✓ අවසන්" : "ඊළඟට →"}</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
