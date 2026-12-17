@@ -129,9 +129,14 @@ assert.match(pager, /addGroups\("examples",\s*lesson\.examples,\s*2\)/, "Example
 assert.match(pager, /addGroups\("dialogue",\s*lesson\.dialogue,\s*2\)/, "Dialogue must be grouped in twos");
 assert.match(pager, /addGroups\("grammarTerms",\s*lesson\.grammarTerms,\s*2\)/, "Grammar terms must be grouped in twos");
 assert.match(pager, /PAGE_ART\s*=\s*\{/u, "Lesson sections must have separate illustrations");
-assert.equal((pager.match(/<ScrollView/g) || []).length, 2, "Lesson steps must provide a horizontal step selector and a vertical content scroller");
-assert.match(pager, /style=\{styles\.pageScroll\}/u, "Lesson content must scroll vertically inside the active page");
-assert.match(pager, /nestedScrollEnabled/u, "Lesson content scrolling must work in the Android screen container");
+assert.equal((pager.match(/<ScrollView/g) || []).length, 2, "Lesson screen must use one outer vertical scroller and one horizontal step selector");
+assert.match(pager, /style=\{styles\.mainScroll\}/u, "Lesson header, step selector and page content must share the outer vertical scroll area");
+assert.match(pager, /nestedScrollEnabled/u, "Lesson scrolling must work in the Android screen container");
+assert.doesNotMatch(pager, /style=\{styles\.pageScroll\}/u, "Lesson page must not create a competing nested vertical scroll area");
+assert.match(pager, /mainScrollContent:\s*\{\s*flexGrow:\s*1/u, "Outer lesson scroll content must expand to fill short lessons");
+assert.match(pager, /page:\s*\{\s*flexShrink:\s*0/u, "Lesson content must grow naturally inside the outer scroll area");
+assert.match(pager, /<Animated\.View style=\{\[styles\.page/u, "Lesson page must remain inside the outer vertical scroller");
+assert.match(pager, /<\/ScrollView>\s*<View style=\{styles\.controls\}>/u, "Previous/next controls must remain fixed outside the scroll area");
 assert.match(app, /<ScrollView style=\{\{flex:1\}\} scrollEnabled=\{!lessonFullScreen\}/u, "The app shell must keep one ScrollView mounted while a lesson opens");
 assert.doesNotMatch(app, /MainContentContainer|lessonFullScreen\?View:ScrollView/u, "Changing the outer wrapper type would unmount LearningJourney and reset its screen state");
 assert.match(app, /const mainContentStyle=lessonFullScreen\?s\.lessonScreenContent:s\.content/u, "The persistent ScrollView must use the full-screen content layout while studying");
