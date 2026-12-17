@@ -119,3 +119,10 @@ See [BUILD.md](./BUILD.md) for release and installation details.
 - Use a dedicated full-screen View instead of the app-level ScrollView while a lesson is open.
 - Hide the BasaNova brand header during lesson study.
 - Add vertical scrolling inside each lesson step while keeping the progress/step selector and navigation controls visible.
+
+
+## Lesson navigation state fix — v0.4.3
+
+- Keep the same app-level ScrollView mounted while switching into and out of full-screen lesson mode.
+- This prevents the Learn screen from remounting and resetting its internal navigation state when a lesson is selected.
+- Preserve the full-screen layout and nested lesson-page scrolling from v0.4.1.
