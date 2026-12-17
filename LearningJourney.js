@@ -13,10 +13,10 @@ const LEVELS = [
 const LESSON_ICONS=["👋","🌍","🎧","📚","🗣️","🧠","🧭","☕","🏠","🛍️","🚉","💼"];
 const makeStyles=C=>StyleSheet.create({
  root:{width:"100%",paddingBottom:14},
- fullScreenRoot:{flex:1,width:"100%",backgroundColor:C.bg,paddingHorizontal:14,paddingTop:8,paddingBottom:8},
- lessonTopRow:{flexDirection:"row",alignItems:"center",gap:12,paddingBottom:10,borderBottomWidth:1,borderBottomColor:C.line},
+ fullScreenRoot:{flex:1,minHeight:0,width:"100%",backgroundColor:C.bg,paddingHorizontal:14,paddingTop:8,paddingBottom:8,overflow:"hidden"},
+ lessonTopRow:{flexDirection:"row",alignItems:"center",gap:12,paddingBottom:10,borderBottomWidth:1,borderBottomColor:C.line,flexShrink:0,zIndex:10,elevation:4,backgroundColor:C.bg},
  lessonMeta:{flex:1,minWidth:0},
- lessonPagerContainer:{flex:1,minHeight:0,width:"100%",paddingTop:10},
+ lessonPagerContainer:{flex:1,minHeight:0,width:"100%",paddingTop:10,overflow:"hidden"},
  routeRunner:{position:"absolute",right:-7,top:7,fontSize:17},
  nodeActive:{backgroundColor:C.gold,borderColor:C.gold},
  lockedCard:{opacity:0.48},
