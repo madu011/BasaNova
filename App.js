@@ -1867,8 +1867,7 @@ function AppCore(){
  };
 
  if(!storageReady)return <SafeAreaProvider><SafeAreaView edges={["top","right","bottom","left"]} style={[s.safe,{justifyContent:"center",alignItems:"center"}]}><StatusBar barStyle="light-content" backgroundColor={C.bg}/><Text style={s.brand}>BasaNova</Text><ActivityIndicator size="large" color={C.teal} style={{marginTop:24}}/><Text style={s.sub}>ඔබගේ ප්‍රගතිය පූරණය වෙමින්...</Text></SafeAreaView></SafeAreaProvider>;
- const MainContentContainer=lessonFullScreen?View:ScrollView;
- const mainContentProps=lessonFullScreen?{style:s.lessonScreenContent}:{style:{flex:1},keyboardShouldPersistTaps:"handled",keyboardDismissMode:"on-drag",showsVerticalScrollIndicator:false,overScrollMode:"never",contentContainerStyle:s.content};
+ const mainContentStyle=lessonFullScreen?s.lessonScreenContent:s.content;
  return <SafeAreaProvider><ThemeContext.Provider value={{styles:s,colors:C}}><SafeAreaView edges={["top","right","bottom","left"]} style={s.safe}><StatusBar hidden={false} translucent={false} barStyle={theme==="dark"?"light-content":"dark-content"} backgroundColor={C.bg}/> 
  {liveListenFullScreen?<View style={{flex:1,paddingHorizontal:15,paddingTop:8,paddingBottom:10}}>
   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingBottom:13}}>
@@ -2027,7 +2026,7 @@ function AppCore(){
   <Text style={s.footer}>Created by Madhuranga Yasanath</Text>
  </ScrollView>:<>
   {language&&!lessonFullScreen&&<View style={s.courseBar}><Text style={s.courseBarText}>{language==="Serbian"?"🇷🇸":"🇬🇧"}  {language} COURSE</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="වෙනත් භාෂාවක් තෝරන්න" onPress={()=>{setLanguage(null);setTab("home");setPlacementComplete(false);setPlacementStep("choose");setPlacementResult(null);}}><Text style={s.switch}>භාෂාව මාරු කරන්න ↗</Text></TouchableOpacity></View>}
-  <MainContentContainer {...mainContentProps}>
+  <ScrollView style={{flex:1}} scrollEnabled={!lessonFullScreen} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} overScrollMode="never" contentContainerStyle={mainContentStyle}>
    <ScreenTransition key={tab} fullScreen={lessonFullScreen}>{tab!=="learn"&&<><Text style={s.greeting}>{title}</Text><Text style={s.sub}>{language} භාෂාව පමණක් ඉගෙනගන්න ඔබේ වෙනම පාඨමාලාව.</Text></>}
    {tab==="home"&&<><View style={s.updatePanel}>
      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><Text style={s.cardTitle}>🔄 BasaNova App Update</Text><Text style={s.versionTag}>v{APP_VERSION}</Text></View>
@@ -2732,7 +2731,7 @@ function AppCore(){
    </View>}
    {tab==="teacher"&&<View style={s.panel}><Text style={{fontSize:36}}>🤖</Text><Text style={s.cardTitle}>🤖 ඔබේ {language} AI ගුරුතුමා</Text><Text style={s.sub}>මෙය දැනට AI Teacher preview එකකි. සජීවී AI සංවාද සහ කතා හඳුනාගැනීම ඊළඟ අදියරේදී ආරක්ෂිත backend එකක් හරහා සම්බන්ධ කරමු.</Text><Action onPress={()=>speak(language==="Serbian"?"Zdravo, kako si?":"Hello, how are you?",language)}>🔊 {language} හඬ අහන්න</Action></View>}
    {!lessonFullScreen&&<Text style={s.footer}>Created by Madhuranga Yasanath</Text>}</ScreenTransition>
-  </MainContentContainer>
+  </ScrollView>
   {!lessonFullScreen&&<View style={s.nav}>{[["home","⌂","මුල්"],["speak","◉","කතා"],["learn","▤","පාඩම්"],["vocabulary","▣","පොත"],["translate","文","පරිවර්තකය"],["teacher","◎","AI ගුරු"],["progress","▥","ප්‍රගතිය"]].map(([id,ic,label])=><TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:tab===id}} onPress={()=>{if(id!=="vocabulary"){vocabularyLoadToken.current+=1;setVocabularyEntries([]);setVocabularyLoading(false);setVocabularyProgress(0);}if(id==="vocabulary"){setVocabLevel(activeCourseLevel);setVocabDisplayLimit(30);setVocabLetter("ALL");setVocabSearch("");setVocabReloadNonce(value=>value+1);}if(id!=="translate"&&translateAbortRef.current){translateAbortRef.current.abort();translateAbortRef.current=null;setTranslateLoading(false);}setTab(id);}} style={s.navItem}><View style={s.navIconBox}><Text style={[s.navIcon,tab===id&&{color:C.teal}]}>{ic}</Text></View><Text numberOfLines={2} style={[s.navLabel,tab===id&&{color:C.teal}]}>{label}</Text><View style={[s.navIndicator,tab===id&&s.navIndicatorActive]}/></TouchableOpacity>)}</View>}
  </>}
  </>}
