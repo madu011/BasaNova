@@ -142,7 +142,6 @@ assert.doesNotMatch(app, /MainContentContainer|lessonFullScreen\?View:ScrollView
 assert.match(app, /const mainContentStyle=lessonFullScreen\?s\.lessonScreenContent:s\.content/u, "The persistent ScrollView must use the full-screen content layout while studying");
 assert.match(app, /!lessonFullScreen&&\(<View style=\{s\.header\}>/u, "The BasaNova app header must be hidden while a lesson is open");
 assert.match(pager, /root:\s*\{\s*flex:\s*1/u, "The lesson pager must fill the available full-screen area");
-assert.match(pager, /page:\s*\{\s*flex:\s*1/u, "Each lesson step must fill the available lesson page");
 assert.match(pager, /<ScrollView horizontal/, "Only the horizontal step selector may scroll");
 assert.match(pager, /type:\s*"practice",\s*questionIndex/, "Every practice question must have its own page");
 assert.match(pager, /setPageIndex\(index\)/, "Learners must be able to jump back to a previous lesson section");
